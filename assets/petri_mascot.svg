@@ -23,16 +23,6 @@
 <path id="wing-right" d="M228 222 L312 206 L392 244 C344 252 290 268 238 286 Z" fill="#6E9A84"/>
 <path id="body" d="M175 250 C170 205 200 186 222 200 C246 216 246 282 214 306 C190 322 177 292 175 250 Z" fill="#86B099"/>
 <path id="neck" d="M207 206 C213 176 228 160 240 150 L253 159 C241 171 231 191 229 213 Z" fill="#86B099"/>
-<g id="lab-coat">
-<path d="M176 246 C176 214 188 200 201 197 L205 213 L195 250 L195 302 C188 312 180 306 176 290 Z" fill="#FBFBF8" stroke-width="4"/>
-<path d="M222 199 C236 204 247 220 246 252 C247 282 238 300 228 310 L228 252 L220 214 Z" fill="#FBFBF8" stroke-width="4"/>
-<path d="M201 197 L198 208 L205 213" fill="none" stroke-width="3"/>
-<path d="M222 199 L226 209 L220 214" fill="none" stroke-width="3"/>
-<path d="M188 268 L189 258" fill="none" stroke="#FF71CE" stroke-width="4"/>
-<path d="M180 268 L192 268 L192 280 L180 280 Z" fill="#F1F1EC" stroke-width="3"/>
-<circle cx="237" cy="262" r="2.5" fill="#2A2620" stroke="none"/>
-<circle cx="237" cy="282" r="2.5" fill="#2A2620" stroke="none"/>
-</g>
 <path id="crest" d="M238 134 L168 100 L248 126 Z" fill="#D9744A"/>
 <path id="head" d="M232 140 C245 122 270 124 281 136 L342 150 L283 157 C270 167 245 167 234 157 Z" fill="#86B099"/>
 <path id="beak-line" d="M282 147 L338 151" fill="none" stroke-width="3"/>

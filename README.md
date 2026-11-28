@@ -27,7 +27,8 @@ Petri is a hands-on music rig built around a FREEPOET Grid, an iPad and a Tulip 
 
 - `grid/petri_boot.lua` – 16×8 Petri boot animation for iii (any key skips; uses color if `grid_led_rgb` exists)
 - `tulip/petri_splash.py` + `assets/petri_splash.png` – Tulip splash screen (add `import petri_splash` to `boot.py`)
-- `assets/` – banner, final logo art, mascot art (JPG), editable mascot (SVG)
+- `assets/petri_logo.jpg` – **official logo** (mascot + wordmark)
+- `assets/` – also the README banner, Tulip splash, mascot-only art (JPG) and editable mascot (SVG)
 - `docs/` – cheat sheet, grid color test, Tulip CV setup
 
 ## Status (Nov 28, 2026)
