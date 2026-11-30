@@ -1,0 +1,153 @@
+// petri_link: Petri link test v0.1b (iPad side, Mozaic) - debug logging on
+// Owns the pattern, confirms grid edits, plays the notes on MIDI ch 1.
+// AUM routing: grid -> Mozaic;  Mozaic -> grid  and  Mozaic -> synth.
+// Press play in AUM to hear the pattern and see the playhead on the grid.
+
+@OnLoad
+  if Unassigned notecount
+    notecount = 0
+  endif
+  LINK = 15            // MIDI channel 16 (Mozaic counts from 0)
+  OUTCH = 0            // MIDI channel 1 for the synth
+  SetMetroPPQN 4       // one pulse per 16th
+  for i = 0 to 127
+    reg[i] = 0
+  endfor
+  // tell a grid that's already running that we're here
+  SendMIDICC LINK, 7, 1
+  SendMIDICC LINK, 20, 31
+  Call @Dump
+  Log {Petri link v0.1b ready, notes: }, notecount
+@End
+
+// all incoming MIDI lands here; we only care about CCs on the link channel
+@OnMidiInput
+  if MIDICommand = 0xB0
+    Log {in CC }, MIDIByte2, { = }, MIDIByte3, { ch }, MIDIChannel
+    if MIDIChannel = LINK
+      reg[MIDIByte2] = MIDIByte3
+      if MIDIByte2 = 20
+        cmd = MIDIByte3
+        Log {command }, cmd
+        Call @RunCommand
+      endif
+    endif
+  else
+    Log {in other: }, MIDIByte1, { }, MIDIByte2, { }, MIDIByte3
+  endif
+@End
+
+@RunCommand
+  trk = reg[1]
+  npo = reg[2] * 128 + reg[3]
+  npi = reg[4]
+  nle = reg[5] * 128 + reg[6]
+  nve = reg[7]
+  if cmd = 1
+    Call @FindNote
+    if found = -1 and notecount < 1024
+      found = notecount
+      notecount = notecount + 1
+    endif
+    if found > -1
+      ntrk[found] = trk
+      npos[found] = npo
+      npit[found] = npi
+      nlen[found] = nle
+      nvel[found] = nve
+      sendcmd = 1
+      Call @SendNote
+    endif
+  elseif cmd = 2
+    Call @FindNote
+    if found > -1
+      last = notecount - 1
+      ntrk[found] = ntrk[last]
+      npos[found] = npos[last]
+      npit[found] = npit[last]
+      nlen[found] = nlen[last]
+      nvel[found] = nvel[last]
+      notecount = last
+    endif
+    sendcmd = 2
+    Call @SendNote
+  elseif cmd = 10
+    Call @Dump
+  elseif cmd = 30
+    SendMIDICC LINK, 7, 1
+    SendMIDICC LINK, 20, 31
+  endif
+@End
+
+@FindNote
+  found = -1
+  if notecount > 0
+    for i = 0 to notecount - 1
+      if npos[i] = npo and npit[i] = npi and ntrk[i] = trk
+        found = i
+      endif
+    endfor
+  endif
+@End
+
+// sends trk/npo/npi/nle/nve as registers, then the command in sendcmd
+@SendNote
+  hi = Div npo, 128
+  SendMIDICC LINK, 1, trk
+  SendMIDICC LINK, 2, hi
+  SendMIDICC LINK, 3, npo % 128
+  SendMIDICC LINK, 4, npi
+  hi = Div nle, 128
+  SendMIDICC LINK, 5, hi
+  SendMIDICC LINK, 6, nle % 128
+  SendMIDICC LINK, 7, nve
+  SendMIDICC LINK, 20, sendcmd
+  Log {sent back command }, sendcmd
+@End
+
+@Dump
+  SendMIDICC LINK, 1, 0
+  SendMIDICC LINK, 20, 11
+  if notecount > 0
+    for d = 0 to notecount - 1
+      trk = ntrk[d]
+      npo = npos[d]
+      npi = npit[d]
+      nle = nlen[d]
+      nve = nvel[d]
+      sendcmd = 1
+      Call @SendNote
+    endfor
+  endif
+  SendMIDICC LINK, 1, 0
+  SendMIDICC LINK, 7, notecount % 128
+  SendMIDICC LINK, 20, 12
+  Log {Dump sent, notes: }, notecount
+@End
+
+@OnHostStart
+  SendMIDICC LINK, 43, 1
+@End
+
+@OnHostStop
+  SendMIDICC LINK, 43, 0
+@End
+
+@OnMetroPulse
+  if HostRunning
+    step = CurrentMetroPulse % 16
+    tk = step * 4
+    hi = Div tk, 128
+    SendMIDICC LINK, 41, hi
+    SendMIDICC LINK, 42, tk % 128
+    if notecount > 0
+      for i = 0 to notecount - 1
+        if npos[i] = tk
+          offms = nlen[i] * QuarterNote / 16 * 0.9
+          SendMIDINoteOn OUTCH, npit[i], nvel[i]
+          SendMIDINoteOff OUTCH, npit[i], 0, offms
+        endif
+      endfor
+    endif
+  endif
+@End
