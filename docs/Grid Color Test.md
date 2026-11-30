@@ -17,7 +17,11 @@ Checks whether iii on the FREEPOET Grid can set per-key color.
    ```
    The top-left key should turn red.
 
-## Results
+## Results (Nov 29, 2026)
 
-- Step 4:
-- Step 5:
+- Step 4: `grid_led_rgb` is `nil`, so there's no per-key color.
+- Step 5: the only color function is `grid_color`. `grid_color(r, g, b)` (0–255 each) tints the **whole grid** one color, e.g. `grid_color(255,0,0)` turns everything red. Each key still has its own brightness (0–15).
+- Grid functions in this firmware: `grid_led`, `grid_led_all`, `grid_led_get`, `grid_refresh`, `grid_intensity`, `grid_color`, `grid_size_x`, `grid_size_y`, `event_grid`.
+- The Lua `debug` library isn't available on the grid.
+
+**Decision for Petri:** per-key brightness for everything, plus a whole-grid tint showing the selected track's color. Red tint while recording.

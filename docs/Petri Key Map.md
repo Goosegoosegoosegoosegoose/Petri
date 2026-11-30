@@ -54,24 +54,27 @@ Every gesture is a request to the iPad (see [[Petri Protocol]]). The key lights 
 
 ## Lights
 
-Every light works with plain brightness (0–15), so the layout works even if the grid color test shows no per-key color.
+The grid has per-key brightness (0–15) and one whole-grid color, `grid_color(r, g, b)` (see [[Grid Color Test]]). So every key is drawn with brightness, and the color of the whole grid shows the selected track.
 
-| What | Brightness | With color (if `grid_led_rgb` works) |
-|---|---|---|
-| Note start | 15 | Track color, full |
-| Note tail | 7 | Track color, dim |
-| Playhead column (empty keys) | 3 | White, dim |
-| Root note row background | 1 | Track color, very dim |
-| Empty key | 0 | Off |
-| ▶ while playing / stopped | 15 / 4 | Green |
-| ● while recording / off | blink 15 / 4 | Red |
-| ⇧ while held / not held | 15 / 2 | White |
-| ░ while on / off | 15 / 2 | Yellow |
-| Selected track | 15 | Its color, full |
-| Track with notes / empty / muted | 6 / 2 / blink 2 | Its color, dim |
-| Nav keys | 3, flash 15 at the edge of the pattern | Blue |
+| What | Brightness |
+|---|---|
+| Note start | 15 |
+| Note tail | 7 |
+| Playhead column (empty keys) | 3 |
+| Root note row background | 1 |
+| Empty key | 0 |
+| ▶ while playing / stopped | 15 / 4 |
+| ● while recording / off | blink 15 / 4 |
+| ⇧ while held / not held | 15 / 2 |
+| ░ while on / off | 15 / 2 |
+| Selected track | 15 |
+| Track with notes / empty / muted | 6 / 2 / blink 2 |
+| Nav keys | 3, flash 15 at the edge of the pattern |
 
-Track colors (one per track): orange, green, blue, pink, yellow, cyan, purple, white. The colors are kept dim for the same reason as the boot animation: the grid's power limit.
+**Grid color:**
+- The whole grid takes the selected track's color: T1 orange, T2 green, T3 blue, T4 pink, T5 yellow, T6 cyan, T7 purple, T8 white.
+- While recording, the whole grid is red. It goes back to the track color when recording stops.
+- Keep colors a bit dim (as in the boot animation) so the power limiter stays happy with many keys lit.
 
 ## Open questions
 
