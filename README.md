@@ -31,6 +31,7 @@ Petri is a hands-on music rig built around a FREEPOET Grid, an iPad and a Tulip 
 - `tulip/petri_splash.py` + `assets/petri_splash.png` – Tulip splash screen (add `import petri_splash` to `boot.py`)
 - `assets/petri_logo.jpg` – **official logo** (mascot + wordmark)
 - `assets/` – also the README banner, Tulip splash, mascot-only art (JPG) and editable mascot (SVG)
+- `firmware/` – FREEPOET Grid firmware with `grid_led_rgb(x,y,r,g,b)` for per-key RGB in iii (patch + .uf2)
 - `docs/` – cheat sheet, link protocol, grid key map, grid color test, Tulip CV setup
 
 ## Status (Nov 29, 2026)
@@ -40,6 +41,7 @@ Petri is a hands-on music rig built around a FREEPOET Grid, an iPad and a Tulip 
 - [x] Mozaic bought
 - [x] Grid color test: per-key color works through the palette on firmware 260826 (each brightness level = a color)
 - [ ] Set up the Petri palette on the Grid (`docs/Petri Key Map.md`)
+- [ ] Flash and test the `grid_led_rgb` firmware (`firmware/`)
 - [x] Grid shows up as MIDI on the iPad in iii mode (AUM)
 - [x] Draft the two-way message protocol (`docs/Petri Protocol.md`)
 - [x] Draft the grid key map (`docs/Petri Key Map.md`)

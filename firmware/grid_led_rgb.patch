@@ -1,0 +1,96 @@
+From a097566f3f1d9b632fc9ffdd4fdf1507caed6d47 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 16:27:44 -0500
+Subject: [PATCH] Add grid_led_rgb(x,y,r,g,b) to the iii Lua API
+
+Sets one key to an exact RGB color via FreePoetTrellis::setGridRgb.
+The color stays until grid_led/grid_led_all next touch that key.
+Version string: v260503-iii-rgb.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ firmware/freepoet_iii/src/device_ext.h        |  1 +
+ firmware/freepoet_iii/src/device_freepoet.cpp | 11 ++++++++++-
+ firmware/freepoet_iii/src/device_lua.c        | 13 +++++++++++++
+ 3 files changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/firmware/freepoet_iii/src/device_ext.h b/firmware/freepoet_iii/src/device_ext.h
+index 96d6abf..b5113af 100644
+--- a/firmware/freepoet_iii/src/device_ext.h
++++ b/firmware/freepoet_iii/src/device_ext.h
+@@ -10,4 +10,5 @@ void device_mark_dirty(void);
+ int device_cols(void);
+ int device_rows(void);
+ void device_color_set(int r, int g, int b);
++void device_led_rgb(int x, int y, int r, int g, int b);
+ void vm_handle_grid_key(uint8_t x, uint8_t y, uint8_t z);
+diff --git a/firmware/freepoet_iii/src/device_freepoet.cpp b/firmware/freepoet_iii/src/device_freepoet.cpp
+index ec32007..bac6477 100644
+--- a/firmware/freepoet_iii/src/device_freepoet.cpp
++++ b/firmware/freepoet_iii/src/device_freepoet.cpp
+@@ -344,6 +344,14 @@ extern "C" void device_color_set(int r, int g, int b) {
+     trellis.setGridColor((uint8_t)clamp(r, 0, 255), (uint8_t)clamp(g, 0, 255), (uint8_t)clamp(b, 0, 255));
+ }
+ 
++extern "C" void device_led_rgb(int x, int y, int r, int g, int b) {
++    if (x < 0 || x >= FreePoetTrellis::kCols || y < 0 || y >= FreePoetTrellis::kRows) {
++        return;
++    }
++    trellis.setGridRgb((uint8_t)x, (uint8_t)y,
++                       (uint8_t)clamp(r, 0, 255), (uint8_t)clamp(g, 0, 255), (uint8_t)clamp(b, 0, 255));
++}
++
+ static const char *deviceHelp =
+     "grid\n"
+     "  event_grid(x,y,z)  (alias: grid)\n"
+@@ -352,6 +360,7 @@ static const char *deviceHelp =
+     "  grid_led_all(z,rel)\n"
+     "  grid_intensity(z)\n"
+     "  grid_color(r,g,b)\n"
++    "  grid_led_rgb(x,y,r,g,b)\n"
+     "  grid_refresh()\n"
+     "  grid_size_x()\n"
+     "  grid_size_y()\n";
+@@ -365,7 +374,7 @@ extern "C" const char *device_id() {
+ }
+ 
+ extern "C" const char *device_version() {
+-    return "v260503-iii";
++    return "v260503-iii-rgb";
+ }
+ 
+ extern "C" const char *device_str1() {
+diff --git a/firmware/freepoet_iii/src/device_lua.c b/firmware/freepoet_iii/src/device_lua.c
+index fad5c73..7266884 100644
+--- a/firmware/freepoet_iii/src/device_lua.c
++++ b/firmware/freepoet_iii/src/device_lua.c
+@@ -61,6 +61,18 @@ static int l_grid_color(lua_State *l) {
+     return 0;
+ }
+ 
++// grid_led_rgb(x, y, r, g, b): set one key to an exact color (0-255 each).
++// The color stays until grid_led / grid_led_all next touch that key.
++static int l_grid_led_rgb(lua_State *l) {
++    int x = (int)lua_tointeger(l, 1) - 1;
++    int y = (int)lua_tointeger(l, 2) - 1;
++    int r = (int)lua_tointeger(l, 3);
++    int g = (int)lua_tointeger(l, 4);
++    int b = (int)lua_tointeger(l, 5);
++    device_led_rgb(x, y, r, g, b);
++    return 0;
++}
++
+ static int l_grid_refresh(lua_State *l) {
+     (void)l;
+     device_mark_dirty();
+@@ -83,6 +95,7 @@ static const struct luaL_Reg device_lib[] = {
+     {"grid_led_all", l_grid_led_all},
+     {"grid_intensity", l_grid_intensity},
+     {"grid_color", l_grid_color},
++    {"grid_led_rgb", l_grid_led_rgb},
+     {"grid_refresh", l_grid_refresh},
+     {"grid_size_x", l_grid_size_x},
+     {"grid_size_y", l_grid_size_y},
+-- 
+2.43.0
+
