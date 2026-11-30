@@ -52,29 +52,53 @@ Every gesture is a request to the iPad (see [[Petri Protocol]]). The key lights 
 
 **Scale picker** (⇧ + x4, then let go of both): row 1 x1–x12 picks the root (C to B), row 2 x1–x8 picks the scale (chromatic, major, minor, dorian, mixolydian, minor pentatonic, major pentatonic, blues). Tap x4 again to go back.
 
-## Lights
+## Lights: the Petri palette
 
-The grid has per-key brightness (0–15) and one whole-grid color, `grid_color(r, g, b)` (see [[Grid Color Test]]). So every key is drawn with brightness, and the color of the whole grid shows the selected track.
+On firmware 260826, each brightness level (1–15) can be given its own color on the Grid's color-setting screen (see [[Grid Color Test]]). So in Petri a key's level picks its **color**, not its brightness. Set this palette up once on the Grid.
 
-| What | Brightness |
+| Level | Color screen column | Color | Used for |
+|---|---|---|---|
+| 0 | 1 | black (leave off) | empty key |
+| 1 | 2 | very dim blue-gray | root note row background |
+| 2 | 3 | dim white | playhead column |
+| 3 | 4 | dim blue | scroll / zoom keys |
+| 4 | 5 | dim warm white | note tails, idle control keys |
+| 5 | 6 | orange | track 1 |
+| 6 | 7 | green | track 2 |
+| 7 | 8 | blue | track 3 |
+| 8 | 9 | pink | track 4 |
+| 9 | 10 | yellow | track 5 |
+| 10 | 11 | cyan | track 6 |
+| 11 | 12 | purple | track 7 |
+| 12 | 13 | bright white | track 8 |
+| 13 | 14 | dim orange | ⇧ shift / live mode idle |
+| 14 | 15 | red | record |
+| 15 | 16 | bright green | play |
+
+### How things are drawn
+
+| What | Level |
 |---|---|
-| Note start | 15 |
-| Note tail | 7 |
-| Playhead column (empty keys) | 3 |
+| Note start | its track's color (5–12) |
+| Note tail | 4 |
+| Playhead column (empty keys) | 2 |
 | Root note row background | 1 |
-| Empty key | 0 |
-| ▶ while playing / stopped | 15 / 4 |
-| ● while recording / off | blink 15 / 4 |
-| ⇧ while held / not held | 15 / 2 |
-| ░ while on / off | 15 / 2 |
-| Selected track | 15 |
-| Track with notes / empty / muted | 6 / 2 / blink 2 |
-| Nav keys | 3, flash 15 at the edge of the pattern |
+| ▶ playing / stopped | 15 / 4 |
+| ● recording / off | 14 blinking / 4 |
+| ⇧ held / not held | 13 blinking / 13 |
+| ░ live mode on / off | 13 blinking / 13 |
+| Track keys T1–T8 | always their track color; the selected track blinks; muted tracks show 4 |
+| Nav keys | 3, flash 12 (white) at the edge of the pattern |
 
-**Grid color:**
-- The whole grid takes the selected track's color: T1 orange, T2 green, T3 blue, T4 pink, T5 yellow, T6 cyan, T7 purple, T8 white.
-- While recording, the whole grid is red. It goes back to the track color when recording stops.
-- Keep colors a bit dim (as in the boot animation) so the power limiter stays happy with many keys lit.
+Because level now means color, velocity isn't shown by brightness. Use ⇧ + tap to change it, and show it on the iPad.
+
+### Setting up the palette on the Grid
+
+1. Grid powered off, USB-C port on the left. Hold the two right-hand corner keys and plug in. Let go when the color screen appears.
+2. Top row: shows each level's color. Rows 2–3: red (big / small steps). Rows 4–5: green. Rows 6–7: blue. Bottom row: presets. A short or long press raises or lowers the value for that column.
+3. Set each column from the table above. Keep colors fairly dim: lots of bright keys at once can hit the power limit.
+4. Unplug. The palette saves automatically.
+5. Check it in diii: `for x=1,15 do grid_led(x,1,x) end grid_refresh()` shows the whole palette on the top row.
 
 ## Open questions
 

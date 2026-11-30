@@ -24,4 +24,9 @@ Checks whether iii on the FREEPOET Grid can set per-key color.
 - Grid functions in this firmware: `grid_led`, `grid_led_all`, `grid_led_get`, `grid_refresh`, `grid_intensity`, `grid_color`, `grid_size_x`, `grid_size_y`, `event_grid`.
 - The Lua `debug` library isn't available on the grid.
 
-**Decision for Petri:** per-key brightness for everything, plus a whole-grid tint showing the selected track's color. Red tint while recording.
+**Update (Nov 30, 2026): per-key color works, through the palette.**
+
+- After updating to firmware **260826**, the color-setting screen lets you set red, green and blue for each of the 16 brightness levels separately (on 260512 only the preset row responded).
+- A key's brightness level picks its color. Test: level 3 set to green and level 7 to blue on the color screen, then `grid_led(1,1,3) grid_led(2,1,7)` in iii → one green key and one blue key at the same time.
+- **Mapping:** iii brightness *n* = column *n + 1* on the color screen (counting columns 1–16 from the left, USB-C port on the left). Column 1 is level 0 (off); leave it black.
+- Petri uses this as a 15-color palette. See the Petri palette in [[Petri Key Map]].

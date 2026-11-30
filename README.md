@@ -25,7 +25,7 @@ Petri is a hands-on music rig built around a FREEPOET Grid, an iPad and a Tulip 
 
 ## Files
 
-- `grid/petri_boot.lua` – 16×8 Petri boot animation for iii (any key skips; brightness only — this firmware has no per-key color)
+- `grid/petri_boot.lua` – 16×8 Petri boot animation for iii (any key skips; brightness levels — colors come from the Grid's palette)
 - `grid/petri_link.lua` – link test v0.1, grid side: one track, one bar, 7 rows of C major; upload with diii, then `first("petri_link.lua")` to run it at startup
 - `ipad/petri_link_mozaic.txt` – link test v0.1b, iPad side: paste into Mozaic and tap Upload. AUM routing: grid → Mozaic, Mozaic → grid, Mozaic → synth (ch 1)
 - `tulip/petri_splash.py` + `assets/petri_splash.png` – Tulip splash screen (add `import petri_splash` to `boot.py`)
@@ -38,7 +38,8 @@ Petri is a hands-on music rig built around a FREEPOET Grid, an iPad and a Tulip 
 - [x] Name, mascot and logo done
 - [x] Tulip CV parts ordered
 - [x] Mozaic bought
-- [x] Grid color test: no per-key color; `grid_color(r,g,b)` tints the whole grid (used to show the selected track)
+- [x] Grid color test: per-key color works through the palette on firmware 260826 (each brightness level = a color)
+- [ ] Set up the Petri palette on the Grid (`docs/Petri Key Map.md`)
 - [x] Grid shows up as MIDI on the iPad in iii mode (AUM)
 - [x] Draft the two-way message protocol (`docs/Petri Protocol.md`)
 - [x] Draft the grid key map (`docs/Petri Key Map.md`)
