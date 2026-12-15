@@ -114,6 +114,6 @@ The scale is stored on the iPad as part of each track, so it survives saves. The
 ## Saved for v0.2
 
 - Undo/redo (the iPad keeps history and sends normal messages to replay it)
-- Probability, ratchets and note nudge (Deluge-style)
+- Probability, ratchets and note nudge
 - Clip/scene launching in the host
 - SysEx bulk dump if the dump over CC turns out to be slow (about 7 messages per note)

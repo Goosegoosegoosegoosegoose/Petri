@@ -16,9 +16,9 @@ y=8       ▶  ●  ⇧  ░  T1 T2 T3 T4 T5 T6 T7 T8 ◀  ▶  ▼  ▲     con
 
 ## Piano roll (rows 1–7)
 
-- **Rows = pitch.** Higher notes are at the top. In a scale (the default), the 7 rows show exactly one octave of a 7-note scale, like the Deluge's scale mode. In chromatic mode, the rows are 7 neighboring semitones.
+- **Rows = pitch.** Higher notes are at the top. In a scale (the default), the 7 rows show exactly one octave of a 7-note scale. In chromatic mode, the rows are 7 neighboring semitones.
 - **Columns = time.** At the default zoom, one column = one 16th, so the 16 columns show one bar.
-- **Root note rows** get a faint background glow so you can always find your place, as on the Deluge.
+- **Root note rows** get a faint background glow so you can always find your place.
 
 ### Gestures
 
@@ -102,6 +102,6 @@ Because level now means color, velocity isn't shown by brightness. Use ⇧ + tap
 
 ## Open questions
 
-- Does tapping the selected track again do something useful (e.g. show all tracks overlaid, Deluge style)?
+- Does tapping the selected track again do something useful (e.g. show all tracks overlaid)?
 - A 7-row piano roll is small. Later, try ⇧ + double-tap ▲ to switch to a "drum" layout where each row is one Alecto voice.
 - Would a velocity row be better than ⇧ + tap?
