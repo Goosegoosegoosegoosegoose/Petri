@@ -28,6 +28,7 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 - **Tulip encoders:** the 8-Encoder unit as Petri's knobs (Euclid parameters first), with knob lights in page colors
 - **EM-K9:** fixed performance knobs (e.g. pulses for tracks 1–8, swing), on its own MIDI channel
 - **Euclid mode (T-1 style):** any track can generate its rhythm and melody from Steps, Pulses, Rotate, Repeats, Voicing, Range and more, set on the Tulip's 8 encoders. Full spec in `docs/Euclid Mode.md`
+- **Response mode (call and response):** you play live, Petri answers or plays along: Answer, Echo, Canon and Counterpoint. Runs on the Tulip. Full spec in `docs/Response Mode.md`
 - **Split petri.lua into files** (`require`) before it reaches the 32 KB upload limit
 - **Scale view:** a chromatic view with in-scale notes lit and out-of-scale notes dark, to learn scale shapes
 - **Copy, paste, duplicate, clear** a clip (and "double the clip length")

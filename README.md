@@ -22,6 +22,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - **Color zones:** every kind of control has its own color, so whole groups can be found at a glance. Per-key color is a must.
 - **Tulip:** CV outs now; next, a screen that labels everything and 8 encoders (M5Stack 8-Encoder unit) for deep editing.
 - **Euclid mode:** T-1 style generative tracks (Steps, Pulses, Rotate, Repeats, Voicing, Range…), set on the Tulip's encoders.
+- **Response mode:** call and response with you playing live: Answer, Echo, Canon, Counterpoint.
 - **EM-K9:** fixed performance knobs (e.g. pulses per track, swing).
 
 ## Files
@@ -35,6 +36,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - `firmware/` – FREEPOET Grid firmware with `grid_led_rgb(x,y,r,g,b)` (patch + .uf2 + install notes)
 - `docs/Petri Features.md` – feature list, from next up to someday
 - `docs/Euclid Mode.md` – Euclid mode design (T-1 style)
+- `docs/Response Mode.md` – Response mode design (call and response)
 - `docs/` – also the cheat sheet, key map, link protocol, grid color test, Tulip CV setup, KeyStep Pro integration
 - `assets/` – official logo, README banner, Tulip splash, mascot art and editable mascot (SVG)
 
@@ -56,3 +58,4 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - [ ] Tulip screen: labels, scale/root, BPM, overview
 - [ ] Tulip encoders (M5Stack 8-Encoder + PaHub)
 - [ ] Euclid mode
+- [ ] Response mode
