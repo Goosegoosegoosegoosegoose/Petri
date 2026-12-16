@@ -1,0 +1,200 @@
+-- sim_test.lua: runs Petri on a desktop Lua 5.4 with a fake iii grid and
+-- checks the main gestures. Run from the repo root:
+--   lua5.4 tools/sim_test.lua            (full files in grid/)
+--   lua5.4 tools/sim_test.lua compact    (compact builds in grid/compact/)
+
+local DIR = (arg[1] == "compact") and "grid/compact/" or "grid/"
+
+---------------------------------------------------------------- fake iii
+LEDS = {}
+local now = 0
+local midi_log = {}
+local store = {}
+local quiet = true
+function grid_led_rgb(x, y, r, g, b) LEDS[x * 100 + y] = { r, g, b } end
+function grid_led(x, y, z) LEDS[x * 100 + y] = { z, z, z } end
+function grid_refresh() end
+function grid_intensity() end
+function midi_note_on(n, v, ch) midi_log[#midi_log + 1] = { "on", n, v, ch } end
+function midi_note_off(n, v, ch) midi_log[#midi_log + 1] = { "off", n, v, ch } end
+function midi_cc(cc, v, ch) end
+function midi_tx(b) end
+metro = { init = function(f, t) return { f = f, time = t, start = function(s) s.on = true end,
+                                          stop = function(s) s.on = false end } end }
+function pset_init() end
+function pset_write(i, d) store[i] = d end
+function pset_read(i) return store[i] end
+function get_time() return now end
+PRINTED = {}
+function ps(fmt, ...) local s = string.format(fmt, ...); PRINTED[#PRINTED + 1] = s; if not quiet then print(s) end end
+require = function(f) return dofile(DIR .. f) end
+
+local function press(x, y) event_grid(x, y, 1); event_grid(x, y, 0) end
+local function down(x, y) event_grid(x, y, 1) end
+local function up(x, y) event_grid(x, y, 0) end
+local function last() return PRINTED[#PRINTED] end
+local function count_notes(t)
+  local n = 0
+  for _ in pairs(tracks[t].notes) do n = n + 1 end
+  return n
+end
+local function color(x, y) local c = LEDS[x * 100 + y]; return c and (c[1] .. "," .. c[2] .. "," .. c[3]) end
+local function rgb(c) return c[1] .. "," .. c[2] .. "," .. c[3] end
+
+local fails, checks = 0, 0
+local function check(cond, what)
+  checks = checks + 1
+  if not cond then fails = fails + 1; print("FAIL: " .. what) end
+end
+
+---------------------------------------------------------------- boot
+dofile(DIR .. "petri.lua")
+check(P_LOADED.conf and P_LOADED.core and P_LOADED.draw and P_LOADED.keys, "all parts load")
+check(cur == 1 and not settings and not overview, "starts on the main page, track 1")
+
+---------------------------------------------------------------- editing
+press(1, 7)                       -- add a note at step 0, bottom row
+check(count_notes(1) == 1, "tap adds a note")
+check(color(1, 7) == rgb(TRACK_RGB[1]), "note drawn in track 1 color")
+press(3, 5)
+check(count_notes(1) == 2, "second note")
+press(1, 7)                       -- tap the note: remove
+check(count_notes(1) == 1, "tap a note removes it")
+down(3, 5); press(6, 5); up(3, 5) -- hold + tap right: length
+check(get_note(1, 2, view_deg + 2) == 4, "hold + tap right sets length 4")
+down(3, 5); press(K_NAV_U, 8); up(3, 5)
+check(select(2, get_note(1, 2, view_deg + 2)) == 112, "hold + up raises velocity")
+
+---------------------------------------------------------------- undo / redo
+check(#undo_st == 5, "each press made an undo step (" .. #undo_st .. ")")
+undo()                            -- undo velocity press
+check(select(2, get_note(1, 2, view_deg + 2)) == 100, "undo restores velocity")
+undo()                            -- undo length
+check(get_note(1, 2, view_deg + 2) == 1, "undo restores length")
+redo()
+check(get_note(1, 2, view_deg + 2) == 4, "redo brings length back")
+undo(); undo(); undo(); undo()    -- length, remove, 2nd add, 1st add
+check(count_notes(1) == 0, "undo all the way back to empty")
+undo()
+check(last() == "nothing to undo", "undo with nothing left says so")
+redo(); redo()
+check(count_notes(1) == 2, "redo twice")
+press(5, 1)                       -- a new edit clears redo
+check(#redo_st == 0, "new edit clears redo")
+
+---------------------------------------------------------------- settings page
+press(K_SET, 8)
+check(settings, "SET opens settings")
+check(color(K_COPY, 6) == rgb(C.clip), "copy key lit")
+check(color(K_PASTE, 6) ~= rgb(C.clip), "paste dim before copying")
+press(K_COPY, 6)
+check(clip_buf and #clip_buf.a == 3, "copy took 3 notes")
+check(color(K_PASTE, 6) == rgb(C.clip), "paste lit after copy")
+
+press(2, 8)                       -- select track 2 (settings stay open)
+check(cur == 2 and settings, "track 2 selected on settings page")
+press(K_PASTE, 6)
+check(count_notes(2) == 3, "paste into track 2")
+press(K_DOUBLE, 6)
+check(tracks[2].len == 32 and count_notes(2) == 6, "double: 32 steps, 6 notes")
+check(get_note(2, 18, tracks[2].view + 2) ~= nil, "doubled notes moved by 16")
+press(K_UNDO, 6)
+check(tracks[2].len == 16 and count_notes(2) == 3, "undo the double")
+
+press(K_CLEAR, 6)
+check(clear_armed ~= nil and count_notes(2) == 3, "first CLEAR tap only arms")
+press(K_CLEAR, 6)
+check(count_notes(2) == 0 and clear_armed == nil, "second CLEAR tap clears")
+press(K_UNDO, 6)
+check(count_notes(2) == 3, "undo the clear")
+press(K_CLEAR, 6); press(K_COPY, 6)
+check(clear_armed == nil and count_notes(2) == 3, "another key disarms CLEAR")
+press(K_CLEAR, 6); now = now + 3; blinker.f()
+check(clear_armed == nil, "CLEAR disarms after 2 s")
+
+-- length keys are undoable
+press(13, 4)
+check(tracks[2].len == 128, "length key sets 128")
+check(color(K_DOUBLE, 6) ~= rgb(C.clip), "double dim at 128 steps")
+press(K_DOUBLE, 6)
+check(tracks[2].len == 128, "double does nothing at 128")
+press(K_UNDO, 6)
+check(tracks[2].len == 16, "undo the length change")
+
+---------------------------------------------------------------- tempo
+press(7, 5)
+check(BPM == 121, "+1 bpm")
+press(8, 5)
+check(BPM == 126, "+5 bpm")
+press(5, 5); press(6, 5)
+check(BPM == 120, "-5 and -1 bpm")
+check(math.abs(clk.time - 60 / (120 * 24)) < 1e-9, "clock rate follows bpm")
+now = 100; press(K_TAP, 5)
+check(BPM == 120, "one tap changes nothing")
+now = 100.5; press(K_TAP, 5)
+check(BPM == 120, "two taps 0.5 s apart = 120")
+now = 100.9; press(K_TAP, 5)
+now = 101.3; press(K_TAP, 5)
+check(BPM == 138, "4 taps over 1.3 s = 138 (got " .. BPM .. ")")
+now = 105; press(K_TAP, 5)
+now = 105.6; press(K_TAP, 5)
+check(BPM == 100, "a gap over 2 s starts a fresh count: 0.6 s = 100 (got " .. BPM .. ")")
+external = true
+press(7, 5)
+check(BPM == 100, "tempo keys do nothing on external clock")
+external = false
+
+press(K_SET, 8)
+check(not settings, "SET closes settings")
+
+---------------------------------------------------------------- overview
+press(1, 8)                       -- select track 1
+check(cur == 1 and not overview, "track 1 selected")
+press(1, 8)                       -- tap again: overview
+check(overview, "tap selected track again opens overview")
+check(color(1, 1) == rgb(TRACK_RGB[1]), "overview: track 1 note at steps 0-7")
+check(color(1, 2) == rgb(TRACK_RGB[2]), "overview: track 2 row")
+check(color(3, 1) == rgb(C.off), "overview: past track 1's 16 steps is dark")
+press(2, 2)                       -- jump: track 2, step 8
+check(not overview and cur == 2 and view_step == 0, "overview tap jumps to track 2 (page 0)")
+tracks[3].len = 64
+press(3, 8); press(3, 8)
+press(5, 3)                       -- track 3, step 32
+check(cur == 3 and view_step == 32, "overview jump to step 32 (got " .. view_step .. ")")
+
+---------------------------------------------------------------- playback
+press(1, 8)
+for i = 1, #midi_log do midi_log[i] = nil end
+press(K_PLAY, 8)
+check(playing, "play starts")
+for i = 1, 6 * 16 do clk.f() end
+local ons = 0
+for _, m in ipairs(midi_log) do if m[1] == "on" and m[4] == 1 then ons = ons + 1 end end
+check(ons == 3, "one bar plays track 1's 3 notes (got " .. ons .. ")")
+press(K_PLAY, 8)
+check(not playing, "play stops")
+
+---------------------------------------------------------------- saving
+now = now + 10; blinker.f()
+check(store[1] ~= nil and not dirty, "pattern saved when stopped")
+local saved = store[1]
+for t = 1, NT do tracks[t].notes = {} end
+load_pattern()
+check(count_notes(1) == 3 and count_notes(2) == 3, "pattern loads back")
+
+---------------------------------------------------------------- memory
+collectgarbage(); collectgarbage()
+local kb = collectgarbage("count")
+-- a busy song: 8 tracks x 64 notes, then fill the undo history
+for t = 1, NT do
+  tracks[t].len = 128
+  for i = 0, 63 do set_note(t, i * 2, 14 + (i % 7), 1, 100) end
+end
+for i = 1, UNDO_LEVELS do push_undo(1 + i % NT) end
+clip_buf = pack(1)
+collectgarbage(); collectgarbage()
+local kb2 = collectgarbage("count")
+print(string.format("memory: %.1f KB after boot, %.1f KB with 512 notes + full undo + clipboard", kb, kb2))
+
+print(string.format("%d checks, %d failed", checks, fails))
+os.exit(fails == 0 and 0 or 1)

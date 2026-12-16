@@ -20,6 +20,13 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 - Per-key RGB with the `grid_led_rgb` firmware (flashed and working); falls back to the 16-color calibration palette on stock firmware
 - Sends its state (scale, root, track, page, zoom, BPM, clip length, playing) as CCs 100–108 on channel 16 for a display
 - Tulip CV out (`tulip/petri_cv.py`): Alecto triggers and Gentle Wham voices
+- Split into five files (`petri.lua` loads `p_conf`, `p_core`, `p_draw`, `p_keys`), each well under the 32 KB upload limit
+- Notes stored as packed numbers instead of tables: about 8x less memory per note, so big songs fit
+- Copy, paste, double and clear a clip (SET page, row 6); clear takes two taps
+- Undo and redo, 8 edits deep, for notes, lengths, clip tools and clip length
+- Tempo on the grid: −5, −1, +1, +5 bpm and tap tempo (SET page, row 5)
+- Overview page: all 8 tracks at once, half a bar per key; tap to jump there (tap the selected track again)
+- Desktop test harness (`tools/sim_test.lua`) that runs Petri against a fake grid
 - Separate scripts: `grid/loopygrid.lua` (Loopy Pro controller), petri_link (grid ↔ Mozaic link test)
 
 ## Tier 1: next up
@@ -28,13 +35,8 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 - **EM-K9:** fixed performance knobs (e.g. pulses for tracks 1–8, swing), on its own MIDI channel
 - **Euclid mode (T-1 style):** any track can generate its rhythm and melody from Steps, Pulses, Rotate, Repeats, Voicing, Range and more, set on the Tulip's 8 encoders. Full spec in `docs/Euclid Mode.md`
 - **Response mode (call and response):** you play live, Petri answers or plays along: Answer, Echo, Canon and Counterpoint. Runs on the Tulip. Full spec in `docs/Response Mode.md`
-- **Split petri.lua into files** (`require`) before it reaches the 32 KB upload limit
 - **Scale view:** a chromatic view with in-scale notes lit and out-of-scale notes dark, to learn scale shapes
-- **Copy, paste, duplicate, clear** a clip (and "double the clip length")
-- **Undo** (at least the last few edits)
-- **Overview page:** all 8 tracks at once, zoomed out, to see the whole song shape and jump to a spot
 - **Live record:** play from the grid, nanoKEY or LinnStrument while playing, quantized into the clip
-- **Tempo on the grid:** tap tempo and BPM nudge, not only `bpm()` in diii
 
 ## Tier 2: sequencer depth
 - **Clips and song view:** several clips per track, launch them like a clip grid, and scenes across tracks

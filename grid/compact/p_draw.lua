@@ -1,0 +1,184 @@
+-- p_draw.lua: Petri's drawing: piano roll, settings page, overview page, (compact build: comments removed; full version in the repo)
+local function fill(c, y1, y2)
+  for x = 1, COLS do for y = y1, y2 do led(x, y, c) end end
+end
+local function draw_colors()
+  fill(C.off, 1, 8)
+  local list = { C.white, C.tail, C.band, C.nav, C.set, C.set_on, C.play,
+                 C.scale, C.scale_on, C.whitek, C.blackk, C.root_on, C.view, C.view_on,
+                 C.tempo, C.tap }
+  for i, c in ipairs(list) do led(i, 1, c) end
+  led(1, 2, C.clip); led(2, 2, C.undo); led(3, 2, C.danger)
+  for t = 1, NT do
+    for y = 3, 6 do led(t * 2 - 1, y, TRACK_RGB[t]); led(t * 2, y, TRACK_RGB[t]) end
+  end
+  grid_refresh()
+end
+local function draw_toolbar()
+  for t = 1, NT do
+    local c = tracks[t].mute and dim(TRACK_RGB[t], 0.12) or TRACK_RGB[t]
+    if t == cur and pulse then c = C.white end
+    led(t, 8, c)
+  end
+  led(9, 8, C.off)
+  for x = K_NAV_L, K_NAV_U do led(x, 8, C.nav) end
+  led(14, 8, C.off)
+  led(K_SET, 8, settings and C.set_on or C.set)
+  local pc = dim(C.play, 0.35)
+  if playing then
+    pc = (gstep >= 0 and gstep % 4 == 0) and C.white or C.play
+  end
+  led(K_PLAY, 8, pc)
+end
+local BLACK_COLS = { [1] = 1, [2] = 3, [4] = 6, [5] = 8, [6] = 10 }
+local WHITE_COLS = { 0, 2, 4, 5, 7, 9, 11 }
+function root_at(x, y)
+  if y == 2 then return BLACK_COLS[x] end
+  if y == 3 then return WHITE_COLS[x] end
+  return nil
+end
+local function on_off(ok, c) return ok and c or dim(c, 0.15) end
+local function draw_settings()
+  fill(C.off, 1, ROWS)
+  for i = 1, #SCALES do led(i, 1, i == SCALE and C.scale_on or C.scale) end
+  for x = 1, 7 do
+    for y = 2, 3 do
+      local pc = root_at(x, y)
+      if pc then
+        local c = (y == 2) and C.blackk or C.whitek
+        if pc == ROOT then c = C.root_on end
+        led(x, y, c)
+      end
+    end
+  end
+  for i = 1, #ZOOMS do led(i, 4, i == zoom_i and C.view_on or C.view) end
+  for i, len in ipairs(LENGTHS) do
+    local c = C.view
+    if len == tracks[cur].len then c = C.view_on
+    elseif len < tracks[cur].len then c = dim(C.view_on, 0.5) end
+    led(i + 5, 4, c)
+  end
+  led(K_OCT_D, 5, C.nav); led(K_OCT_U, 5, C.nav)
+  for x, amt in pairs(TEMPO_KEYS) do
+    local c = (amt == 1 or amt == -1) and C.tempo or dim(C.tempo, 0.5)
+    led(x, 5, on_off(not external, c))
+  end
+  local tc = C.tap
+  if external then tc = dim(C.tap, 0.15)
+  elseif playing and gstep >= 0 and gstep % 4 == 0 then tc = C.white end
+  led(K_TAP, 5, tc)
+  led(K_COPY, 6, C.clip)
+  led(K_PASTE, 6, on_off(clip_buf ~= nil, C.clip))
+  led(K_DOUBLE, 6, on_off(tracks[cur].len * 2 <= MAX_LEN, C.clip))
+  led(K_UNDO, 6, on_off(#undo_st > 0, C.undo))
+  led(K_REDO, 6, on_off(#redo_st > 0, C.undo))
+  local cc = dim(C.danger, 0.4)
+  if clear_armed then cc = pulse and C.white or C.danger end
+  led(K_CLEAR, 6, cc)
+  for t = 1, NT do
+    led(t, 7, tracks[t].mute and C.muted or TRACK_RGB[t])
+  end
+end
+local roll_buf = {}
+local function draw_roll()
+  local tr = tracks[cur]
+  local color = TRACK_RGB[cur]
+  local z = zoom()
+  local buf = roll_buf
+  local kit = KIT_TRACKS[cur]
+  for y = 1, ROWS do
+    local n = note_for(cur, view_deg + ROWS - y)
+    local bg = C.off
+    if n then
+      if kit then
+        if n >= kit.base and n < kit.base + kit.size then bg = C.band end
+      else
+        local pc = (n - ROOT) % 12
+        if pc == 0 then bg = C.band elseif pc == 7 then bg = C.band5 end
+      end
+    end
+    for x = 1, COLS do
+      local s0 = view_step + (x - 1) * z
+      buf[kid(x, y)] = (s0 < tr.len) and bg or C.off
+    end
+  end
+  for pass = 1, 2 do
+    for k, v in pairs(tr.notes) do
+      local s = nk_step(k)
+      local y = ROWS - (nk_deg(k) - view_deg)
+      if y >= 1 and y <= ROWS then
+        local xs = (s - view_step) // z + 1
+        if pass == 1 then
+          local xe = (s + (v & 255) - 1 - view_step) // z + 1
+          for x = math.max(1, xs + 1), math.min(COLS, xe) do
+            buf[kid(x, y)] = dim(color, 0.3)
+          end
+        elseif xs >= 1 and xs <= COLS then
+          buf[kid(xs, y)] = color
+        end
+      end
+    end
+  end
+  if playing and gstep >= 0 then
+    local ps_ = gstep % tr.len
+    if ps_ >= view_step then
+      local px = (ps_ - view_step) // z + 1
+      if px <= COLS then
+        for y = 1, ROWS do
+          local k = kid(px, y)
+          buf[k] = (buf[k] == color) and C.white or C.tail
+        end
+      end
+    end
+  end
+  if held then buf[kid(held.x, held.y)] = C.white end
+  for y = 1, ROWS do
+    for x = 1, COLS do led(x, y, buf[kid(x, y)]) end
+  end
+end
+local ov_buf = {}
+local function draw_overview()
+  for t = 1, NT do
+    local tr = tracks[t]
+    local color = TRACK_RGB[t]
+    local faint = tr.mute and C.off or dim(color, 0.08)
+    for x = 1, COLS do
+      ov_buf[x] = ((x - 1) * OV_STEPS < tr.len) and faint or C.off
+    end
+    for k, _ in pairs(tr.notes) do
+      local s = nk_step(k)
+      if s < tr.len then
+        local x = s // OV_STEPS + 1
+        if x <= COLS then ov_buf[x] = tr.mute and dim(color, 0.2) or color end
+      end
+    end
+    if playing and gstep >= 0 then
+      local x = (gstep % tr.len) // OV_STEPS + 1
+      if x <= COLS then ov_buf[x] = (ov_buf[x] == color) and C.white or C.tail end
+    end
+    if t == cur and pulse then
+      local x1 = view_step // OV_STEPS + 1
+      local x2 = (view_step + COLS * zoom() - 1) // OV_STEPS + 1
+      for x = x1, math.min(COLS, x2) do
+        if ov_buf[x] == faint then ov_buf[x] = dim(color, 0.3) end
+      end
+    end
+    for x = 1, COLS do led(x, t, ov_buf[x]) end
+  end
+end
+function draw()
+  if show_levels then draw_colors(); return end
+  if overview then
+    draw_overview()
+  else
+    if settings then draw_settings() else draw_roll() end
+    draw_toolbar()
+  end
+  grid_refresh()
+  send_state()
+end
+function colors() show_levels = true; draw() end
+levels = colors
+function redraw() show_levels = false; draw() end
+P_LOADED = P_LOADED or {}
+P_LOADED.draw = true

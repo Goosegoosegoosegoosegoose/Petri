@@ -1,0 +1,87 @@
+-- p_conf.lua: Petri settings and colors. Part of petri.lua (see that file).
+-- This is the file to edit for tempo, scales, kit tracks and colors.
+
+---------------------------------------------------------------- settings
+BPM         = 120
+BRIGHTNESS  = 8      -- whole-grid brightness 0-15
+CLOCK_OUT   = true   -- send MIDI clock/start/stop when playing
+DEFAULT_VEL = 100
+BASE_NOTE   = 24     -- the scale's lowest root is ROOT above this (C1)
+UNDO_LEVELS = 8      -- how many edits undo remembers
+STATE_OUT   = true   -- send Petri's state as CCs for a display (the Tulip)
+STATE_CH    = 16
+
+NOTE_NAMES = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }
+SCALES = {
+  { name = "major",      s = { 0, 2, 4, 5, 7, 9, 11 } },
+  { name = "minor",      s = { 0, 2, 3, 5, 7, 8, 10 } },
+  { name = "dorian",     s = { 0, 2, 3, 5, 7, 9, 10 } },
+  { name = "mixolydian", s = { 0, 2, 4, 5, 7, 9, 10 } },
+  { name = "pentatonic", s = { 0, 3, 5, 7, 10 } },
+  { name = "chromatic",  s = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 } },
+}
+ROOT  = 0   -- 0 = C ... 11 = B
+SCALE = 2   -- index into SCALES (2 = minor)
+-- Kit tracks: track = { note on the bottom row, number of kit rows }
+KIT_TRACKS = { [6] = { base = 36, size = 6 } }
+
+---------------------------------------------------------------- colors
+-- Each color is { red, green, blue, stock-firmware palette level }.
+-- Red/green/blue are 0-255. Change them freely.
+TRACK_RGB = {
+  { 255,   0,   0, 2 },   -- 1 red
+  { 255, 110,   0, 3 },   -- 2 orange
+  { 255, 230,   0, 4 },   -- 3 yellow
+  {   0, 255,  40, 5 },   -- 4 green
+  {   0, 230, 255, 6 },   -- 5 cyan
+  {   0,  50, 255, 7 },   -- 6 blue
+  { 160,   0, 255, 8 },   -- 7 purple
+  { 255,   0, 150, 9 },   -- 8 pink
+}
+C = {
+  off     = {   0,   0,   0,  0 },
+  white   = { 255, 255, 255, 15 },   -- held key, playhead on a note
+  tail    = {  70,  70,  70, 10 },   -- held part of a note, playhead
+  band    = {  34,  34,  34,  1 },   -- root-note rows
+  band5   = {  12,  12,  12,  1 },   -- 5th rows
+  nav     = {  70, 100, 170, 13 },   -- navigation keys (steel blue)
+  set     = { 230, 150,  40, 11 },   -- SET key (amber)
+  set_on  = { 255, 210, 120, 15 },   -- SET while the settings page is open
+  play    = {   0, 200,   0, 12 },   -- play key
+  scale   = {  60,   0, 110,  8 },   -- scale choices
+  scale_on= { 190,  90, 255, 14 },   -- current scale
+  whitek  = {  80,  80,  80, 10 },   -- root picker: white keys
+  blackk  = {  20,  30,  90,  7 },   -- root picker: black keys
+  root_on = { 255, 190,   0,  4 },   -- current root
+  view    = {   0,  70,  70,  6 },   -- zoom / clip length choices
+  view_on = {  80, 255, 255,  6 },   -- current zoom / length
+  muted   = {  10,  10,  10,  1 },   -- muted track
+  tempo   = {  60, 140,   0,  5 },   -- tempo nudge keys (lime)
+  tap     = { 170, 255,  40,  5 },   -- tap tempo key
+  clip    = { 255, 120,  70,  3 },   -- copy / paste / double (peach)
+  undo    = { 120, 120, 255,  7 },   -- undo / redo (periwinkle)
+  danger  = { 255,   0,   0,  2 },   -- clear clip (red, tap twice)
+}
+
+---------------------------------------------------------------- layout
+ZOOMS   = { 1, 2, 4 }
+LENGTHS = { 16, 32, 48, 64, 80, 96, 112, 128 }   -- settings row 4, keys 6-13
+NT, COLS, ROWS = 8, 16, 7
+MAX_LEN = 128
+OV_STEPS = 8   -- overview page: steps per key (16 keys x 8 = 128 steps)
+
+-- toolbar keys (row 8)
+K_NAV_L, K_NAV_R, K_NAV_D, K_NAV_U = 10, 11, 12, 13
+K_SET, K_PLAY = 15, 16
+
+-- settings page, row 5: octave (1-2), tempo (5-8 nudge, 10 tap)
+K_OCT_D, K_OCT_U = 1, 2
+TEMPO_KEYS = { [5] = -5, [6] = -1, [7] = 1, [8] = 5 }
+K_TAP = 10
+-- settings page, row 6: clip (1-3), undo (6-7), clear (16)
+K_COPY, K_PASTE, K_DOUBLE = 1, 2, 3
+K_UNDO, K_REDO = 6, 7
+K_CLEAR = 16
+
+P_LOADED = P_LOADED or {}
+P_LOADED.conf = true

@@ -1,107 +1,95 @@
-# Petri Grid Key Map (draft v0.1)
+# Petri Grid Key Map
 
-The FREEPOET Grid is 16 columns × 8 rows. Coordinates are 1-based as in iii: x = 1–16 from left to right, y = 1–8 from top to bottom (the boot animation is written the same way).
+What every key does in `grid/petri.lua`, as of Dec 15, 2026. The FREEPOET Grid is 16 columns × 8 rows; x = 1–16 left to right, y = 1–8 top to bottom.
+
+Every kind of control has its own **color zone**, so a whole group can be found at a glance. Keys that can't do anything right now are dim.
+
+## Main page
 
 ```
         x: 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
 y=1  hi    ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   ┐
-y=2        ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   │
-y=3        ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   │ piano roll
-y=4        ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   │ 7 pitch rows × 16 columns
-y=5        ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   │
-y=6        ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   │
-y=7  lo    ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   ┘
-y=8       ▶  ●  ⇧  ░  T1 T2 T3 T4 T5 T6 T7 T8 ◀  ▶  ▼  ▲     control row
+ ...                                                         │ piano roll
+y=7  lo    ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   ┘ 7 scale rows × 16 steps
+y=8       T1 T2 T3 T4 T5 T6 T7 T8  ·  ◀  ▶  ▼  ▲  ·  SET ▶   toolbar
 ```
 
-## Piano roll (rows 1–7)
+| Zone | Keys | Color | Tap |
+|---|---|---|---|
+| Piano roll | rows 1–7 | the track's color | see Editing |
+| Tracks | row 8, x1–8 | each track's own color | select the track. **Tap the selected track again: overview page** |
+| Navigation | row 8, x10–13 | steel blue | ◀ ▶ scroll a page; ▼ ▲ scroll one row (while holding a note: velocity) |
+| SET | row 8, x15 | amber | open / close the settings page |
+| PLAY | row 8, x16 | green | play / stop; flashes white on the beat |
 
-- **Rows = pitch.** Higher notes are at the top. In a scale (the default), the 7 rows show exactly one octave of a 7-note scale. In chromatic mode, the rows are 7 neighboring semitones.
-- **Columns = time.** At the default zoom, one column = one 16th, so the 16 columns show one bar.
-- **Root note rows** get a faint background glow so you can always find your place.
+Rows 1–7 are notes of the scale, highest at the top. Root-note rows have a faint white band, 5th rows a fainter one. Kit tracks (track 6) play a fixed note per row instead, with their kit rows banded.
 
-### Gestures
+### Editing
 
 | Gesture | Result |
 |---|---|
-| Tap an empty key | Add a note one column long, velocity 100 |
-| Tap a note's first key | Remove it |
-| Hold a note's first key + tap a key further right in the same row | Set the note's length to end at that key |
-| Hold an empty key + tap a key further right in the same row | Add a note spanning both keys |
-| Hold a note's first key + tap a key in another row, or to its left in the same row | Move the note there (it keeps its length). To move a note later in its own row, move it up a row and back down. |
-| ⇧ + tap a note | Cycle velocity: 40 → 80 → 127 |
-| Tap a note's tail (not its first key) | Nothing, so a tap meant for something else can't destroy a long note |
+| Tap an empty key | Add a note (you hear it when stopped) |
+| Tap a note | Remove it |
+| Hold a note + tap a key further right in its row | Set its length |
+| Hold a note + ▼ / ▲ | Velocity down / up by 12 |
 
-Every gesture is a request to the iPad (see [[Petri Protocol]]). The key lights up when the iPad confirms.
+Every edit can be undone from the settings page (up to 8 edits back).
 
-## Control row (row 8)
+## Settings page (tap SET)
 
-| Key | Tap | With ⇧ held |
-|---|---|---|
-| x1 ▶ | Play / stop | Continue from where it stopped |
-| x2 ● | Record on / off | Hold 1 s: clear the selected track |
-| x3 ⇧ | Shift (hold) | — |
-| x4 ░ | Live mode on / off: rows 1–7 play notes for the selected track instead of editing | Scale picker (see below) |
-| x5–x12 T1–T8 | Select track | Mute / unmute track |
-| x13 ◀ | Scroll back one screen (1 bar at default zoom) | Zoom out |
-| x14 ▶ | Scroll forward one screen | Zoom in |
-| x15 ▼ | Scroll pitch down one row | Octave down |
-| x16 ▲ | Scroll pitch up one row | Octave up |
+```
+        x: 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+y=1       S1 S2 S3 S4 S5 S6                                  scales
+y=2       C# D#    F# G# A#                                  root (black keys)
+y=3       C  D  E  F  G  A  B                                root (white keys)
+y=4       Z1 Z2 Z3       16 32 48 64 80 96 112 128           zoom, clip length
+y=5       O- O+       -5 -1 +1 +5    TAP                     octave, tempo
+y=6       CP PA DB       UN RE                         CLR   clip, undo, clear
+y=7       M1 M2 M3 M4 M5 M6 M7 M8                            mutes
+y=8       (toolbar stays)
+```
 
-**Zoom levels** (ticks per column; 4 ticks = one 16th): 1 (1/64), 2 (1/32), **4 (1/16, default)**, 8 (1/8), 16 (1/4). Zoomed out, a column holding any note start lights at full brightness.
-
-**Scale picker** (⇧ + x4, then let go of both): row 1 x1–x12 picks the root (C to B), row 2 x1–x8 picks the scale (chromatic, major, minor, dorian, mixolydian, minor pentatonic, major pentatonic, blues). Tap x4 again to go back.
-
-## Lights: the Petri palette
-
-On firmware 260826, each brightness level (1–15) can be given its own color on the Grid's color-setting screen (see [[Grid Color Test]]). So in Petri a key's level picks its **color**, not its brightness. Set this palette up once on the Grid.
-
-| Level | Color screen column | Color | Used for |
+| Zone | Keys | Color | Tap |
 |---|---|---|---|
-| 0 | 1 | black (leave off) | empty key |
-| 1 | 2 | very dim blue-gray | root note row background |
-| 2 | 3 | dim white | playhead column |
-| 3 | 4 | dim blue | scroll / zoom keys |
-| 4 | 5 | dim warm white | note tails, idle control keys |
-| 5 | 6 | orange | track 1 |
-| 6 | 7 | green | track 2 |
-| 7 | 8 | blue | track 3 |
-| 8 | 9 | pink | track 4 |
-| 9 | 10 | yellow | track 5 |
-| 10 | 11 | cyan | track 6 |
-| 11 | 12 | purple | track 7 |
-| 12 | 13 | bright white | track 8 |
-| 13 | 14 | dim orange | ⇧ shift / live mode idle |
-| 14 | 15 | red | record |
-| 15 | 16 | bright green | play |
+| Scale | row 1, x1–6 | purple, current one bright | major, minor, dorian, mixolydian, pentatonic, chromatic |
+| Root | rows 2–3 | grey white keys, blue black keys, current root gold | pick the root on a piano layout |
+| View | row 4 | cyan, current one bright | x1–3 zoom (1, 2, 4 steps per key); x6–13 clip length 16–128 steps (undoable) |
+| Octave | row 5, x1–2 | steel blue | scroll the roll down / up an octave |
+| Tempo | row 5, x5–8 | lime (±1 brighter than ±5) | −5, −1, +1, +5 bpm |
+| Tap tempo | row 5, x10 | bright lime, flashes on the beat | tap 2–4 times in time; a pause over 2 s starts a new count |
+| Clip | row 6, x1–3 | peach | copy the track's clip; paste it into the selected track (dim until something's copied); double (copies the clip onto its end, dim at 128 steps) |
+| Undo | row 6, x6–7 | periwinkle | undo; redo (dim when there's nothing to undo / redo) |
+| Clear | row 6, x16 | dim red | tap once: it blinks; tap again within 2 s to clear the track. Undo brings it back |
+| Mutes | row 7, x1–8 | track color = playing, dark = muted | mute / unmute |
 
-### How things are drawn
+Tempo keys go dim when Petri follows an outside MIDI clock.
 
-| What | Level |
+## Overview page (tap the selected track's key again)
+
+```
+        x: 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+y=1   T1   ■  ·  ■  ■  ■  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·
+ ...                                                          one row per track
+y=8   T8   ■  ■  ■  ■  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     (no toolbar)
+```
+
+- Each key is 8 steps (half a bar), so a row shows up to 128 steps.
+- Track color = notes start there; faint = empty part of the clip; dark = past the clip's end. Muted tracks are dimmer.
+- The part of the selected track that's on the main page glows a little brighter.
+- The playhead is a grey or white key in each row.
+- **Tap any key** to jump there: that track, that point in the clip, back on the main page.
+
+## Colors
+
+All colors live in `grid/p_conf.lua` (`TRACK_RGB` and `C`) and can be changed freely. `colors()` in diii shows them all; `redraw()` goes back.
+
+| Track | Color |
 |---|---|
-| Note start | its track's color (5–12) |
-| Note tail | 4 |
-| Playhead column (empty keys) | 2 |
-| Root note row background | 1 |
-| ▶ playing / stopped | 15 / 4 |
-| ● recording / off | 14 blinking / 4 |
-| ⇧ held / not held | 13 blinking / 13 |
-| ░ live mode on / off | 13 blinking / 13 |
-| Track keys T1–T8 | always their track color; the selected track blinks; muted tracks show 4 |
-| Nav keys | 3, flash 12 (white) at the edge of the pattern |
-
-Because level now means color, velocity isn't shown by brightness. Use ⇧ + tap to change it, and show it on the iPad.
-
-### Setting up the palette on the Grid
-
-1. Grid powered off, USB-C port on the left. Hold the two right-hand corner keys and plug in. Let go when the color screen appears.
-2. Top row: shows each level's color. Rows 2–3: red (big / small steps). Rows 4–5: green. Rows 6–7: blue. Bottom row: presets. A short or long press raises or lowers the value for that column.
-3. Set each column from the table above. Keep colors fairly dim: lots of bright keys at once can hit the power limit.
-4. Unplug. The palette saves automatically.
-5. Check it in diii: `for x=1,15 do grid_led(x,1,x) end grid_refresh()` shows the whole palette on the top row.
-
-## Open questions
-
-- Does tapping the selected track again do something useful (e.g. show all tracks overlaid)?
-- A 7-row piano roll is small. Later, try ⇧ + double-tap ▲ to switch to a "drum" layout where each row is one Alecto voice.
-- Would a velocity row be better than ⇧ + tap?
+| 1 | red |
+| 2 | orange |
+| 3 | yellow |
+| 4 | green |
+| 5 | cyan |
+| 6 | blue (kit: Gentle Wham A–F) |
+| 7 | purple |
+| 8 | pink |

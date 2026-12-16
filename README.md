@@ -27,8 +27,9 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 
 ## Files
 
-- `grid/petri.lua` – the sequencer: 8 tracks, piano roll, settings page (tap SET), color zones, own clock or external MIDI clock, auto-save. Uses per-key RGB when the RGB firmware is on, the 16-level palette otherwise. Sends its state as CCs 100–108 on channel 16 for the Tulip screen.
-- `grid/compact/petri.lua` – the same sequencer with comments stripped: **upload this one to the Grid** (smaller, loads with less memory). Rebuild with `python3 tools/strip_lua.py grid/petri.lua grid/compact/petri.lua`
+- `grid/petri.lua` + `grid/p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua` – the sequencer, in five files: 8 tracks, piano roll, settings page (tap SET), overview page, copy/paste/double/clear, undo/redo, tempo keys and tap tempo, color zones, own clock or external MIDI clock, auto-save. Per-key RGB with the RGB firmware, the 16-level palette otherwise. Sends its state as CCs 100–108 on channel 16 for the Tulip screen. Settings and colors are in `p_conf.lua`.
+- `grid/compact/` – the same five files with comments stripped: **upload these to the Grid** (petri.lua last), then `first("petri.lua")`. Rebuild with `for f in petri p_conf p_core p_draw p_keys; do python3 tools/strip_lua.py grid/$f.lua grid/compact/$f.lua; done`
+- `tools/sim_test.lua` – runs Petri on desktop Lua 5.4 against a fake grid and checks the gestures: `lua5.4 tools/sim_test.lua` (add `compact` to test the compact files)
 - `grid/loopygrid.lua` – the grid as a Loopy Pro controller (clips, mutes, stops, transport) with colored feedback
 - `grid/petri_boot.lua` – 16×8 Petri boot animation for iii
 - `grid/petri_link.lua` + `ipad/petri_link_mozaic.txt` – grid ↔ Mozaic link test (on hold)
@@ -39,12 +40,14 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - `docs/Petri Features.md` – feature list, from next up to someday
 - `docs/Euclid Mode.md` – Euclid mode design (T-1 style)
 - `docs/Response Mode.md` – Response mode design (call and response)
-- `docs/` – also the cheat sheet, key map, link protocol, grid color test, Tulip CV setup, KeyStep Pro integration
+- `docs/Petri Key Map.md` – every key on every page
+- `docs/Petri Test Plan.md` – hardware test checklist for the latest batch
+- `docs/` – also the cheat sheet, link protocol, grid color test, Tulip CV setup, KeyStep Pro integration
 - `assets/` – official logo, README banner, Tulip splash, mascot art and editable mascot (SVG)
 
 ## Limits worth knowing
 
-- A single iii script upload is capped at 32,767 bytes; bigger code gets split into files loaded with `require("file.lua")`.
+- A single iii script upload is capped at 32,767 bytes; so Petri is split into files that `petri.lua` loads with `require("file.lua")`.
 - Lua on the grid has roughly 200 KB of RAM; `mem()` in diii shows how much is in use.
 
 ## Status (Dec 15, 2026)
@@ -55,6 +58,8 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - [x] Per-key color through the Grid's level palette (firmware 260826)
 - [x] RGB firmware built (`firmware/`)
 - [x] RGB firmware flashed and working: true per-key color
+- [x] Split into files; copy/paste/double/clear, undo, tempo keys, overview page (passes the desktop simulation)
+- [ ] Test the new batch on the grid (`docs/Petri Test Plan.md`)
 - [ ] Test the grid and EM-K9 together through the hub on the Tulip
 - [ ] First Tulip CV test (Alecto, Gentle Wham)
 - [ ] Tulip screen: labels, scale/root, BPM, overview

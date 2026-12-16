@@ -1,0 +1,311 @@
+-- p_core.lua: Petri's engine: state, notes, saving, clock, undo, clip (compact build: comments removed; full version in the repo)
+HAS_RGB = (grid_led_rgb ~= nil)
+function rgb_on() return HAS_RGB end
+function led(x, y, c)
+  c = c or C.off
+  if HAS_RGB then
+    grid_led_rgb(x, y, c[1], c[2], c[3])
+  else
+    grid_led(x, y, c[4])
+  end
+end
+local dim_cache = {}
+function dim(c, f)
+  f = f or 0.25
+  local byc = dim_cache[c]
+  if not byc then byc = {}; dim_cache[c] = byc end
+  local d = byc[f]
+  if not d then
+    d = { math.floor(c[1] * f), math.floor(c[2] * f), math.floor(c[3] * f), 1 }
+    byc[f] = d
+  end
+  return d
+end
+tracks = {}
+for t = 1, NT do tracks[t] = { len = 16, mute = false, notes = {}, view = 14 } end
+cur        = 1
+view_step  = 0
+zoom_i     = 1
+view_deg   = 14
+playing    = false
+external   = false
+tick       = 0
+gstep      = -1
+on_notes   = {}
+held       = nil
+skip_up    = {}
+settings   = false
+overview   = false
+pulse      = false
+dirty      = false
+last_edit  = 0
+show_levels = false
+clear_armed = nil
+function zoom() return ZOOMS[zoom_i] end
+function kid(x, y) return x * 100 + y end
+function changed()
+  dirty = true; last_edit = get_time()
+end
+function deg_note(d)
+  if d < 0 then return nil end
+  local sc = SCALES[SCALE].s
+  local n = #sc
+  local note = BASE_NOTE + ROOT + (d // n) * 12 + sc[d % n + 1]
+  if note > 127 then return nil end
+  return note
+end
+function note_for(t, d)
+  local kit = KIT_TRACKS[t]
+  if kit then
+    local n = kit.base + d - 14
+    if n < 0 or n > 127 then return nil end
+    return n
+  end
+  return deg_note(d)
+end
+function clamp_view()
+  if view_deg < 0 then view_deg = 0 end
+  while view_deg > 0 and note_for(cur, view_deg + ROWS - 1) == nil do
+    view_deg = view_deg - 1
+  end
+  local page = COLS * zoom()
+  local len = tracks[cur].len
+  view_step = (view_step // page) * page
+  if view_step >= len then view_step = ((len - 1) // page) * page end
+  if view_step < 0 then view_step = 0 end
+end
+function nk(s, d) return (s << 7) | d end
+function nk_step(k) return k >> 7 end
+function nk_deg(k) return k & 127 end
+function get_note(t, s, d)
+  local v = tracks[t].notes[(s << 7) | d]
+  if v then return v & 255, v >> 8 end
+end
+function set_note(t, s, d, l, v)
+  tracks[t].notes[(s << 7) | d] = l and (l | (v << 8)) or nil
+  changed()
+end
+function note_off_all(ch)
+  for i = #on_notes, 1, -1 do
+    local o = on_notes[i]
+    if ch == nil or o.ch == ch then
+      midi_note_off(o.n, 0, o.ch)
+      table.remove(on_notes, i)
+    end
+  end
+end
+function play_note(n, v, ch, off)
+  for i = #on_notes, 1, -1 do
+    local o = on_notes[i]
+    if o.n == n and o.ch == ch then
+      midi_note_off(n, 0, ch)
+      table.remove(on_notes, i)
+    end
+  end
+  midi_note_on(n, v, ch)
+  on_notes[#on_notes + 1] = { n = n, ch = ch, off = off }
+end
+function pack(t)
+  local a = {}
+  for k, v in pairs(tracks[t].notes) do a[#a + 1] = k | (v << 14) end
+  return { len = tracks[t].len, a = a }
+end
+function unpack_into(t, p)
+  local notes = {}
+  for i = 1, #p.a do
+    local e = p.a[i]
+    notes[e & 16383] = e >> 14
+  end
+  tracks[t].notes = notes
+  tracks[t].len = p.len
+  note_off_all(t)
+  changed()
+end
+undo_st, redo_st = {}, {}
+function push_undo(t)
+  local p = pack(t)
+  p.t = t
+  undo_st[#undo_st + 1] = p
+  if #undo_st > UNDO_LEVELS then table.remove(undo_st, 1) end
+  for i = #redo_st, 1, -1 do redo_st[i] = nil end
+end
+local function go_to(t)
+  if t ~= cur then
+    tracks[cur].view = view_deg
+    cur = t
+    view_deg = tracks[cur].view
+  end
+  clamp_view()
+end
+local function swap(from, to, word)
+  local p = table.remove(from)
+  if not p then ps("nothing to %s", word); return end
+  local now = pack(p.t)
+  now.t = p.t
+  to[#to + 1] = now
+  unpack_into(p.t, p)
+  held = nil
+  go_to(p.t)
+  ps("%s: track %d", word, p.t)
+end
+function undo() swap(undo_st, redo_st, "undo") end
+function redo() swap(redo_st, undo_st, "redo") end
+clip_buf = nil
+function copy_clip()
+  clip_buf = pack(cur)
+  ps("copied track %d (%d notes, %d steps)", cur, #clip_buf.a, clip_buf.len)
+end
+function paste_clip()
+  if not clip_buf then ps("nothing copied yet"); return end
+  push_undo(cur)
+  unpack_into(cur, clip_buf)
+  clamp_view()
+  ps("pasted into track %d", cur)
+end
+function double_clip()
+  local tr = tracks[cur]
+  if tr.len * 2 > MAX_LEN then ps("track %d is already %d steps", cur, tr.len); return end
+  push_undo(cur)
+  local len = tr.len
+  local add = {}
+  for k, v in pairs(tr.notes) do
+    if nk_step(k) < len then add[#add + 1] = nk(nk_step(k) + len, nk_deg(k)) | (v << 14) end
+  end
+  for _, e in ipairs(add) do tr.notes[e & 16383] = e >> 14 end
+  tr.len = len * 2
+  changed()
+  ps("track %d doubled to %d steps", cur, tr.len)
+end
+function clear_clip(t)
+  t = t or cur
+  push_undo(t)
+  tracks[t].notes = {}
+  note_off_all(t)
+  changed()
+  ps("cleared track %d (undo brings it back)", t)
+end
+pset_init("petri")
+function save()
+  local d = { bpm = BPM, root = ROOT, scale = SCALE, len = {}, mute = {}, n = {} }
+  for t = 1, NT do
+    local tr = tracks[t]
+    d.len[t] = tr.len
+    d.mute[t] = tr.mute and 1 or 0
+    for key, v in pairs(tr.notes) do
+      local k = #d.n
+      d.n[k + 1] = t; d.n[k + 2] = nk_step(key); d.n[k + 3] = nk_deg(key)
+      d.n[k + 4] = v & 255; d.n[k + 5] = v >> 8
+    end
+  end
+  pset_write(1, d)
+  dirty = false
+end
+function load_pattern()
+  local d = pset_read(1)
+  if not d then return end
+  BPM = d.bpm or BPM
+  ROOT = d.root or ROOT
+  SCALE = d.scale or SCALE
+  for t = 1, NT do
+    tracks[t].len = (d.len and d.len[t]) or 16
+    tracks[t].mute = (d.mute and d.mute[t] == 1) or false
+  end
+  local n = d.n or {}
+  for i = 1, #n, 5 do
+    tracks[n[i]].notes[nk(n[i + 1], n[i + 2])] = n[i + 3] | (n[i + 4] << 8)
+  end
+  dirty = false
+end
+local function do_step()
+  gstep = tick // 6
+  for i = #on_notes, 1, -1 do
+    local o = on_notes[i]
+    if o.off and o.off <= gstep then
+      midi_note_off(o.n, 0, o.ch)
+      table.remove(on_notes, i)
+    end
+  end
+  for t = 1, NT do
+    local tr = tracks[t]
+    if not tr.mute then
+      local notes = tr.notes
+      local base = (gstep % tr.len) << 7
+      for d = 0, 127 do
+        local v = notes[base | d]
+        if v then
+          local n = note_for(t, d)
+          if n then play_note(n, v >> 8, t, gstep + (v & 255)) end
+        end
+      end
+    end
+  end
+  draw()
+end
+function clock_tick()
+  if tick % 6 == 0 then do_step() end
+  tick = tick + 1
+end
+clk = metro.init(function()
+  if CLOCK_OUT then midi_tx(0xF8) end
+  clock_tick()
+end, 60 / (BPM * 24))
+function start(ext)
+  note_off_all()
+  tick, gstep = 0, -1
+  playing, external = true, ext
+  if not ext then
+    if CLOCK_OUT then midi_tx(0xFA) end
+    clk:start(60 / (BPM * 24))
+  end
+  draw()
+end
+function stop()
+  if not external then
+    clk:stop()
+    if CLOCK_OUT then midi_tx(0xFC) end
+  end
+  playing = false
+  note_off_all()
+  gstep = -1
+  if dirty then save() end
+  draw()
+end
+function set_bpm(n, quiet)
+  BPM = math.max(20, math.min(300, math.floor(n + 0.5)))
+  clk.time = 60 / (BPM * 24)
+  changed()
+  if not quiet then ps("%d bpm", BPM) end
+end
+local taps, ntaps = {}, 0
+function tap()
+  local now = get_time()
+  if ntaps > 0 and now - taps[ntaps] > 2 then ntaps = 0 end
+  if ntaps == 4 then
+    for i = 1, 3 do taps[i] = taps[i + 1] end
+    ntaps = 3
+  end
+  ntaps = ntaps + 1
+  taps[ntaps] = now
+  if ntaps >= 2 and taps[ntaps] > taps[1] then
+    set_bpm(60 * (ntaps - 1) / (taps[ntaps] - taps[1]))
+  else
+    ps("tap again to set the tempo")
+  end
+end
+local last_state = {}
+local function state_cc(cc, v)
+  if last_state[cc] ~= v then
+    midi_cc(cc, v, STATE_CH)
+    last_state[cc] = v
+  end
+end
+function send_state()
+  if not STATE_OUT then return end
+  local page = settings and 1 or (overview and 2 or 0)
+  state_cc(100, SCALE); state_cc(101, ROOT); state_cc(102, cur)
+  state_cc(103, page); state_cc(104, zoom_i)
+  state_cc(105, BPM // 128); state_cc(106, BPM % 128)
+  state_cc(107, tracks[cur].len // 16); state_cc(108, playing and 1 or 0)
+end
+P_LOADED = P_LOADED or {}
+P_LOADED.core = true

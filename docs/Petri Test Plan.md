@@ -1,0 +1,71 @@
+# Petri test plan: split files + grid essentials
+
+Testing the Dec 15, 2026 batch on the real grid: Petri split into five files, copy / paste / double / clear, undo / redo, tempo keys and tap tempo, the overview page, and the new memory-saving note storage. Takes about 30 minutes. Tick each box; anything that fails, note what happened and send it to Claude.
+
+These already pass in a desktop simulation of the grid (`lua5.4 tools/sim_test.lua`, 57 checks). This plan is for what only the hardware can show: colors, feel, timing and memory.
+
+## 1. Upload (grid plugged into the PC, diii open)
+
+- [ ] Upload the five files from `grid/compact/`: `p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua`, `petri.lua` (`u` each one, or drag them in). **Upload petri.lua last.**
+- [ ] Run `first("petri.lua")` (already set from before, but it doesn't hurt).
+- [ ] Unplug and replug the grid. It should start up showing your saved pattern.
+- [ ] In diii: the boot message says `petri: per-key RGB on`. No `couldn't load` message.
+- [ ] Type `gc()` then `mem()` and write down the number: ______ KB (it was 93 before; up to about 115 is fine).
+
+If a file is missing, Petri prints `petri: couldn't load p_xxx.lua` and stops: upload that file and replug.
+
+## 2. Old things still work
+
+- [ ] Your saved notes from before are there, on the right tracks.
+- [ ] Add a note, remove it, set a length (hold + tap right), change velocity (hold + ▼ / ▲).
+- [ ] Play: notes sound in AUM, the playhead moves, PLAY flashes on the beat.
+- [ ] Settings page: scale, root, zoom, clip length and mutes all work as before.
+
+## 3. Undo / redo (SET page, row 6, periwinkle keys 6 and 7)
+
+- [ ] Main page: add three notes. Open SET. Tap UNDO three times: the notes disappear one by one (go back to the main page to look).
+- [ ] Tap REDO: they come back.
+- [ ] When there's nothing left to undo, the UNDO key is dim.
+- [ ] Undo switches to the track the edit was on, if it's a different one.
+
+## 4. Copy, paste, double (SET page, row 6, peach keys 1–3)
+
+- [ ] Track 1 with some notes: SET, tap COPY (key 1). PASTE (key 2) lights up.
+- [ ] Select track 2 (toolbar), tap PASTE: track 2 now has track 1's clip, same length.
+- [ ] Tap DOUBLE (key 3): track 2's clip is twice as long, the second half a copy of the first.
+- [ ] At 128 steps, DOUBLE is dim and does nothing.
+- [ ] UNDO takes back the double, then the paste.
+
+## 5. Clear (SET page, row 6, key 16, red)
+
+- [ ] Tap CLEAR once: it blinks, nothing is cleared yet.
+- [ ] Wait more than 2 seconds: it stops blinking (disarmed).
+- [ ] Tap it twice quickly: the track is cleared.
+- [ ] UNDO brings the notes back.
+
+## 6. Tempo (SET page, row 5, lime keys)
+
+- [ ] Keys 5–8 change the tempo by −5, −1, +1, +5 while playing; you can hear it.
+- [ ] TAP (key 10) flashes on the beat while playing.
+- [ ] Tap TAP four times in time with something: the tempo follows. diii shows the new bpm.
+- [ ] Following an outside clock (press play in AUM with the grid stopped): the tempo keys go dim.
+
+## 7. Overview page
+
+- [ ] On the main page, tap the selected track's key again: the whole grid shows all 8 tracks, one per row.
+- [ ] Each track's notes show in its color; past the end of its clip is dark.
+- [ ] While playing, a light moves along each row.
+- [ ] Tap a key: you land on that track at that point, back on the main page.
+- [ ] Can you tell at a glance where each track has notes? (Note for Claude: too bright, too dim, colors clear?)
+
+## 8. Memory under load
+
+- [ ] Fill several tracks with lots of notes (paste + double helps: 128-step clips on 4 or more tracks).
+- [ ] Play for 5 minutes while editing. No crash or reboot.
+- [ ] `gc()` then `mem()`: ______ KB.
+
+## Send to Claude
+
+- The two `mem()` numbers.
+- Anything that failed, and what you saw.
+- How the new color zones (lime tempo, peach clip, periwinkle undo, red clear) read at a glance.
