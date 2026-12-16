@@ -37,4 +37,4 @@ grid_led_all(0) for x=1,16 do for y=1,8 do grid_led_rgb(x,y,(x*16)%256,(y*32)%25
   - The same iii version (`v1.1.2`) and internal version tag (`v260503`) are present.
   - The family ID and start address are the same.
 - The official file is about 11 KB bigger, from their different toolchain and SDK, but it fills the same flash block.
-- **Not tested on hardware before release.**
+- **Tested on hardware (Dec 15, 2026):** `device_version()` prints `v260503-iii-rgb`, and the gradient test lights every key in its own color.

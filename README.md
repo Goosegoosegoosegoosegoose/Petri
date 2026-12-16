@@ -52,7 +52,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - [x] Sequencer on the grid (`grid/petri.lua`) with color zones and a settings page
 - [x] Per-key color through the Grid's level palette (firmware 260826)
 - [x] RGB firmware built (`firmware/`)
-- [ ] Flash and test the RGB firmware on the Grid
+- [x] RGB firmware flashed and working: true per-key color
 - [ ] Test the grid and EM-K9 together through the hub on the Tulip
 - [ ] First Tulip CV test (Alecto, Gentle Wham)
 - [ ] Tulip screen: labels, scale/root, BPM, overview

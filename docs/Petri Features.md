@@ -17,13 +17,12 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 - Drum kit tracks (fixed note per row), e.g. track 6 → Gentle Wham A–F
 - Own clock with MIDI clock out, or follows incoming MIDI clock
 - Patterns save on the grid when stopped
-- Per-key RGB when the `grid_led_rgb` firmware is flashed; falls back to the 16-color calibration palette on stock firmware
+- Per-key RGB with the `grid_led_rgb` firmware (flashed and working); falls back to the 16-color calibration palette on stock firmware
 - Sends its state (scale, root, track, page, zoom, BPM, clip length, playing) as CCs 100–108 on channel 16 for a display
 - Tulip CV out (`tulip/petri_cv.py`): Alecto triggers and Gentle Wham voices
 - Separate scripts: `grid/loopygrid.lua` (Loopy Pro controller), petri_link (grid ↔ Mozaic link test)
 
 ## Tier 1: next up
-- **Flash and test the RGB firmware** (`firmware/FP-Grid-260826-rgb.uf2`)
 - **Tulip screen as Petri's display:** a live legend of what each color zone does, plus scale and root names, track names, BPM, a bigger piano roll / clip overview, and Euclid parameters. Reads the state CCs the grid already sends.
 - **Tulip encoders:** the 8-Encoder unit as Petri's knobs (Euclid parameters first), with knob lights in page colors
 - **EM-K9:** fixed performance knobs (e.g. pulses for tracks 1–8, swing), on its own MIDI channel
