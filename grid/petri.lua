@@ -110,10 +110,19 @@ C = {
   muted   = {  10,  10,  10,  1 },   -- muted track
 }
 
--- a dimmer version of a color (for the stock palette: the "dim" level)
+-- a dimmer version of a color (for the stock palette: the "dim" level).
+-- Results are cached so redraws don't create new tables (saves memory).
+local dim_cache = {}
 local function dim(c, f)
   f = f or 0.25
-  return { math.floor(c[1] * f), math.floor(c[2] * f), math.floor(c[3] * f), 1 }
+  local byc = dim_cache[c]
+  if not byc then byc = {}; dim_cache[c] = byc end
+  local d = byc[f]
+  if not d then
+    d = { math.floor(c[1] * f), math.floor(c[2] * f), math.floor(c[3] * f), 1 }
+    byc[f] = d
+  end
+  return d
 end
 
 ZOOMS = { 1, 2, 4 }
@@ -340,19 +349,18 @@ end
 STATE_OUT = true
 STATE_CH  = 16
 local last_state = {}
+local function state_cc(cc, v)
+  if last_state[cc] ~= v then
+    midi_cc(cc, v, STATE_CH)
+    last_state[cc] = v
+  end
+end
 local function send_state()
   if not STATE_OUT then return end
-  local s = {
-    [100] = SCALE, [101] = ROOT, [102] = cur, [103] = settings and 1 or 0,
-    [104] = zoom_i, [105] = BPM // 128, [106] = BPM % 128,
-    [107] = tracks[cur].len // 16, [108] = playing and 1 or 0,
-  }
-  for cc, v in pairs(s) do
-    if last_state[cc] ~= v then
-      midi_cc(cc, v, STATE_CH)
-      last_state[cc] = v
-    end
-  end
+  state_cc(100, SCALE); state_cc(101, ROOT); state_cc(102, cur)
+  state_cc(103, settings and 1 or 0); state_cc(104, zoom_i)
+  state_cc(105, BPM // 128); state_cc(106, BPM % 128)
+  state_cc(107, tracks[cur].len // 16); state_cc(108, playing and 1 or 0)
 end
 
 ---------------------------------------------------------------- drawing
@@ -428,11 +436,12 @@ local function draw_settings()
   end
 end
 
+local roll_buf = {}   -- reused every redraw (saves memory)
 local function draw_roll()
   local tr = tracks[cur]
   local color = TRACK_RGB[cur]
   local z = zoom()
-  local buf = {}
+  local buf = roll_buf
 
   -- background bands: root rows and 5th rows (kit rows on kit tracks),
   -- nothing past the clip's end

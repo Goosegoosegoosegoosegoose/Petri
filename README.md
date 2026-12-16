@@ -28,6 +28,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 ## Files
 
 - `grid/petri.lua` – the sequencer: 8 tracks, piano roll, settings page (tap SET), color zones, own clock or external MIDI clock, auto-save. Uses per-key RGB when the RGB firmware is on, the 16-level palette otherwise. Sends its state as CCs 100–108 on channel 16 for the Tulip screen.
+- `grid/compact/petri.lua` – the same sequencer with comments stripped: **upload this one to the Grid** (smaller, loads with less memory). Rebuild with `python3 tools/strip_lua.py grid/petri.lua grid/compact/petri.lua`
 - `grid/loopygrid.lua` – the grid as a Loopy Pro controller (clips, mutes, stops, transport) with colored feedback
 - `grid/petri_boot.lua` – 16×8 Petri boot animation for iii
 - `grid/petri_link.lua` + `ipad/petri_link_mozaic.txt` – grid ↔ Mozaic link test (on hold)
