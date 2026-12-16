@@ -543,6 +543,7 @@ function bright(n)
   BRIGHTNESS = math.max(0, math.min(15, n))
   grid_intensity(BRIGHTNESS)
 end
+pcall(collectgarbage, "incremental", 110, 400)
 load()
 clamp_view()
 grid_intensity(BRIGHTNESS)

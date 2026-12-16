@@ -691,6 +691,10 @@ function bright(n)
 end
 
 ---------------------------------------------------------------- go
+-- Lua normally waits until memory doubles before cleaning up; on the grid
+-- that can run out of RAM. Clean up early and often instead.
+pcall(collectgarbage, "incremental", 110, 400)
+
 load()
 clamp_view()
 grid_intensity(BRIGHTNESS)
