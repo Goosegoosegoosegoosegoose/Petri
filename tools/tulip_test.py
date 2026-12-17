@@ -95,6 +95,8 @@ T.bg_line = lambda a, b, c, e, p, w=1: d.line((a, b, c, e), fill=rgb(p), width=w
 T.bg_clear = lambda c=0: d.rectangle((0, 0, 1024, 600), fill=rgb(c))
 T.ticks_ms = lambda: int(now[0] * 1000)
 T.defer = lambda f, a, ms: deferred.append([now[0] + ms / 1000, f, a])
+T.exists = os.path.exists
+T.bg_png = lambda f, x, y: img.paste(Image.open(f).convert("RGB"), (x, y))
 T.touch = lambda: (touch_at[0], touch_at[1], -1, -1, -1, -1)
 T.touch_callback = lambda f=None: setattr(T, "tcb", f)
 T.usb_midi_out = lambda m: (to_grid.append(tuple(m)), True)[1]
@@ -131,6 +133,7 @@ sys.path.insert(0, "tulip/petri")
 import petri, petri_cv, petri_knobs
 
 class Screen:
+    app_dir = "tulip/petri"
     def present(self): T.defer(self.activate_callback, self, 200)
 
 # ------------------------------------------------------------ time
@@ -171,8 +174,11 @@ def tap(x, y):
 scr = Screen()
 petri.run(scr)
 run(1)
-shot("0_waiting")
-check(not petri.linked, "no grid yet: waiting screen")
+shot("00_splash")
+sky = img.getpixel((5, 5))
+check(min(sky) > 130 and not petri.dirty - {"all", "main"}, "the start picture shows first")
+run(3); shot("0_waiting")
+check(not petri.linked and img.getpixel((5, 5)) == (0, 0, 0), "then the waiting screen")
 L.execute('dofile = nil; local f = assert(load(fs_read_file("petri.lua"), "=petri.lua")); f()')
 check(g.P_LOADED.link, "p_link.lua loads")
 run(3)
@@ -262,6 +268,8 @@ check(not g.link_on and not petri.linked, "link lost: both notice")
 T.usb_midi_out = hold; run(3)
 check(petri.linked and same(), "link comes back with the right clip")
 draws[0] = 0; petri.dirty.add("all"); run(0.04); print("full redraw: %d drawing calls" % draws[0])
+scr.deactivate_callback(scr); scr.activate_callback(scr); run(0.1)
+check(img.getpixel((5, 5)) == (0, 0, 0), "no picture when coming back from another app")
 scr.deactivate_callback(scr); scr.quit_callback(scr); run(0.5)
 check(not M.MIDI_CALLBACKS and not deferred, "quit stops everything")
 print("%d checks, %d failed" % (checks, fails))

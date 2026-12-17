@@ -24,6 +24,9 @@ FORWARD = {2: 2, 3: 3, 4: 4, 5: 5}
 TRACK_NAMES = ["Tulip synth", "MIDI out 2", "MIDI out 3", "MIDI out 4",
                "MIDI out 5", "Gentle Wham", "Alecto 1", "Alecto 2"]
 
+# The picture when Petri starts: seconds (0 = none). Tap the screen to skip it.
+SPLASH = 3
+
 # These have to match grid/p_conf.lua
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 SCALES = [("major", (0, 2, 4, 5, 7, 9, 11)), ("minor", (0, 2, 3, 5, 7, 8, 10)),
@@ -85,6 +88,7 @@ pushed = []         # pushes not sent yet
 dirty = set()       # parts of the screen to redraw
 drawn_step = -1
 touching = False
+splash_end = 0      # the start picture stays until then
 
 def S(cc, default=0):
     return st.get(cc, default)
@@ -426,8 +430,7 @@ def draw_knobs():
         tulip.bg_str(push, x, KY + 118, WHITE, SMALL, KW, 40)
 
 def draw_waiting():
-    box(0, 0, 900, 92, BLACK)
-    box(0, 92, 1024, 508, BLACK)
+    box(0, 0, 1024, 600, BLACK)
     text("Looking for the grid...", 60, 200, WHITE, BIG)
     for i, s in enumerate(("1. Plug the grid into the powered hub, and the hub into USB-KB.",
                            "2. Make sure Petri is running on the grid, with p_link.lua uploaded.",
@@ -452,7 +455,7 @@ def redraw():
     dirty.clear()
     every = "all" in parts
     if every:
-        box(0, 92, 1024, 508, BLACK)
+        box(0, 0, 1024, 600, BLACK)
     if every or "head" in parts:
         draw_head()
     if every or "main" in parts:
@@ -511,18 +514,21 @@ def tick(my_gen):
             turned[i] += turns[i]
         pushed.extend(pushes)
     send_turns()
-    if on_screen:
+    if on_screen and now >= splash_end:
         redraw()
 
 def touch(up):
     """Tap a knob box: left half = down, right half = up, bottom = push."""
-    global touching
+    global touching, splash_end
     if up:
         touching = False
         return
     if touching:
         return
     touching = True
+    if tulip.ticks_ms() < splash_end:
+        splash_end = 0
+        return
     x, y = tulip.touch()[:2]
     if not linked or y < KY or not 0 <= x < 1024:
         return
@@ -533,9 +539,15 @@ def touch(up):
         turned[i] += 1 if x % KW >= KW // 2 else -1
 
 def activate(screen):
-    global on_screen, touching
+    global on_screen, touching, splash_end
     on_screen, touching = True, False
-    tulip.bg_clear(BLACK)
+    picture = screen.app_dir + "/petri_splash.png"
+    if splash_end < 0 and tulip.exists(picture):
+        tulip.bg_png(picture, 0, 0)
+        splash_end = tulip.ticks_ms() + SPLASH * 1000
+    else:                              # coming back from another app
+        splash_end = 0
+        tulip.bg_clear(BLACK)
     tulip.touch_callback(touch)
     dirty.add("all")
 
@@ -553,8 +565,9 @@ def quit(screen):
         petri_cv.stop()
 
 def run(screen):
-    global app, gen
+    global app, gen, splash_end
     app = screen
+    splash_end = -1 if SPLASH else 0
     gen += 1
     screen.activate_callback = activate
     screen.deactivate_callback = deactivate

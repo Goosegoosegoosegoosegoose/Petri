@@ -83,7 +83,7 @@ Before you start: update the Tulip (`tulip.upgrade()`), upload all the grid file
   tulip.url_save(u + 'install.py', 'install.py')
   execfile('install.py')
   ```
-- [ ] `run('petri')`: the screen says "Looking for the grid...", then shows the track, key and BPM within a few seconds.
+- [ ] `run('petri')`: the Petri picture shows for 3 seconds (tap to skip). Then the screen says "Looking for the grid...", then shows the track, key and BPM within a few seconds.
 - [ ] Tap notes on the grid: they appear on the Tulip.
 - [ ] Press play: the grey line follows the music.
 - [ ] Tap SET on the grid: the Tulip names every key.
@@ -104,7 +104,7 @@ Unplug the Tulip's power first. PaHub on the Tulip's I2C jack, knobs on PaHub po
 - [ ] Track 7 and 8 notes trigger the Alecto; track 6 plays the Gentle Wham.
 - [ ] Tracks 2–5 play a synth plugged into the Tulip's MIDI out, on channels 2–5.
 
-When it all works, add `run('petri')` to `boot.py` on the Tulip.
+When it all works, make it start at power-up: `tulip.add_to_bootpy("run('petri')")` (type it once only).
 
 ## Send to Claude
 

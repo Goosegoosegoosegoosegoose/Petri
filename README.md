@@ -12,7 +12,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 | Part | What it is | Lives in |
 |---|---|---|
 | Petri grid | iii Lua scripts on the FREEPOET Grid: the sequencer, a Loopy Pro controller, the boot animation | `grid/` |
-| Petri Tulip | Python on the Tulip: CV outs through Mabee DACs, splash screen; later the display and the 8 encoders | `tulip/` |
+| Petri Tulip | Python on the Tulip: start picture, display, 8 knobs, CV outs through Mabee DACs | `tulip/` |
 | Grid firmware | FREEPOET firmware plus `grid_led_rgb` for true per-key RGB | `firmware/` |
 | Petri link | grid ↔ iPad (Mozaic) sync experiment, on hold | `grid/petri_link.lua`, `ipad/` |
 
@@ -35,7 +35,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - `grid/petri_link.lua` + `ipad/petri_link_mozaic.txt` – grid ↔ Mozaic link test (on hold)
 - `tulip/petri/petri.py` + `petri_knobs.py` – the Tulip app: screen and knobs. Install with `tulip/install.py`, start with `run('petri')`
 - `tulip/petri/petri_cv.py` – Tulip CV (the app starts it): tracks 7–8 → Alecto triggers, track 6 → Gentle Wham A–F, through Mabee DACs on an I2C multiplexer
-- `tulip/petri_splash.py` + `assets/petri_splash.png` – Tulip splash screen (add `import petri_splash` to `boot.py`)
+- `tulip/petri/petri_splash.png` – the picture the Tulip app starts with (made from `assets/petri_splash.png` with `tools/tulip_picture.py`)
 - `firmware/` – FREEPOET Grid firmware with `grid_led_rgb(x,y,r,g,b)` (patch + .uf2 + install notes)
 - `docs/Petri - Full Build Guide.pdf` – **the full build:** Grid + Tulip (USB power, no battery: the Tulip's switch is bridged, so it's always on when plugged in), then the knobs (PaHub + 8-Encoder), then CV, with a test at every stage
 - `docs/Petri Features.md` – feature list, from next up to someday

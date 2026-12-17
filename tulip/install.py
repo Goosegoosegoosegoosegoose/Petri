@@ -12,11 +12,12 @@ FOLDER = tulip.root_dir() + 'user/petri'
 
 if not tulip.exists(FOLDER):
     os.mkdir(FOLDER)
-for f in ('petri_cv.py', 'petri_knobs.py', 'petri.py'):
+for f in ('petri_splash.png', 'petri_cv.py', 'petri_knobs.py', 'petri.py'):
     print('getting', f)
     tulip.url_save(URL + f, FOLDER + '/new.tmp')
-    text = open(FOLDER + '/new.tmp').read()
-    if f not in text[:100]:            # an error page, not the file
+    with open(FOLDER + '/new.tmp', 'rb') as new:
+        start = new.read(100)
+    if (b'PNG' if f.endswith('png') else f.encode()) not in start:   # an error page
         print("That didn't work, so the old", f, "is still there. Try again.")
         break
     if tulip.exists(FOLDER + '/' + f):
@@ -24,3 +25,4 @@ for f in ('petri_cv.py', 'petri_knobs.py', 'petri.py'):
     os.rename(FOLDER + '/new.tmp', FOLDER + '/' + f)
 else:
     print("Done. Start it with:  run('petri')")
+    print("To start it at power-up:  tulip.add_to_bootpy(\"run('petri')\")")
