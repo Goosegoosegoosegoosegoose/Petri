@@ -35,7 +35,7 @@ playing    = false
 external   = false  -- following incoming MIDI clock
 tick       = 0      -- 24 per quarter note since start
 gstep      = -1     -- current 16th-note step since start
-on_notes   = {}     -- sounding notes: { n, ch, off }
+on_notes   = {}     -- sounding notes (packed numbers, see play_note)
 held       = nil    -- the note key being held
 skip_up    = {}     -- key releases to ignore
 settings   = false  -- settings page open (SET key)
@@ -108,26 +108,37 @@ function set_note(t, s, d, l, v)
   changed()
 end
 
+-- Sounding notes. Each is one number (no tables, so playing creates no
+-- garbage): note (7 bits) | channel-1 (4 bits) | step it ends on (from bit 11).
+local function on_ch(o) return ((o >> 7) & 15) + 1 end
+
+-- remove entry i fast (order doesn't matter): move the last one into its place
+local function on_remove(i)
+  local last = #on_notes
+  on_notes[i] = on_notes[last]
+  on_notes[last] = nil
+end
+
 function note_off_all(ch)
   for i = #on_notes, 1, -1 do
     local o = on_notes[i]
-    if ch == nil or o.ch == ch then
-      midi_note_off(o.n, 0, o.ch)
-      table.remove(on_notes, i)
+    if ch == nil or on_ch(o) == ch then
+      midi_note_off(o & 127, 0, on_ch(o))
+      on_remove(i)
     end
   end
 end
 
 function play_note(n, v, ch, off)
+  local key = n | ((ch - 1) << 7)
   for i = #on_notes, 1, -1 do        -- retrigger: end the old one first
-    local o = on_notes[i]
-    if o.n == n and o.ch == ch then
+    if on_notes[i] & 2047 == key then
       midi_note_off(n, 0, ch)
-      table.remove(on_notes, i)
+      on_remove(i)
     end
   end
   midi_note_on(n, v, ch)
-  on_notes[#on_notes + 1] = { n = n, ch = ch, off = off }
+  on_notes[#on_notes + 1] = key | (off << 11)
 end
 
 ---------------------------------------------------------------- packed clips
@@ -299,9 +310,11 @@ local function do_step()
   gstep = tick // 6
   for i = #on_notes, 1, -1 do
     local o = on_notes[i]
-    if o.off and o.off <= gstep then
-      midi_note_off(o.n, 0, o.ch)
-      table.remove(on_notes, i)
+    if (o >> 11) <= gstep then
+      midi_note_off(o & 127, 0, ((o >> 7) & 15) + 1)
+      local last = #on_notes
+      on_notes[i] = on_notes[last]
+      on_notes[last] = nil
     end
   end
   for t = 1, NT do

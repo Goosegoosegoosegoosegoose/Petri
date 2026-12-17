@@ -80,25 +80,31 @@ function set_note(t, s, d, l, v)
   tracks[t].notes[(s << 7) | d] = l and (l | (v << 8)) or nil
   changed()
 end
+local function on_ch(o) return ((o >> 7) & 15) + 1 end
+local function on_remove(i)
+  local last = #on_notes
+  on_notes[i] = on_notes[last]
+  on_notes[last] = nil
+end
 function note_off_all(ch)
   for i = #on_notes, 1, -1 do
     local o = on_notes[i]
-    if ch == nil or o.ch == ch then
-      midi_note_off(o.n, 0, o.ch)
-      table.remove(on_notes, i)
+    if ch == nil or on_ch(o) == ch then
+      midi_note_off(o & 127, 0, on_ch(o))
+      on_remove(i)
     end
   end
 end
 function play_note(n, v, ch, off)
+  local key = n | ((ch - 1) << 7)
   for i = #on_notes, 1, -1 do
-    local o = on_notes[i]
-    if o.n == n and o.ch == ch then
+    if on_notes[i] & 2047 == key then
       midi_note_off(n, 0, ch)
-      table.remove(on_notes, i)
+      on_remove(i)
     end
   end
   midi_note_on(n, v, ch)
-  on_notes[#on_notes + 1] = { n = n, ch = ch, off = off }
+  on_notes[#on_notes + 1] = key | (off << 11)
 end
 function pack(t)
   local a = {}
@@ -235,9 +241,11 @@ local function do_step()
   gstep = tick // 6
   for i = #on_notes, 1, -1 do
     local o = on_notes[i]
-    if o.off and o.off <= gstep then
-      midi_note_off(o.n, 0, o.ch)
-      table.remove(on_notes, i)
+    if (o >> 11) <= gstep then
+      midi_note_off(o & 127, 0, ((o >> 7) & 15) + 1)
+      local last = #on_notes
+      on_notes[i] = on_notes[last]
+      on_notes[last] = nil
     end
   end
   for t = 1, NT do
