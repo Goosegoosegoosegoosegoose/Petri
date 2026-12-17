@@ -93,9 +93,10 @@ local function run(file)
   -- an uploaded file can have stray bytes after a 0 byte at its end: drop them
   local z = src:find("\0", 1, true)
   if z then src = src:sub(1, z - 1) end
-  local f, err = load(src, "=" .. file)
+  local f = load(src, "=" .. file)
   src = nil
-  if not f then error(err) end
+  -- if it won't compile this way, load it the firmware's way (no stripping)
+  if not f then pcall(collectgarbage); return (require or fs_run_file)(file) end
   if STRIP and string.dump then
     local ok, bin = pcall(string.dump, f, true)
     if ok then
