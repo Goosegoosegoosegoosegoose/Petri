@@ -1,5 +1,10 @@
 -- petri.lua (compact build: comments removed; full version in the repo)
-pcall(collectgarbage, "incremental", 100, 400)
+pcall(collectgarbage, "incremental")
+if pcall(collectgarbage, "param", "pause", 100) then
+  pcall(collectgarbage, "param", "stepmul", 800)
+else
+  pcall(collectgarbage, "incremental", 100, 400)
+end
 local STRIP = true
 local function run(file)
   local src = fs_read_file and fs_read_file(file)
@@ -36,6 +41,7 @@ clamp_view()
 grid_intensity(BRIGHTNESS)
 blinker = metro.init(function()
   pulse = not pulse
+  collectgarbage("step")
   if clear_armed and get_time() - clear_armed > 2 then clear_armed = nil end
   if dirty and not playing and get_time() - last_edit > 1.5 then save() end
   draw()

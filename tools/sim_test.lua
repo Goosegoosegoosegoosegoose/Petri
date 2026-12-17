@@ -212,9 +212,9 @@ collectgarbage(); collectgarbage()
 local before = collectgarbage("count")
 local peak = before
 local stepper = function() local m = collectgarbage("count"); if m > peak then peak = m end end
-debug.sethook(stepper, "", 200)
+if debug then debug.sethook(stepper, "", 200) end
 save()
-debug.sethook()
+if debug then debug.sethook() end
 print(string.format("save of 4096 notes: file %.1f KB, peak extra memory %.1f KB", #FILES[SONG_FILE] / 1024, peak - before))
 for t = 1, NT do tracks[t].notes = {} end
 load_pattern()
@@ -235,4 +235,4 @@ local kb2 = collectgarbage("count")
 print(string.format("memory: %.1f KB after boot, %.1f KB with 512 notes + full undo + clipboard", kb, kb2))
 
 print(string.format("%d checks, %d failed", checks, fails))
-os.exit(fails == 0 and 0 or 1)
+if os then os.exit(fails == 0 and 0 or 1) end

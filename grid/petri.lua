@@ -83,8 +83,14 @@
 
 -- Lua normally waits until memory doubles before cleaning up; on the grid
 -- that runs out of RAM. Clean up all the time instead (pause 100 = start
--- the next cleanup as soon as one ends).
-pcall(collectgarbage, "incremental", 100, 400)
+-- the next cleanup as soon as one ends). The grid runs Lua 5.5, which sets
+-- these with "param"; the older call is a fallback for Lua 5.4.
+pcall(collectgarbage, "incremental")
+if pcall(collectgarbage, "param", "pause", 100) then
+  pcall(collectgarbage, "param", "stepmul", 800)
+else
+  pcall(collectgarbage, "incremental", 100, 400)
+end
 
 -- Each file is read, compiled, then stripped of its debug info (line
 -- numbers and variable names) before it runs: that saves several KB of
@@ -129,6 +135,7 @@ clamp_view()
 grid_intensity(BRIGHTNESS)
 blinker = metro.init(function()
   pulse = not pulse
+  collectgarbage("step")   -- keep cleaning up even when nothing is happening
   if clear_armed and get_time() - clear_armed > 2 then clear_armed = nil end
   if dirty and not playing and get_time() - last_edit > 1.5 then save() end
   draw()
