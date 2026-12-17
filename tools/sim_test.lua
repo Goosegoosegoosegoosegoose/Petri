@@ -28,7 +28,14 @@ function get_time() return now end
 PRINTED = {}
 function ps(fmt, ...) local s = string.format(fmt, ...); PRINTED[#PRINTED + 1] = s; if not quiet then print(s) end end
 require = function(f) return dofile(DIR .. f) end
-function fs_read_file(f) local h = io.open(DIR .. f); if not h then return false end; local s = h:read("a"); h:close(); return s .. "\0\255junk after the end\n)" end
+FILES = {}
+function fs_write_file(f, d) FILES[f] = d; return true end
+function fs_remove_file(f) FILES[f] = nil; return true end
+function fs_read_file(f)
+  if FILES[f] then return FILES[f] .. "\0\255junk" end
+  local h = io.open(DIR .. f); if not h then return false end
+  local s = h:read("a"); h:close(); return s .. "\0\255junk after the end\n)"
+end
 
 local function press(x, y) event_grid(x, y, 1); event_grid(x, y, 0) end
 local function down(x, y) event_grid(x, y, 1) end
@@ -49,7 +56,12 @@ local function check(cond, what)
 end
 
 ---------------------------------------------------------------- boot
+FILES["pset_petri_1.lua"] = "return {[\"bpm\"]=12,[\"n\"]={[1]=,}}"   -- what the old save wrote
+function fs_file_size(f) return FILES[f] and #FILES[f] or 0 end
 dofile(DIR .. "petri.lua")
+check(FILES["pset_petri_1.lua"] == nil and BPM == 120, "old broken save file is cleared, Petri starts fresh")
+for t = 1, NT do tracks[t].notes = {}; tracks[t].len = 16; tracks[t].mute = false end
+BPM, ROOT, SCALE = 120, 0, 2; set_bpm(120, true)
 check(P_LOADED.conf and P_LOADED.core and P_LOADED.draw and P_LOADED.keys, "all parts load")
 check(cur == 1 and not settings and not overview, "starts on the main page, track 1")
 
@@ -186,11 +198,27 @@ check(not playing, "play stops")
 
 ---------------------------------------------------------------- saving
 now = now + 10; blinker.f()
-check(store[1] ~= nil and not dirty, "pattern saved when stopped")
-local saved = store[1]
+check(FILES[SONG_FILE] ~= nil and not dirty, "pattern saved when stopped")
+local n1, n2, len3 = count_notes(1), count_notes(2), tracks[3].len
+for t = 1, NT do tracks[t].notes = {}; tracks[t].len = 16 end
+load_pattern()
+check(count_notes(1) == n1 and count_notes(2) == n2 and tracks[3].len == len3, "pattern loads back")
+-- a big song: 8 tracks x 128 steps x 4 notes, saved and loaded
+for t = 1, NT do
+  tracks[t].len = 128
+  for st = 0, 127 do for d = 14, 17 do set_note(t, st, d, 1 + st % 3, 60 + d) end end
+end
+collectgarbage(); collectgarbage()
+local before = collectgarbage("count")
+local peak = before
+local stepper = function() local m = collectgarbage("count"); if m > peak then peak = m end end
+debug.sethook(stepper, "", 200)
+save()
+debug.sethook()
+print(string.format("save of 4096 notes: file %.1f KB, peak extra memory %.1f KB", #FILES[SONG_FILE] / 1024, peak - before))
 for t = 1, NT do tracks[t].notes = {} end
 load_pattern()
-check(count_notes(1) == 3 and count_notes(2) == 3, "pattern loads back")
+check(count_notes(8) == 512 and select(2, get_note(8, 127, 17)) == 77, "big song loads back exactly")
 
 ---------------------------------------------------------------- memory
 collectgarbage(); collectgarbage()

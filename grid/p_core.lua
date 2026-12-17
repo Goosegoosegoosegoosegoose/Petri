@@ -232,37 +232,64 @@ function clear_clip(t)
 end
 
 ---------------------------------------------------------------- saving
-pset_init("petri")
+-- The song is saved as one line of plain numbers in SONG_FILE:
+--   2 bpm root scale, then for each track: length mute count note note ...
+-- (each note is one packed number, as in pack()). This takes very little
+-- memory to write or read, unlike the firmware's pset_write, which needs
+-- several small strings per number, runs out of memory on big songs, and
+-- writes numbers wrong (it drops trailing zeros: 120 is saved as 12).
+SONG_FILE = "petri_song.txt"
+local OLD_PSET = "pset_petri_1.lua"   -- where the Dec 15 version saved
 
 function save()
-  local d = { bpm = BPM, root = ROOT, scale = SCALE, len = {}, mute = {}, n = {} }
+  local a = { 2, BPM, ROOT, SCALE }
   for t = 1, NT do
     local tr = tracks[t]
-    d.len[t] = tr.len
-    d.mute[t] = tr.mute and 1 or 0
-    for key, v in pairs(tr.notes) do
-      local k = #d.n
-      d.n[k + 1] = t; d.n[k + 2] = nk_step(key); d.n[k + 3] = nk_deg(key)
-      d.n[k + 4] = v & 255; d.n[k + 5] = v >> 8
-    end
+    a[#a + 1] = tr.len
+    a[#a + 1] = tr.mute and 1 or 0
+    local ci, c = #a + 1, 0
+    a[ci] = 0
+    for k, v in pairs(tr.notes) do a[#a + 1] = k | (v << 14); c = c + 1 end
+    a[ci] = c
   end
-  pset_write(1, d)
+  fs_write_file(SONG_FILE, table.concat(a, " "))
   dirty = false
 end
 
-function load_pattern()
-  local d = pset_read(1)
-  if not d then return end
-  BPM = d.bpm or BPM
-  ROOT = d.root or ROOT
-  SCALE = d.scale or SCALE
+local function load_song(s)
+  local z = s:find("\0", 1, true)
+  if z then s = s:sub(1, z - 1) end
+  local nxt = s:gmatch("%d+")
+  local function num() return tonumber(nxt()) end
+  if num() ~= 2 then return false end
+  BPM, ROOT, SCALE = num(), num(), num()
   for t = 1, NT do
-    tracks[t].len = (d.len and d.len[t]) or 16
-    tracks[t].mute = (d.mute and d.mute[t] == 1) or false
+    local tr = tracks[t]
+    tr.len = num()
+    tr.mute = num() == 1
+    local notes = {}
+    for _ = 1, num() do
+      local e = num()
+      notes[e & 16383] = e >> 14
+    end
+    tr.notes = notes
   end
-  local n = d.n or {}
-  for i = 1, #n, 5 do
-    tracks[n[i]].notes[nk(n[i + 1], n[i + 2])] = n[i + 3] | (n[i + 4] << 8)
+  return true
+end
+
+function load_pattern()
+  local s = fs_read_file(SONG_FILE)
+  if s then
+    local ok, good = pcall(load_song, s)
+    s = nil
+    if not (ok and good) then
+      ps("petri: couldn't read %s, starting empty", SONG_FILE)
+      for t = 1, NT do tracks[t].notes = {}; tracks[t].len = 16 end
+    end
+  elseif fs_remove_file then
+    -- the Dec 15 save file: the firmware's save code drops zeros from
+    -- numbers (0 -> "", 120 -> 12), so that file never loaded. Clear it.
+    fs_remove_file(OLD_PSET)
   end
   dirty = false
 end
