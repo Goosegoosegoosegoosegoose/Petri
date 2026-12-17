@@ -1,5 +1,7 @@
 # Petri Link Protocol (draft v0.1)
 
+> Old draft, not used. The grid and Tulip use [Petri Tulip Link](Petri%20Tulip%20Link.md).
+
 How the grid and the iPad keep one pattern in sync. Version 0.1 uses only plain 3-byte MIDI messages (no SysEx), so it works whether or not iii can send and receive SysEx. Mozaic, a later Swift app and the Tulip can all speak it.
 
 ## Core rules

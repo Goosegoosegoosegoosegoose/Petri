@@ -32,7 +32,7 @@ Look for solder pads or small switches labeled A0/A1/A2 or ADDR. Photograph them
 Power on, then:
 ```python
 import mabeedac
-mabeedac.send(5, channel=0)
+mabeedac.set(5, channel=0)
 ```
 No error = good. A device-not-found error = check the wiring (see Troubleshooting).
 
@@ -41,9 +41,9 @@ No error = good. A device-not-found error = check the wiring (see Troubleshootin
 - Patch cable in the DAC's first jack; red probe on the free end's **tip**, black on its **sleeve**.
 - Expect about **5.0V**. Then check:
 ```python
-mabeedac.send(0, channel=0)    # ~0V
-mabeedac.send(2.5, channel=0)  # ~2.5V
-mabeedac.send(10, channel=0)   # ~10V
+mabeedac.set(0, channel=0)    # ~0V
+mabeedac.set(2.5, channel=0)  # ~2.5V
+mabeedac.set(10, channel=0)   # ~10V
 ```
 - Move to the second jack and repeat with `channel=1`.
 
@@ -51,7 +51,7 @@ mabeedac.send(10, channel=0)   # ~10V
 ```python
 import time
 for v in range(11):
-    mabeedac.send(v, channel=0)
+    mabeedac.set(v, channel=0)
     print(v)
     time.sleep(1)
 ```
@@ -59,7 +59,7 @@ The meter should step 0 → 10V, one volt per second.
 
 ### 6. Add DAC #2 (Tulip OFF)
 - Power off, plug DAC #2 into another hub port, power on.
-- `mabeedac.send(5, channel=2)` and measure DAC #2's first jack.
+- `mabeedac.set(5, channel=2)` and measure DAC #2's first jack.
 - **Works:** add #3 and #4 the same way.
 - **Nothing, or both boards move together:** they share an address. Set the address pads from step 1, or fall back to an I2C multiplexer (Seeed TCA9548A or M5Stack PaHub) with a small custom script.
 
@@ -73,7 +73,7 @@ The meter on DAC #1's first jack should drift slowly up and down.
 
 ### 8. Patch into the Alecto
 - Check the Alecto manual for the voltage range its CV inputs accept.
-- Start low: `mabeedac.send(1, channel=0)`, patch into one Alecto CV input (decay, pitch…).
+- Start low: `mabeedac.set(1, channel=0)`, patch into one Alecto CV input (decay, pitch…).
 - Raise slowly and listen, then swap in the step 7 LFO.
 
 ## Power

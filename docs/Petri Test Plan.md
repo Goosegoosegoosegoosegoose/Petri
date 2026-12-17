@@ -73,6 +73,39 @@ Uploading fails while Petri is running: the running script fills the grid's memo
 - [ ] Bars 3 and 4 didn't change.
 - [ ] UNDO takes the paste away.
 
+## 10. Tulip: install and link (Dec 17)
+
+Before you start: update the Tulip (`tulip.upgrade()`), upload all the grid files including the new `p_link.lua`, and unplug the EM-K9 from the Tulip's hub.
+
+- [ ] On the Tulip, with Wi-Fi on, type these three lines:
+  ```
+  u = 'https://raw.githubusercontent.com/Goosegoosegoosegoosegoose/Petri/main/tulip/'
+  tulip.url_save(u + 'install.py', 'install.py')
+  execfile('install.py')
+  ```
+- [ ] `run('petri')`: the screen says "Looking for the grid...", then shows the track, key and BPM within a few seconds.
+- [ ] Tap notes on the grid: they appear on the Tulip.
+- [ ] Press play: the grey line follows the music.
+- [ ] Tap SET on the grid: the Tulip names every key.
+- [ ] Tap the right half of the TEMPO box on the Tulip: the BPM goes up.
+
+## 11. Tulip: knobs
+
+Unplug the Tulip's power first. PaHub on the Tulip's I2C jack, knobs on PaHub port 4.
+
+- [ ] The line above the boxes says "knobs: on", and the knob lights match the boxes.
+- [ ] One click of the TEMPO knob = 1 BPM. If it's 2 BPM, or takes 2 clicks, change `STEPS` in `petri_knobs.py`.
+- [ ] Turning right goes up. If not, set `FLIP = True`.
+- [ ] Pushes do what the boxes say.
+
+## 12. Tulip: CV and MIDI out
+
+- [ ] The line above the boxes shows how many DACs were found.
+- [ ] Track 7 and 8 notes trigger the Alecto; track 6 plays the Gentle Wham.
+- [ ] Tracks 2–5 play a synth plugged into the Tulip's MIDI out, on channels 2–5.
+
+When it all works, add `run('petri')` to `boot.py` on the Tulip.
+
 ## Send to Claude
 
 - The two `mem()` numbers.

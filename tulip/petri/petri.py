@@ -1,6 +1,6 @@
 # petri.py - Petri's screen and knobs on the Tulip CC
 #
-# Copy the whole petri folder onto the Tulip, then:   run('petri')
+# Put it on the Tulip with install.py, then:   run('petri')
 # To start it at power-up, add that line to boot.py.
 #
 # It shows the selected track's whole clip, the scale, tempo and bar, and what

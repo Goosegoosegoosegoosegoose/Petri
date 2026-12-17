@@ -19,13 +19,14 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 - Patterns save on the grid when stopped
 - Per-key RGB with the `grid_led_rgb` firmware (flashed and working); falls back to the 16-color calibration palette on stock firmware
 - Sends its state (scale, root, track, page, zoom, BPM, clip length, playing, bar page, bottom row) as CCs 100–110 on channel 16 for a display
-- Tulip CV out (`tulip/petri_cv.py`): Alecto triggers and Gentle Wham voices
+- Tulip CV out (`tulip/petri/petri_cv.py`): Alecto triggers and Gentle Wham voices
 - Split into five files (`petri.lua` loads `p_conf`, `p_core`, `p_draw`, `p_keys`), each well under the 32 KB upload limit
 - Notes stored as packed numbers instead of tables: about 8x less memory per note, so big songs fit
 - Copy, paste, double and clear a clip (SET page, row 6); clear takes two taps
 - Undo and redo, 8 edits deep, for notes, lengths, clip tools and clip length
 - Tempo on the grid: −5, −1, +1, +5 bpm and tap tempo (SET page, row 5)
 - Copy / paste one bar at a time (SET page, row 6, keys 10–11)
+- **Tulip app** (`tulip/petri/`, run with `run('petri')`): the selected track's whole clip, key, BPM and bar on screen, a name on every SET page key, 8 knobs (or screen taps) for tempo, track, bar, rows, scale, root, zoom and length, CV out, and tracks 2–5 to the MIDI jack
 - Navigation cues: a bar map on row 1 after ◀ ▶ or an overview jump, an octave meter on column 16 after ▼ ▲
 - Overview page: all 8 tracks at once, half a bar per key; tap to jump there (tap the selected track again)
 - Desktop test harness (`tools/sim_test.lua`) that runs Petri against a fake grid
