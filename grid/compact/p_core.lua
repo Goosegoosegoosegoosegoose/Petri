@@ -37,6 +37,7 @@ show_levels = false
 clear_armed = nil
 function zoom() return ZOOMS[zoom_i] end
 function kid(x, y) return (y - 1) * 16 + x end
+function ov_row(t) return OV_REVERSE and (NT + 1 - t) or t end
 function changed()
   dirty = true; last_edit = get_time()
 end

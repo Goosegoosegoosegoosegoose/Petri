@@ -69,11 +69,12 @@ Tempo keys go dim when Petri follows an outside MIDI clock.
 
 ```
         x: 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
-y=1   T1   ■  ·  ■  ■  ■  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·
+y=1   T8   ■  ■  ■  ■  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·
  ...                                                          one row per track
-y=8   T8   ■  ■  ■  ■  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     (no toolbar)
+y=8   T1   ■  ·  ■  ■  ■  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·     (no toolbar)
 ```
 
+- Track 8 (pink) is on top, track 1 (red) at the bottom. Set `OV_REVERSE = false` in `p_conf.lua` for track 1 on top.
 - Each key is 8 steps (half a bar), so a row shows up to 128 steps.
 - Track color = notes start there; faint = empty part of the clip; dark = past the clip's end. Muted tracks are dimmer.
 - The part of the selected track that's on the main page glows a little brighter.

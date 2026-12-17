@@ -71,6 +71,7 @@ LENGTHS = { 16, 32, 48, 64, 80, 96, 112, 128 }   -- settings row 4, keys 6-13
 NT, COLS, ROWS = 8, 16, 7
 MAX_LEN = 128
 OV_STEPS = 8   -- overview page: steps per key (16 keys x 8 = 128 steps)
+OV_REVERSE = true  -- overview page: track 8 on top, track 1 on the bottom
 
 -- toolbar keys (row 8)
 K_NAV_L, K_NAV_R, K_NAV_D, K_NAV_U = 10, 11, 12, 13

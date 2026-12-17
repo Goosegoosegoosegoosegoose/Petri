@@ -178,7 +178,8 @@ local function draw_roll()
 end
 
 ---------------------------------------------------------------- overview
--- All 8 tracks at once, one row each (row 8 = track 8). Each key is 8
+-- All 8 tracks at once, one row each (track 8 on top, track 1 on the
+-- bottom; set OV_REVERSE = false for track 1 on top). Each key is 8
 -- steps (half a bar), so a row shows up to 128 steps. A key is in the
 -- track's color if a note starts there, faint if the clip is empty there,
 -- dark past the clip's end. Tap any key to jump there.
@@ -210,7 +211,7 @@ local function draw_overview()
         if ov_buf[x] == faint then ov_buf[x] = dim(color, 0.3) end
       end
     end
-    for x = 1, COLS do led(x, t, ov_buf[x]) end
+    for x = 1, COLS do led(x, ov_row(t), ov_buf[x]) end
   end
 end
 

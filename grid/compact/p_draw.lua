@@ -171,7 +171,7 @@ local function draw_overview()
         if ov_buf[x] == faint then ov_buf[x] = dim(color, 0.3) end
       end
     end
-    for x = 1, COLS do led(x, t, ov_buf[x]) end
+    for x = 1, COLS do led(x, ov_row(t), ov_buf[x]) end
   end
 end
 function draw()

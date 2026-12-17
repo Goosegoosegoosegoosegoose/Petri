@@ -138,18 +138,19 @@ k = {}
 lens = [16, 32, 64, 32, 128, 16, 48, 64]
 notes = {1: [1, 2], 2: [1, 2, 3, 4], 3: [1, 3, 5, 7], 4: [2, 4], 5: [1, 3, 5, 9, 11, 13, 15], 6: [1, 2], 7: [1, 4, 6], 8: [5, 6, 7, 8]}
 for t in range(1, 9):
-    c = TRACK[t-1]
+    c, y = TRACK[t-1], 9 - t                # track 8 on top, track 1 at the bottom
     for x in range(1, 17):
         if (x - 1) * 8 < lens[t-1]:
-            k[(x, t)] = (dim(c, 0.08), "")
+            k[(x, y)] = (dim(c, 0.08), "")
     for x in notes[t]:
-        k[(x, t)] = (c, "")
-    k[(1, t)] = (c, f"T{t}") if 1 in notes[t] else (dim(c, 0.08), f"T{t}")
+        k[(x, y)] = (c, "")
+    k[(1, y)] = (c, f"T{t}") if 1 in notes[t] else (dim(c, 0.08), f"T{t}")
 for t in range(1, 9):
+    y = 9 - t
     px = ((24 % lens[t-1]) // 8) + 1        # playhead at step 24
-    k[(px, t)] = (C["white"] if k.get((px, t), (None,))[0] == TRACK[t-1] else C["tail"], k.get((px, t), (0, ""))[1])
+    k[(px, y)] = (C["white"] if k.get((px, y), (None,))[0] == TRACK[t-1] else C["tail"], k.get((px, y), (0, ""))[1])
 render("screen3_overview", "Screen 3: Overview page (tap your track again)",
-       "One row per track (row 8 = track 8). Each key = 8 steps (half a bar). Tap any key to jump there.", k,
+       "One row per track: track 8 on top, track 1 at the bottom. Each key = 8 steps (half a bar).", k,
        [(TRACK[0], "track color = notes start here"), (dim(TRACK[0], 0.08), "faint = part of the clip, no notes"),
         (C["off"], "dark = past the end of the clip"), (C["tail"], "grey / white = playhead, moving along each row")])
 print("ok")

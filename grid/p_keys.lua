@@ -99,7 +99,7 @@ end
 ---------------------------------------------------------------- overview
 local function overview_key(x, y)
   overview = false
-  select_track(y)
+  select_track(ov_row(y))   -- the same flip works both ways
   view_step = (x - 1) * OV_STEPS
   clamp_view()
   info()

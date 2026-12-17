@@ -48,6 +48,8 @@ clear_armed = nil   -- time CLEAR was tapped once (tap again to clear)
 
 function zoom() return ZOOMS[zoom_i] end
 function kid(x, y) return (y - 1) * 16 + x end
+-- overview page: which row shows track t (and which track a row shows)
+function ov_row(t) return OV_REVERSE and (NT + 1 - t) or t end
 
 function changed()
   dirty = true; last_edit = get_time()

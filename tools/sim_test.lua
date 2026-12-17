@@ -162,14 +162,14 @@ press(1, 8)                       -- select track 1
 check(cur == 1 and not overview, "track 1 selected")
 press(1, 8)                       -- tap again: overview
 check(overview, "tap selected track again opens overview")
-check(color(1, 1) == rgb(TRACK_RGB[1]), "overview: track 1 note at steps 0-7")
-check(color(1, 2) == rgb(TRACK_RGB[2]), "overview: track 2 row")
-check(color(3, 1) == rgb(C.off), "overview: past track 1's 16 steps is dark")
-press(2, 2)                       -- jump: track 2, step 8
+check(color(1, 8) == rgb(TRACK_RGB[1]), "overview: track 1 (bottom row) note at steps 0-7")
+check(color(1, 7) == rgb(TRACK_RGB[2]), "overview: track 2 on row 7")
+check(color(3, 8) == rgb(C.off), "overview: past track 1's 16 steps is dark")
+press(2, 7)                       -- jump: track 2 (row 7), step 8
 check(not overview and cur == 2 and view_step == 0, "overview tap jumps to track 2 (page 0)")
 tracks[3].len = 64
 press(3, 8); press(3, 8)
-press(5, 3)                       -- track 3, step 32
+press(5, 6)                       -- track 3 (row 6), step 32
 check(cur == 3 and view_step == 32, "overview jump to step 32 (got " .. view_step .. ")")
 
 ---------------------------------------------------------------- playback

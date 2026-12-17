@@ -45,7 +45,8 @@
 --   Keys that can't do anything right now are dim.
 --
 -- OVERVIEW PAGE (tap the selected track's key again)
---   Every row is a track (row 8 = track 8), every key 8 steps (half a bar).
+--   Every row is a track: track 8 (pink) on top down to track 1 (red) at
+--   the bottom. Every key is 8 steps (half a bar).
 --   Track color = notes start there, faint = empty, dark = past the clip.
 --   Tap any key to jump there on the main page.
 --
