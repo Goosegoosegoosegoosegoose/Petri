@@ -6,13 +6,14 @@ These already pass in a desktop simulation of the grid (`lua5.4 tools/sim_test.l
 
 ## 1. Upload (grid plugged into the PC, diii open)
 
-- [ ] Upload the five files from `grid/compact/`: `p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua`, `petri.lua` (`u` each one, or drag them in). **Upload petri.lua last.**
-- [ ] Run `first("petri.lua")` (already set from before, but it doesn't hurt).
-- [ ] Unplug and replug the grid. It should start up showing your saved pattern.
-- [ ] In diii: the boot message says `petri: per-key RGB on`. No `couldn't load` message.
-- [ ] Type `gc()` then `mem()` and write down the number: ______ KB (it was 93 before; up to about 115 is fine).
+Uploading fails while Petri is running: the running script fills the grid's memory (diii shows `memory allocation fail!` and a flood of errors). Switch to a script that runs nothing first.
 
-If a file is missing, Petri prints `petri: couldn't load p_xxx.lua` and stops: upload that file and replug.
+- [ ] Upload `grid/compact/idle.lua` (tiny, so it uploads even while Petri runs).
+- [ ] `first("idle.lua")`, then unplug and replug. One key lights (bottom left); diii says `idle: nothing running`.
+- [ ] Upload `p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua`, then **`petri.lua` last**. Each should say `compiled ok` and `file written`.
+- [ ] `first("petri.lua")`, then unplug and replug. It starts showing your saved pattern.
+- [ ] diii says `petri: per-key RGB on`, no `couldn't load` message.
+- [ ] `gc()` then `mem()`: ______ KB (it was 93 before; up to about 115 is fine).
 
 ## 2. Old things still work
 
