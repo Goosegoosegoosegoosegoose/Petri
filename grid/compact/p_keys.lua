@@ -3,7 +3,8 @@ function info()
   local kind = KIT_TRACKS[cur] and "kit" or (NOTE_NAMES[ROOT + 1] .. " " .. SCALES[SCALE].name)
   ps("%d bpm, track %d: %s (%d steps)", BPM, cur, kind, tracks[cur].len)
 end
-local function select_track(t)
+function select_track(t)
+  if held and held.preview then midi_note_off(held.preview, 0, cur) end
   tracks[cur].view = view_deg
   cur = t; held = nil; cue = nil
   view_deg = tracks[cur].view

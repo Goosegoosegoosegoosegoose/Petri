@@ -3,13 +3,14 @@
 -- The grid holds the patterns, draws the piano roll and sends MIDI notes
 -- over USB. Track 1 plays on MIDI channel 1, track 2 on channel 2, etc.
 --
--- FILES: Petri is split into five files so each fits the 32 KB upload
--- limit. Upload all five, then run first("petri.lua") once.
+-- FILES: Petri is split into six files so each fits the 32 KB upload
+-- limit. Upload all six, then run first("petri.lua") once.
 --   petri.lua   this file: starts everything
 --   p_conf.lua  settings and colors (edit this one)
 --   p_core.lua  engine: notes, clock, saving, undo, clip tools, tempo
 --   p_draw.lua  drawing
 --   p_keys.lua  what every key does
+--   p_link.lua  the link to the Tulip's screen and knobs (optional)
 --
 -- COLOR ZONES: every kind of control has its own color, so you can find a
 -- whole group at a glance instead of memorizing pads.
@@ -136,6 +137,12 @@ for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
   end
   pcall(collectgarbage)   -- free the memory used to read the file
 end
+-- the Tulip link: Petri works without it
+if not pcall(run, "p_link.lua") or not P_LOADED.link then
+  link_note, link_step = nil, nil
+  print("petri: no p_link.lua, so no Tulip screen or knobs")
+end
+pcall(collectgarbage)
 
 load_pattern()
 clamp_view()

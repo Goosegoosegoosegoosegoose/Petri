@@ -36,6 +36,11 @@ for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
   end
   pcall(collectgarbage)
 end
+if not pcall(run, "p_link.lua") or not P_LOADED.link then
+  link_note, link_step = nil, nil
+  print("petri: no p_link.lua, so no Tulip screen or knobs")
+end
+pcall(collectgarbage)
 load_pattern()
 clamp_view()
 grid_intensity(BRIGHTNESS)

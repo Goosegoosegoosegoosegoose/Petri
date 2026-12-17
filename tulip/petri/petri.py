@@ -1,0 +1,568 @@
+# petri.py - Petri's screen and knobs on the Tulip CC
+#
+# Copy the whole petri folder onto the Tulip, then:   run('petri')
+# To start it at power-up, add that line to boot.py.
+#
+# It shows the selected track's whole clip, the scale, tempo and bar, and what
+# every key on the grid's SET page does. The 8 knobs (or tapping the boxes at
+# the bottom of the screen) change the grid. It also starts CV (petri_cv.py)
+# and passes tracks on to the MIDI out jack (FORWARD, below).
+#
+# Messages to and from the grid: docs/Petri Tulip Link.md
+
+import midi, tulip
+try:
+    import petri_cv, petri_knobs
+except ImportError:            # Tulip Web / Desktop: no I2C
+    petri_cv = petri_knobs = None
+
+# ------------------------------------------------------------ settings
+# Petri track -> MIDI channel on the Tulip's MIDI out jack
+FORWARD = {2: 2, 3: 3, 4: 4, 5: 5}
+
+# What each track plays, shown on the screen. Change these freely.
+TRACK_NAMES = ["Tulip synth", "MIDI out 2", "MIDI out 3", "MIDI out 4",
+               "MIDI out 5", "Gentle Wham", "Alecto 1", "Alecto 2"]
+
+# These have to match grid/p_conf.lua
+NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+SCALES = [("major", (0, 2, 4, 5, 7, 9, 11)), ("minor", (0, 2, 3, 5, 7, 8, 10)),
+          ("dorian", (0, 2, 3, 5, 7, 9, 10)), ("mixolydian", (0, 2, 4, 5, 7, 9, 10)),
+          ("pentatonic", (0, 3, 5, 7, 10)), ("chromatic", tuple(range(12)))]
+SHORT = ("major", "minor", "dorian", "mixo", "penta", "chrom")
+KIT_TRACKS = {6: (36, 6)}      # track: (note on the bottom row, rows)
+ZOOMS = (1, 2, 4)
+BASE_NOTE = 24
+
+# ------------------------------------------------------------ colors
+TRACK_RGB = ((255, 0, 0), (255, 110, 0), (255, 230, 0), (0, 255, 40),
+             (0, 230, 255), (0, 50, 255), (160, 0, 255), (255, 0, 150))
+LIME, NAV = (170, 255, 40), (110, 150, 255)
+PURPLE, GOLD, CYAN = (190, 90, 255), (255, 190, 0), (80, 255, 255)
+PEACH, PERI, RED = (255, 140, 90), (140, 140, 255), (255, 0, 0)
+WHITE_RGB = (255, 255, 255)
+
+def col(rgb, f=1):
+    return tulip.color(int(rgb[0] * f), int(rgb[1] * f), int(rgb[2] * f))
+
+BLACK, WHITE = 0, 255
+GREY = tulip.color(160, 160, 128)       # small labels
+LINE = tulip.color(96, 96, 64)          # bar lines, dim frames
+BAND = tulip.color(32, 32, 64)          # root rows
+GREEN = tulip.color(0, 224, 0)
+SMALL, MID, BIG = 5, 1, 18              # Tulip font numbers
+
+# The knobs: name, color, message to the grid, what a push does, push message
+KNOBS = (
+    ("TEMPO", LIME, 52, "play / stop", 1),
+    ("TRACK", WHITE_RGB, 53, "mute", 2),
+    ("BAR", NAV, 54, "copy bar", 3),
+    ("ROWS", NAV, 55, "paste bar", 4),
+    ("SCALE", PURPLE, 56, "undo", 5),
+    ("ROOT", GOLD, 57, "redo", 6),
+    ("ZOOM", CYAN, 58, "SET page", 8),
+    ("LENGTH", CYAN, 59, "double", 7),
+)
+
+# ------------------------------------------------------------ state
+app = None          # the UIScreen while Petri is running
+on_screen = False   # False while another app is showing
+st = {}             # the grid's state, by message number
+notes = {}          # the selected track's clip: step * 128 + row: (length, velocity)
+filling = None      # the clip arriving now
+got = 0             # notes received for it
+clip_track = 0      # whose notes these are
+where = None        # first half of a note message
+step = -1           # playhead
+linked = False
+last_seen = -10000  # when the grid last answered
+last_hello = -10000
+last_look = 0       # when we last looked for missing knobs
+last_tick = 0
+gen = 0             # which run of tick() is the live one
+turned = [0] * 8    # knob turns not sent yet
+pushed = []         # pushes not sent yet
+dirty = set()       # parts of the screen to redraw
+drawn_step = -1
+touching = False
+
+def S(cc, default=0):
+    return st.get(cc, default)
+
+def track():
+    return max(1, min(8, S(102, 1)))
+
+def clip_len():
+    return max(16, S(107, 1) * 16)
+
+def zoom():
+    return ZOOMS[max(1, min(3, S(104, 1))) - 1]
+
+def muted(t):
+    return bool(S(119) & 1) if t == 8 else bool(S(118) & (1 << (t - 1)))
+
+def note_for(deg):
+    """The MIDI note a row plays on the selected track (None = out of range)."""
+    kit = KIT_TRACKS.get(track())
+    if kit:
+        n = kit[0] + deg - 14
+    else:
+        sc = SCALES[max(1, min(6, S(100, 2))) - 1][1]
+        n = BASE_NOTE + S(101) + (deg // len(sc)) * 12 + sc[deg % len(sc)]
+    return n if deg >= 0 and 0 <= n < 128 else None
+
+def note_name(n):
+    return NOTE_NAMES[n % 12] + str(n // 12 - 1)
+
+# ------------------------------------------------------------ midi
+def to_grid(cc, v):
+    m = (0xBF, cc, v)
+    if hasattr(tulip, "usb_midi_out"):
+        tulip.usb_midi_out(m)
+    else:                              # older Tulip software: goes to both ports
+        tulip.midi_out(m)
+
+def to_jack(m):
+    if hasattr(tulip, "trs_midi_out"):
+        tulip.trs_midi_out(m)
+    else:
+        tulip.midi_out(m)
+
+def from_grid(m):
+    """Every MIDI message comes through here, so it has to be quick."""
+    global where, notes, filling, clip_track, got, step, linked, last_seen
+    if len(m) < 3:
+        return
+    b = m[0]
+    if b < 0xA0:                       # a note: pass it on
+        if m[1]:                       # note 0 = leftovers of the grid's clock
+            ch = FORWARD.get((b & 15) + 1)
+            if ch:
+                to_jack((b & 0xF0 | (ch - 1), m[1], m[2]))
+        return
+    if b == 0xAF:                      # a note in the clip: where
+        where = (m[1] << 7) | m[2]
+    elif b == 0xAE:                    # ... its length and velocity
+        if where is None:
+            return
+        d = notes if filling is None else filling
+        if m[2]:
+            d[where] = (m[1] + 1, m[2])
+        elif where in d:
+            del d[where]
+        where = None
+        got += 1
+        if filling is None:
+            dirty.add("main")
+    elif b == 0xBF:
+        cc, v = m[1], m[2]
+        if cc == 117:
+            step = v
+        elif cc == 50:
+            last_seen = tulip.ticks_ms()
+            if not linked:
+                linked = True
+                dirty.add("all")
+        elif cc == 111:                # a whole clip is coming
+            filling, got, where = {}, 0, None
+            if clip_track != v:
+                clip_track = v
+                notes.clear()
+                dirty.add("main")
+        elif cc == 112:
+            if filling is not None:
+                if got & 127 == v:
+                    notes = filling
+                    dirty.add("main")
+                else:                  # something got lost: ask again
+                    to_grid(50, 1)
+                filling = None
+        elif 100 <= cc <= 119 and st.get(cc) != v:
+            st[cc] = v
+            if cc in (103, 102):
+                if cc == 102 and v != clip_track:
+                    notes.clear()      # the new track's clip follows
+                dirty.add("all")
+            elif cc == 108:
+                step = -1
+                dirty.update(("head", "main"))
+            elif cc in (105, 106):
+                dirty.update(("head", "knobs"))
+            else:
+                dirty.update(("head", "main", "knobs"))
+
+# ------------------------------------------------------------ drawing
+# Everything is drawn straight on the background layer, only where something
+# changed. Screen: 1024 x 600. The top right corner is left free for Tulip's
+# own switch and quit buttons.
+RX, RY, RH, ROWS = 64, 104, 14, 21     # the clip: left, top, row height, rows
+RW = 896
+KY, KW = 432, 128                      # the knob boxes: top, width
+
+def ink(rgb):
+    """Black or white, whichever reads better on this color."""
+    return BLACK if rgb[1] > 100 else WHITE
+
+def text(s, x, y, c, font):
+    tulip.bg_str(s, x, y, c, font)
+
+def box(x, y, w, h, c):
+    tulip.bg_rect(x, y, w, h, c, 1)
+
+def field(label, value, x, w, c=WHITE):
+    text(label, x, 24, GREY, SMALL)
+    text(value, x, 62, c, BIG)
+
+def draw_head():
+    box(0, 0, 900, 92, BLACK)
+    t = track()
+    c = col(TRACK_RGB[t - 1], 0.4 if muted(t) else 1)
+    tulip.bg_roundrect(8, 6, 216, 80, 10, c, 1)
+    i = WHITE if muted(t) else ink(TRACK_RGB[t - 1])
+    text("TRACK %d" % t, 22, 42, i, BIG)
+    text("MUTED" if muted(t) else TRACK_NAMES[t - 1], 22, 70, i, SMALL)
+    if t in KIT_TRACKS:
+        field("KEY", "drum kit", 244, 220)
+    else:
+        field("KEY", "%s %s" % (NOTE_NAMES[S(101) % 12],
+              SCALES[max(1, min(6, S(100, 2))) - 1][0]), 244, 220, col(PURPLE))
+    field("BPM", str(S(105) * 128 + S(106, 120)), 520, 100, col(LIME))
+    if S(119) & 2:
+        text("outside clock", 520, 84, GREY, SMALL)
+    page = 16 * zoom()
+    field("BAR" if page == 16 else "PAGE", "%d / %d" % (S(109, 1), (clip_len() + page - 1) // page),
+          640, 110, col(NAV))
+    if S(108):
+        tulip.bg_triangle(790, 22, 790, 70, 832, 46, GREEN, 1)
+    else:
+        box(790, 26, 40, 40, LINE)
+
+def roll_rows():
+    """The row (scale degree) at the bottom of the screen's clip."""
+    return max(0, S(110, 14) - 7)
+
+def draw_roll_column(s, w, low, playing):
+    """One step of the clip: background, notes, playhead."""
+    x = RX + s * w
+    color = TRACK_RGB[track() - 1]
+    for r in range(ROWS):
+        deg = low + r
+        y = RY + (ROWS - 1 - r) * RH
+        c = COLBG[r]
+        if playing:
+            c = GREY
+        hit = cells.get((s << 7) | deg)
+        if hit:
+            c = (WHITE if playing else col(color)) if hit == 2 else (GREY if playing else col(color, 0.45))
+        box(x, y, w, RH, c)
+        if hit == 2 and w > 2:         # a gap, so repeated notes stay separate
+            box(x, y, 1, RH, BLACK)
+    if s % 4 == 0 and not playing:
+        tulip.bg_line(x, RY, x, RY + ROWS * RH, WHITE if s % 16 == 0 else LINE)
+
+cells = {}          # what's drawn: step * 128 + row: 1 = held part, 2 = start
+COLBG = [0] * ROWS
+
+def draw_window():
+    """Outlines the part of the clip that's on the grid's keys."""
+    w = RW // clip_len()
+    page = 16 * zoom()
+    s0 = (S(109, 1) - 1) * page
+    n = min(page, clip_len() - s0)
+    if n <= 0:
+        return
+    y = RY + (ROWS - (S(110, 14) - roll_rows()) - 7) * RH
+    for i in range(3):
+        tulip.bg_rect(RX + s0 * w - i, y - i, n * w + 2 * i, 7 * RH + 2 * i, col(NAV))
+
+def draw_roll():
+    global drawn_step
+    length, low = clip_len(), roll_rows()
+    w = RW // length
+    cells.clear()
+    for k, (l, v) in notes.items():
+        s = k >> 7
+        if s >= length:
+            continue
+        deg = k & 127
+        for i in range(s + 1, min(length, s + l)):
+            cells.setdefault((i << 7) | deg, 1)
+        cells[k] = 2
+    kit = KIT_TRACKS.get(track())
+    box(0, RY - 4, 1024, ROWS * RH + 30, BLACK)
+    for r in range(ROWS):
+        n = note_for(low + r)
+        root = False
+        if n is not None:
+            root = kit[0] <= n < kit[0] + kit[1] if kit else (n - S(101)) % 12 == 0
+        COLBG[r] = BAND if root else BLACK
+        if root:
+            y = RY + (ROWS - r) * RH
+            text(chr(65 + n - kit[0]) if kit else note_name(n), 12, y, WHITE, SMALL)
+    for r in range(ROWS):              # whole rows at once: far quicker
+        box(RX, RY + (ROWS - 1 - r) * RH, length * w, RH, COLBG[r])
+    held, start = col(TRACK_RGB[track() - 1], 0.45), col(TRACK_RGB[track() - 1])
+    for k, kind in cells.items():
+        r = (k & 127) - low
+        if 0 <= r < ROWS:
+            x, y = RX + (k >> 7) * w, RY + (ROWS - 1 - r) * RH
+            box(x, y, w, RH, start if kind == 2 else held)
+            if kind == 2 and w > 2:
+                box(x, y, 1, RH, BLACK)
+    for s in range(0, length, 4):
+        x = RX + s * w
+        tulip.bg_line(x, RY, x, RY + ROWS * RH, WHITE if s % 16 == 0 else LINE)
+    drawn_step = step if S(108) and 0 <= step < length else -1
+    if drawn_step >= 0:
+        draw_roll_column(drawn_step, w, low, True)
+    tulip.bg_rect(RX - 1, RY - 1, length * w + 2, ROWS * RH + 2, LINE)
+    draw_window()
+
+def move_playhead():
+    global drawn_step
+    new = step if S(108) and 0 <= step < clip_len() else -1
+    if new == drawn_step:
+        return
+    w, low = RW // clip_len(), roll_rows()
+    old, drawn_step = drawn_step, new
+    if old >= 0:
+        draw_roll_column(old, w, low, False)
+    if new >= 0:
+        draw_roll_column(new, w, low, True)
+    draw_window()
+
+def key(x, y, label, c, on=False, dim=False):
+    """One grid key on the map of the SET page."""
+    px, py = 4 + (x - 1) * 64, RY + (y - 1) * 42
+    if on:
+        box(px, py, 60, 38, col(c))
+        tulip.bg_str(label, px, py, ink(c), MID if len(label) < 5 else SMALL, 60, 38)
+    else:
+        tulip.bg_rect(px, py, 60, 38, LINE if dim else col(c))
+        tulip.bg_rect(px + 1, py + 1, 58, 36, LINE if dim else col(c))
+        tulip.bg_str(label, px, py, LINE if dim else WHITE, MID if len(label) < 5 else SMALL, 60, 38)
+
+def draw_set_map():
+    """The grid's SET page, with a name on every key."""
+    box(0, RY - 4, 1024, ROWS * RH + 30, BLACK)
+    for i, s in enumerate(SHORT):
+        key(i + 1, 1, s, PURPLE, S(100, 2) == i + 1)
+    for x, n in ((1, 1), (2, 3), (4, 6), (5, 8), (6, 10)):
+        key(x, 2, NOTE_NAMES[n], GOLD, S(101) == n)
+    for i, n in enumerate((0, 2, 4, 5, 7, 9, 11)):
+        key(i + 1, 3, NOTE_NAMES[n], GOLD, S(101) == n)
+    for i in range(3):
+        key(i + 1, 4, "x%d" % ZOOMS[i], CYAN, S(104, 1) == i + 1)
+    for i in range(8):
+        key(i + 6, 4, str((i + 1) * 16), CYAN, S(107, 1) == i + 1)
+    key(1, 5, "oct -", NAV)
+    key(2, 5, "oct +", NAV)
+    ext = bool(S(119) & 2)
+    for x, s in ((5, "-5"), (6, "-1"), (7, "+1"), (8, "+5"), (10, "TAP")):
+        key(x, 5, s, LIME, dim=ext)
+    key(1, 6, "copy", PEACH)
+    key(2, 6, "paste", PEACH, dim=not S(119) & 4)
+    key(3, 6, "dbl", PEACH, dim=clip_len() > 64)
+    key(6, 6, "undo", PERI)
+    key(7, 6, "redo", PERI)
+    key(10, 6, "copy", PEACH)
+    key(11, 6, "paste", PEACH, dim=not S(119) & 8)
+    key(16, 6, "clear", RED)
+    for t in range(1, 9):
+        key(t, 7, "mute" if muted(t) else str(t), TRACK_RGB[t - 1], not muted(t))
+    for s, x, y, c in (("SCALE", 7, 1, PURPLE), ("ROOT", 8, 2, GOLD), ("ZOOM", 4, 4, CYAN),
+                       ("CLIP LENGTH", 14, 4, CYAN), ("TEMPO", 11, 5, LIME),
+                       ("BAR", 12, 6, PEACH), ("MUTES", 9, 7, WHITE_RGB)):
+        text(s, 10 + (x - 1) * 64, RY + (y - 1) * 42 + 27, col(c), SMALL)
+    text("CLIP", 10 + 3 * 64, RY + 5 * 42 + 27, col(PEACH), SMALL)
+    text("UNDO", 10 + 7 * 64, RY + 5 * 42 + 27, col(PERI), SMALL)
+
+def draw_tracks():
+    """The overview page: which row is which track."""
+    box(0, RY - 4, 1024, ROWS * RH + 30, BLACK)
+    for i in range(8):
+        t = 8 - i                      # track 8 on top, like the grid
+        y = RY + i * 38
+        c = TRACK_RGB[t - 1]
+        box(8, y, 70, 34, col(c, 0.4 if muted(t) else 1))
+        text(str(t), 34, y + 26, WHITE if muted(t) else ink(c), MID)
+        text(TRACK_NAMES[t - 1], 96, y + 26, LINE if muted(t) else WHITE, MID)
+        if muted(t):
+            text("muted", 330, y + 26, GREY, MID)
+        if t == track():
+            text("selected", 440, y + 26, col(c) if t != 6 else col(NAV), MID)
+    text("Tap any key on the grid to jump there.", 600, RY + 26, GREY, SMALL)
+
+def knob_value(i):
+    if i == 0:
+        return str(S(105) * 128 + S(106, 120))
+    if i == 1:
+        return str(track())
+    if i == 2:
+        return str(S(109, 1))
+    if i == 3:
+        n = note_for(S(110, 14))
+        return note_name(n) if n is not None else "-"
+    if i == 4:
+        return SHORT[max(1, min(6, S(100, 2))) - 1]
+    if i == 5:
+        return NOTE_NAMES[S(101) % 12]
+    if i == 6:
+        return "x%d" % zoom()
+    return str(clip_len())
+
+def draw_knobs():
+    for i, (name, c, _, push, _) in enumerate(KNOBS):
+        x = i * KW
+        if i == 1:
+            c = TRACK_RGB[track() - 1]
+        box(x, KY, KW, 168, BLACK)
+        box(x + 4, KY, KW - 8, 6, col(c))
+        text(name, x + 8, KY + 28, WHITE, SMALL)
+        tulip.bg_str(knob_value(i), x, KY + 34, WHITE, BIG, KW, 40)
+        text("-", x + 14, KY + 102, GREY, BIG)
+        text("+", x + KW - 32, KY + 102, GREY, BIG)
+        tulip.bg_rect(x + 4, KY + 118, KW - 8, 44, col(c))
+        tulip.bg_str(push, x, KY + 118, WHITE, SMALL, KW, 40)
+
+def draw_waiting():
+    box(0, 0, 900, 92, BLACK)
+    box(0, 92, 1024, 508, BLACK)
+    text("Looking for the grid...", 60, 200, WHITE, BIG)
+    for i, s in enumerate(("1. Plug the grid into the powered hub, and the hub into USB-KB.",
+                           "2. Make sure Petri is running on the grid, with p_link.lua uploaded.",
+                           "3. The Tulip hears one USB MIDI device at a time, so unplug any others.")):
+        text(s, 60, 260 + i * 34, GREY, MID)
+
+def status():
+    """What's connected, for the line above the knobs."""
+    if petri_cv is None:
+        return "no I2C on this Tulip: tap the boxes instead"
+    n = len(petri_cv.found)
+    return "knobs: %s    CV: %s" % ("on" if petri_knobs.ok else "not found, tap the boxes instead",
+                                    "%d DACs" % n if n else "no DACs found")
+
+def redraw():
+    if not linked:
+        if "all" in dirty:
+            draw_waiting()
+        dirty.clear()
+        return
+    parts = set(dirty)
+    dirty.clear()
+    every = "all" in parts
+    if every:
+        box(0, 92, 1024, 508, BLACK)
+    if every or "head" in parts:
+        draw_head()
+    if every or "main" in parts:
+        (draw_roll, draw_set_map, draw_tracks)[S(103) if S(103) < 3 else 0]()
+        box(0, 408, 1024, 22, BLACK)
+        text(status(), 12, 426, GREY, SMALL)
+    elif S(103) == 0:
+        move_playhead()
+    if every or "knobs" in parts:
+        draw_knobs()
+
+# ------------------------------------------------------------ loop
+def send_turns():
+    """Sends what the knobs did. Turns add up, so a fast spin is one message."""
+    if not linked:
+        for i in range(8):
+            turned[i] = 0
+        del pushed[:]
+        return
+    sent = 0
+    while pushed and sent < 3:
+        to_grid(51, KNOBS[pushed.pop(0)][4])
+        sent += 1
+    for i in range(8):
+        if turned[i] and sent < 3:
+            d = max(-63, min(63, turned[i]))
+            turned[i] -= d
+            to_grid(KNOBS[i][2], 64 + d)
+            sent += 1
+
+def look_for_i2c():
+    if petri_cv is None:
+        return
+    if not petri_knobs.ok:
+        if petri_knobs.start([k[1] for k in KNOBS]):
+            dirty.add("main")
+
+def tick(my_gen):
+    global last_hello, last_look, last_tick, linked
+    if app is None or my_gen != gen:
+        return
+    tulip.defer(tick, my_gen, 30)      # first, so an error below can't stop it
+    now = last_tick = tulip.ticks_ms()
+    if linked and now - last_seen > 6000:
+        linked = False
+        dirty.add("all")
+    if now - last_hello > 2000:
+        last_hello = now
+        to_grid(50, 2 if linked and 102 in st else 1)
+    if petri_knobs is not None:
+        if now - last_look > 5000:
+            last_look = now
+            look_for_i2c()
+        turns, pushes = petri_knobs.read()
+        for i in range(8):
+            turned[i] += turns[i]
+        pushed.extend(pushes)
+    send_turns()
+    if on_screen:
+        redraw()
+
+def touch(up):
+    """Tap a knob box: left half = down, right half = up, bottom = push."""
+    global touching
+    if up:
+        touching = False
+        return
+    if touching:
+        return
+    touching = True
+    x, y = tulip.touch()[:2]
+    if not linked or y < KY or not 0 <= x < 1024:
+        return
+    i = x // KW
+    if y >= KY + 114:
+        pushed.append(i)
+    else:
+        turned[i] += 1 if x % KW >= KW // 2 else -1
+
+def activate(screen):
+    global on_screen, touching
+    on_screen, touching = True, False
+    tulip.bg_clear(BLACK)
+    tulip.touch_callback(touch)
+    dirty.add("all")
+
+def deactivate(screen):
+    global on_screen
+    on_screen = False
+    tulip.touch_callback()
+    tulip.bg_clear()
+
+def quit(screen):
+    global app
+    app = None
+    midi.remove_callback(from_grid)
+    if petri_cv is not None:
+        petri_cv.stop()
+
+def run(screen):
+    global app, gen
+    app = screen
+    gen += 1
+    screen.activate_callback = activate
+    screen.deactivate_callback = deactivate
+    screen.quit_callback = quit
+    midi.config.show_warnings = False  # channels 2-8 and 16 are Petri's
+    if petri_cv is not None:
+        petri_cv.start()
+        look_for_i2c()
+    midi.add_callback(from_grid)
+    screen.present()
+    tulip.defer(tick, gen, 300)

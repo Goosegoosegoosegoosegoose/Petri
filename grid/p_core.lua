@@ -107,8 +107,10 @@ end
 
 -- l = nil removes the note
 function set_note(t, s, d, l, v)
-  tracks[t].notes[(s << 7) | d] = l and (l | (v << 8)) or nil
+  local k, e = (s << 7) | d, l and (l | (v << 8)) or nil
+  tracks[t].notes[k] = e
   changed()
+  if link_note then link_note(t, k, e) end   -- tell the Tulip (p_link.lua)
 end
 
 -- Sounding notes. Each is one number (no tables, so playing creates no
@@ -163,6 +165,7 @@ function unpack_into(t, p)
   tracks[t].len = p.len
   note_off_all(t)
   changed()
+  link_dirty = true
 end
 
 ---------------------------------------------------------------- undo
@@ -273,6 +276,7 @@ function paste_bar()
     end
   end
   changed()
+  link_dirty = true
   -- onto another melodic track: show the rows the bar was copied from
   if bar_buf.t ~= cur and not KIT_TRACKS[cur] then view_deg = bar_buf.view; clamp_view() end
   show_cue("bar")
@@ -291,6 +295,7 @@ function double_clip()
   for _, e in ipairs(add) do tr.notes[e & 16383] = e >> 14 end
   tr.len = len * 2
   changed()
+  link_dirty = true
   ps("track %d doubled to %d steps", cur, tr.len)
 end
 
@@ -300,6 +305,7 @@ function clear_clip(t)
   tracks[t].notes = {}
   note_off_all(t)
   changed()
+  link_dirty = true
   ps("cleared track %d (undo brings it back)", t)
 end
 
@@ -430,6 +436,7 @@ local function do_step()
       end
     end
   end
+  if link_step then link_step() end
   draw()
 end
 
@@ -495,22 +502,32 @@ end
 ---------------------------------------------------------------- state out
 -- Sends Petri's state as CCs on STATE_CH so a display (the Tulip) can show
 -- what's going on: scale, root, track, page, zoom, tempo, bar page
--- (109, counted from 1) and the bottom row's scale degree (110).
-local last_state = {}
+-- (109, counted from 1) and the bottom row's scale degree (110), mutes
+-- (118: tracks 1-7, 119: track 8 + 2 outside clock + 4 clip copied + 8 bar
+-- copied). At most 6 per redraw, because the grid can only queue 16 MIDI
+-- messages at once; the rest follow on the next redraw.
+local last_state, sent = {}, 0
 local function state_cc(cc, v)
-  if last_state[cc] ~= v then
+  if last_state[cc] ~= v and sent < 6 then
     midi_cc(cc, v, STATE_CH)
     last_state[cc] = v
+    sent = sent + 1
   end
 end
+function resend_state() last_state = {} end
 function send_state()
   if not STATE_OUT then return end
+  sent = 0
   local page = settings and 1 or (overview and 2 or 0)
   state_cc(100, SCALE); state_cc(101, ROOT); state_cc(102, cur)
   state_cc(103, page); state_cc(104, zoom_i)
   state_cc(105, BPM // 128); state_cc(106, BPM % 128)
   state_cc(107, tracks[cur].len // 16); state_cc(108, playing and 1 or 0)
   state_cc(109, view_step // (COLS * zoom()) + 1); state_cc(110, view_deg)
+  local m = 0
+  for t = 1, NT do if tracks[t].mute then m = m | (1 << (t - 1)) end end
+  state_cc(118, m & 127)
+  state_cc(119, (m >> 7) | (external and 2 or 0) | (clip_buf and 4 or 0) | (bar_buf and 8 or 0))
 end
 
 P_LOADED = P_LOADED or {}
