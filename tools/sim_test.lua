@@ -97,10 +97,14 @@ press(K_COPY, 6)
 check(clip_buf and #clip_buf.a == 3, "copy took 3 notes")
 check(color(K_PASTE, 6) == rgb(C.clip), "paste lit after copy")
 
+view_deg = 10                     -- track 1 scrolled down 4 rows
+press(K_COPY, 6)
+view_deg = 14
 press(2, 8)                       -- select track 2 (settings stay open)
 check(cur == 2 and settings, "track 2 selected on settings page")
 press(K_PASTE, 6)
 check(count_notes(2) == 3, "paste into track 2")
+check(view_deg == 10, "paste shows the rows the clip was copied from")
 press(K_DOUBLE, 6)
 check(tracks[2].len == 32 and count_notes(2) == 6, "double: 32 steps, 6 notes")
 check(get_note(2, 18, tracks[2].view + 2) ~= nil, "doubled notes moved by 16")

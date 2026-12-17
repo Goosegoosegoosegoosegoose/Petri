@@ -190,6 +190,7 @@ clip_buf = nil
 
 function copy_clip()
   clip_buf = pack(cur)
+  clip_buf.view = view_deg   -- remember which rows were showing
   ps("copied track %d (%d notes, %d steps)", cur, #clip_buf.a, clip_buf.len)
 end
 
@@ -197,6 +198,9 @@ function paste_clip()
   if not clip_buf then ps("nothing copied yet"); return end
   push_undo(cur)
   unpack_into(cur, clip_buf)
+  -- show the same rows the clip was copied from, so the pasted notes sit
+  -- where they did on the copied track (only between melodic tracks)
+  if clip_buf.view and not KIT_TRACKS[cur] then view_deg = clip_buf.view end
   clamp_view()
   ps("pasted into track %d", cur)
 end
