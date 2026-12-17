@@ -34,9 +34,12 @@ pulse      = false
 dirty      = false
 last_edit  = 0
 show_levels = false
+cue        = nil
+cue_at     = 0
 clear_armed = nil
 function zoom() return ZOOMS[zoom_i] end
 function kid(x, y) return (y - 1) * 16 + x end
+function show_cue(c) cue = c; cue_at = get_time() end
 function ov_row(t) return OV_REVERSE and (NT + 1 - t) or t end
 function changed()
   dirty = true; last_edit = get_time()
@@ -364,6 +367,7 @@ function send_state()
   state_cc(103, page); state_cc(104, zoom_i)
   state_cc(105, BPM // 128); state_cc(106, BPM % 128)
   state_cc(107, tracks[cur].len // 16); state_cc(108, playing and 1 or 0)
+  state_cc(109, view_step // (COLS * zoom()) + 1); state_cc(110, view_deg)
 end
 P_LOADED = P_LOADED or {}
 P_LOADED.core = true

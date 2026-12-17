@@ -99,6 +99,31 @@ local function draw_settings()
 end
 
 ---------------------------------------------------------------- piano roll
+-- Navigation cues, shown for CUE_TIME seconds after a navigation key:
+--   "bar"  row 1 is a map of the clip: one block per page, the page on
+--          screen in the track's color, the others faint
+--   "oct"  column 16 is an octave meter, lit from the bottom: 1 key = the
+--          bottom row is in octave 1, 7 keys = octave 7
+local function draw_cue(buf, color)
+  if cue == "bar" then
+    local page = COLS * zoom()
+    local pages = (tracks[cur].len + page - 1) // page
+    local w = COLS // pages
+    local here = view_step // page
+    local faint = dim(color, 0.1)
+    for x = 1, COLS do
+      local p = (x - 1) // w
+      buf[kid(x, 1)] = (p == here) and color or (p < pages and faint or C.off)
+    end
+  else
+    local n = note_for(cur, view_deg) or 0
+    local oct = math.max(1, math.min(ROWS, n // 12 - 1))
+    for y = 1, ROWS do
+      buf[kid(COLS, y)] = (ROWS - y < oct) and C.nav or C.off
+    end
+  end
+end
+
 local roll_buf = {}   -- reused every redraw (saves memory)
 local function draw_roll()
   local tr = tracks[cur]
@@ -170,6 +195,8 @@ local function draw_roll()
       for x = 1, COLS do buf[kid(x, row)] = (x <= n) and color or C.off end
     end
     buf[kid(held.x, held.y)] = C.white
+  elseif cue then
+    if get_time() - cue_at < CUE_TIME then draw_cue(buf, color) else cue = nil end
   end
 
   for y = 1, ROWS do

@@ -23,6 +23,10 @@
 --              Tap the selected track again for the OVERVIEW page.
 --     9        (dark gap)
 --     10-13    NAVIGATION, steel blue: left, right, down, up
+--              After left / right (or an overview jump) row 1 shows a bar
+--              map for a moment: one block per page, the one on screen is
+--              bright. After down / up column 16 shows an octave meter:
+--              lit keys from the bottom = the bottom row's octave (1-7).
 --     14       (dark gap)
 --     15       SET, amber: tap to open / close the settings page
 --     16       PLAY, green: play / stop, flashes white on the beat

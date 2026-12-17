@@ -24,6 +24,15 @@ y=8       T1 T2 T3 T4 T5 T6 T7 T8  ·  ◀  ▶  ▼  ▲  ·  SET ▶   toolbar
 
 Rows 1–7 are notes of the scale, highest at the top. Root-note rows have a faint white band, 5th rows a fainter one. Kit tracks (track 6) play a fixed note per row instead, with their kit rows banded.
 
+### Where am I? (navigation cues)
+
+These show for about 1.2 seconds, then the notes come back. Tapping a key on the piano roll hides them right away.
+
+| After | You see |
+|---|---|
+| ◀ / ▶, or a jump from the overview page | **Bar map** on row 1: one block per page. The page on screen is in the track's color, the others are faint |
+| ▼ / ▲ (no note held) | **Octave meter** on column 16, steel blue: lit keys from the bottom = the octave of the bottom row (1–7) |
+
 ### Editing
 
 | Gesture | Result |

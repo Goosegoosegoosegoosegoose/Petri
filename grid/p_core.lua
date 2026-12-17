@@ -44,10 +44,13 @@ pulse      = false
 dirty      = false
 last_edit  = 0
 show_levels = false
+cue        = nil    -- what row 1 / column 16 shows: "bar", "oct" or nil
+cue_at     = 0      -- when the cue came up (it stays CUE_TIME seconds)
 clear_armed = nil   -- time CLEAR was tapped once (tap again to clear)
 
 function zoom() return ZOOMS[zoom_i] end
 function kid(x, y) return (y - 1) * 16 + x end
+function show_cue(c) cue = c; cue_at = get_time() end
 -- overview page: which row shows track t (and which track a row shows)
 function ov_row(t) return OV_REVERSE and (NT + 1 - t) or t end
 
@@ -433,7 +436,8 @@ end
 
 ---------------------------------------------------------------- state out
 -- Sends Petri's state as CCs on STATE_CH so a display (the Tulip) can show
--- what's going on: scale, root, track, page, zoom, tempo.
+-- what's going on: scale, root, track, page, zoom, tempo, bar page
+-- (109, counted from 1) and the bottom row's scale degree (110).
 local last_state = {}
 local function state_cc(cc, v)
   if last_state[cc] ~= v then
@@ -448,6 +452,7 @@ function send_state()
   state_cc(103, page); state_cc(104, zoom_i)
   state_cc(105, BPM // 128); state_cc(106, BPM % 128)
   state_cc(107, tracks[cur].len // 16); state_cc(108, playing and 1 or 0)
+  state_cc(109, view_step // (COLS * zoom()) + 1); state_cc(110, view_deg)
 end
 
 P_LOADED = P_LOADED or {}

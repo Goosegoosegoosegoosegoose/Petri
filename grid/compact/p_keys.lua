@@ -5,7 +5,7 @@ function info()
 end
 local function select_track(t)
   tracks[cur].view = view_deg
-  cur = t; held = nil
+  cur = t; held = nil; cue = nil
   view_deg = tracks[cur].view
   clamp_view()
 end
@@ -23,6 +23,7 @@ local function toolbar(x)
     if not held then
       view_step = view_step + ((x == K_NAV_R) and 1 or -1) * page
       clamp_view()
+      show_cue("bar")
     end
   elseif x == K_NAV_D or x == K_NAV_U then
     local dir = (x == K_NAV_U) and 1 or -1
@@ -37,6 +38,7 @@ local function toolbar(x)
     else
       view_deg = view_deg + dir
       clamp_view()
+      show_cue("oct")
     end
   elseif x == K_SET then
     settings = not settings
@@ -93,6 +95,7 @@ local function overview_key(x, y)
   select_track(ov_row(y))
   view_step = (x - 1) * OV_STEPS
   clamp_view()
+  show_cue("bar")
   info()
 end
 event_grid = function(x, y, z)
@@ -117,6 +120,7 @@ event_grid = function(x, y, z)
   local deg = view_deg + ROWS - y
   local s0 = view_step + (x - 1) * zm
   if z == 1 then
+    cue = nil
     if s0 >= tr.len then return end
     local n = note_for(cur, deg)
     if held then

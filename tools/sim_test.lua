@@ -17,7 +17,8 @@ function grid_refresh() end
 function grid_intensity() end
 function midi_note_on(n, v, ch) midi_log[#midi_log + 1] = { "on", n, v, ch } end
 function midi_note_off(n, v, ch) midi_log[#midi_log + 1] = { "off", n, v, ch } end
-function midi_cc(cc, v, ch) end
+CCS = {}
+function midi_cc(cc, v, ch) CCS[cc] = v end
 function midi_tx(b) end
 metro = { init = function(f, t) return { f = f, time = t, start = function(s) s.on = true end,
                                           stop = function(s) s.on = false end } end }
@@ -183,6 +184,49 @@ tracks[3].len = 64
 press(3, 8); press(3, 8)
 press(5, 6)                       -- track 3 (row 6), step 32
 check(cur == 3 and view_step == 32, "overview jump to step 32 (got " .. view_step .. ")")
+
+check(cue == "bar", "overview jump shows the bar map")
+
+---------------------------------------------------------------- navigation cues
+-- track 3: 64 steps = 4 pages, 4 keys each; on page 3 (step 32)
+check(color(9, 1) == rgb(TRACK_RGB[3]) and color(12, 1) == rgb(TRACK_RGB[3]), "bar map: page 3 of 4 is keys 9-12")
+check(color(8, 1) == rgb(dim(TRACK_RGB[3], 0.1)) and color(13, 1) == rgb(dim(TRACK_RGB[3], 0.1)), "bar map: other pages faint")
+check(CCS[109] == 3 and CCS[110] == view_deg, "CC 109 = page 3, CC 110 = bottom row")
+press(K_NAV_R, 8)
+check(color(13, 1) == rgb(TRACK_RGB[3]) and color(12, 1) ~= rgb(TRACK_RGB[3]), "right: page 4 bright")
+check(CCS[109] == 4, "CC 109 follows")
+now = now + 1; blinker.f()
+check(cue == "bar", "bar map still up after 1 s")
+now = now + 0.3; blinker.f()
+check(cue == nil and color(13, 1) ~= rgb(TRACK_RGB[3]), "bar map gone after 1.3 s")
+tracks[3].len = 48; press(K_NAV_L, 8)
+check(color(16, 1) == rgb(C.off) and color(15, 1) == rgb(TRACK_RGB[3]) and color(10, 1) ~= rgb(TRACK_RGB[3]), "3 pages: 5 keys each, key 16 dark")
+zoom_i = 3; press(K_NAV_L, 8)
+check(color(1, 1) == rgb(TRACK_RGB[3]) and color(16, 1) == rgb(TRACK_RGB[3]), "one page: the whole row is bright")
+zoom_i = 1; tracks[3].len = 128
+for _ = 1, 9 do press(K_NAV_R, 8) end
+check(color(15, 1) == rgb(TRACK_RGB[3]) and color(14, 1) ~= rgb(TRACK_RGB[3]), "8 pages: 2 keys each, stops on the last")
+tracks[3].len = 64; view_deg = 13
+press(K_NAV_U, 8)                 -- bottom row = degree 14 of C minor = C3
+check(cue == "oct" and color(16, 5) == rgb(C.nav) and color(16, 4) == rgb(C.off), "octave meter: C3 lights 3 keys")
+press(K_NAV_D, 8)                 -- Bb2
+check(color(16, 6) == rgb(C.nav) and color(16, 5) == rgb(C.off), "one row down: octave 2")
+for _ = 1, 20 do press(K_NAV_D, 8) end
+check(view_deg == 0 and color(16, 7) == rgb(C.nav) and color(16, 6) == rgb(C.off), "lowest row: octave 1")
+for _ = 1, 60 do press(K_NAV_U, 8) end
+check(color(16, 1) == rgb(C.nav), "highest rows: the whole column")
+view_deg = 14; press(K_NAV_D, 8); press(K_NAV_U, 8)
+down(1, 4)
+check(cue == nil and color(16, 7) ~= rgb(C.nav), "pressing a note hides the cue")
+press(K_NAV_U, 8)
+check(cue == nil, "up while holding a note is velocity, no octave meter")
+up(1, 4); undo()
+press(6, 8); press(K_NAV_U, 8)    -- kit track, bottom row = note 37
+check(color(16, 6) == rgb(C.nav) and color(16, 5) == rgb(C.off), "kit track: note 37 is octave 2")
+press(1, 8)
+check(cue == nil, "changing track hides the cue")
+press(3, 8)                       -- back to track 3
+tracks[6].view = 14; tracks[3].len = 64
 
 ---------------------------------------------------------------- playback
 press(1, 8)
