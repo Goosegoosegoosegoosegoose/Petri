@@ -36,7 +36,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - `tulip/petri_cv.py` – Tulip CV: tracks 7–8 → Alecto triggers, track 6 → Gentle Wham A–F, through Mabee DACs on an I2C multiplexer
 - `tulip/petri_splash.py` + `assets/petri_splash.png` – Tulip splash screen (add `import petri_splash` to `boot.py`)
 - `firmware/` – FREEPOET Grid firmware with `grid_led_rgb(x,y,r,g,b)` (patch + .uf2 + install notes)
-- `docs/Petri - Full Build Guide.pdf` – **the full build:** Grid + Tulip (with battery), then the knobs (PaHub + 8-Encoder), then CV, with a test at every stage
+- `docs/Petri - Full Build Guide.pdf` – **the full build:** Grid + Tulip (USB power, no battery: the Tulip's switch is bridged, so it's always on when plugged in), then the knobs (PaHub + 8-Encoder), then CV, with a test at every stage
 - `docs/Petri Features.md` – feature list, from next up to someday
 - `docs/Euclid Mode.md` – Euclid mode design (T-1 style)
 - `docs/Response Mode.md` – Response mode design (call and response)

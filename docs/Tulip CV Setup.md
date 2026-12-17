@@ -8,7 +8,7 @@ CV out only, no soldering.
 - Seeed Grove I2C Hub (6 Port)
 - Grove universal 4-pin 20 cm cables (5-pack)
 - Patch cables, multimeter
-- Battery for the Tulip (flat LiPo or 18650 pack)
+- USB-C charger for the Tulip (1–2 A); no battery
 
 ## Step-by-step build and test
 
@@ -76,25 +76,18 @@ The meter on DAC #1's first jack should drift slowly up and down.
 - Start low: `mabeedac.send(1, channel=0)`, patch into one Alecto CV input (decay, pitch…).
 - Raise slowly and listen, then swap in the step 7 LFO.
 
-## Battery
+## Power
 
-The Tulip has a JST battery connector on the back for a flat LiPo or an 18650 pack, and charges it from the **top** USB port (charge/PWR).
+This Tulip has **no battery**. Its power switch broke and was bridged on Dec 16, 2026, so it's always on whenever it has power.
 
-1. **Power off:** switch off and unplug USB.
-2. **Open the back case** to reach the JST connector.
-3. **Check polarity first.** JST battery leads aren't wired the same by every maker. Find the **+**/**−** marks by the board connector and make sure the battery's **red** wire goes to **+**. If they don't match, don't force it or swap pins; ask first.
-4. **Plug in** (it only fits one way and clicks).
-5. **Mount it:**
-   - Flat LiPo about 5 mm thin: fits inside; hold it in the battery area of the PCB with double-sided tape.
-   - 18650 pack or bigger LiPo: won't fit inside; leave the back case off or mount it outside (velcro, a 3D-printed holder).
-6. **Charge:** USB into the top port for a few hours the first time.
-
-**Runtime (rough):** the Tulip draws about 575 mA at 5V (≈3 W) at medium brightness. A 1200 mAh LiPo ≈ 1 hour, a 3000 mAh 18650 ≈ 2.5–3 hours. Lower brightness to stretch it; the DACs add a little load.
+- Power it from a 1–2 A USB-C charger into the **top** port. Unplug that cable to turn it off.
+- Unplug it before plugging or unplugging I2C gear.
+- Leave the battery connector empty: with the bridged switch, a battery would keep it running until the battery was flat.
 
 ## Troubleshooting
 
 - **Device-not-found error:** reseat both cables, try another hub port, then plug the DAC straight into the Tulip.
-- **Tulip reboot-loops once I2C gear is plugged in:** almost always power. Use USB power (a 1–2 A supply and a good cable), or charge the battery.
+- **Tulip reboot-loops once I2C gear is plugged in:** almost always power. Use a 1–2 A USB supply and a good cable.
 - **0V on the meter:** DC volts mode? Probing tip and sleeve? Right jack?
 - **Tops out below 10V:** note the number; it may be a supply limit.
 - **`mabeedac` import error:** run `tulip.upgrade()` again.
