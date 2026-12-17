@@ -54,7 +54,7 @@
 --   tap a note              remove it
 --   hold a note, tap a key further right in its row   set its length
 --   hold a note, press down / up                      velocity down / up
---   Every edit can be undone (SET page, key 6), up to UNDO_LEVELS edits.
+--   Every edit can be undone (SET page, key 6), up to UNDO_LEVELS (5) edits.
 --
 -- CLOCK
 --   Play runs the grid's own clock at BPM and sends MIDI clock, start and
@@ -79,10 +79,33 @@
 --   bright(n)   brightness 0-15   rgb_on()    true if per-key RGB works
 
 -- Lua normally waits until memory doubles before cleaning up; on the grid
--- that can run out of RAM. Clean up early and often instead.
-pcall(collectgarbage, "incremental", 110, 400)
+-- that runs out of RAM. Clean up all the time instead (pause 100 = start
+-- the next cleanup as soon as one ends).
+pcall(collectgarbage, "incremental", 100, 400)
 
-local run = require or fs_run_file
+-- Each file is read, compiled, then stripped of its debug info (line
+-- numbers and variable names) before it runs: that saves several KB of
+-- memory. Set STRIP = false to get line numbers back in error messages.
+local STRIP = true
+local function run(file)
+  local src = fs_read_file and fs_read_file(file)
+  if not src then return (require or fs_run_file)(file) end
+  local f, err = load(src, "=" .. file)
+  src = nil
+  if not f then error(err) end
+  if STRIP and string.dump then
+    local ok, bin = pcall(string.dump, f, true)
+    if ok then
+      f = nil
+      pcall(collectgarbage)
+      f = assert(load(bin, "=" .. file, "b"))
+      bin = nil
+    end
+  end
+  pcall(collectgarbage)
+  return f()
+end
+
 P_LOADED = {}
 for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
   local file = "p_" .. part .. ".lua"

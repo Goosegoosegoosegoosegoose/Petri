@@ -8,25 +8,19 @@ function rgb_on() return HAS_RGB end
 function led(x, y, c)
   c = c or C.off
   if HAS_RGB then
-    grid_led_rgb(x, y, c[1], c[2], c[3])
+    grid_led_rgb(x, y, (c >> 24) & 255, (c >> 16) & 255, (c >> 8) & 255)
   else
-    grid_led(x, y, c[4])
+    grid_led(x, y, c & 255)
   end
 end
 
--- a dimmer version of a color (for the stock palette: the "dim" level).
--- Results are cached so redraws don't create new tables (saves memory).
-local dim_cache = {}
+-- a dimmer version of a color (palette level 1 on stock firmware).
+-- Pure number math: no tables, no garbage.
 function dim(c, f)
   f = f or 0.25
-  local byc = dim_cache[c]
-  if not byc then byc = {}; dim_cache[c] = byc end
-  local d = byc[f]
-  if not d then
-    d = { math.floor(c[1] * f), math.floor(c[2] * f), math.floor(c[3] * f), 1 }
-    byc[f] = d
-  end
-  return d
+  local fl = math.floor
+  return (fl(((c >> 24) & 255) * f) << 24) | (fl(((c >> 16) & 255) * f) << 16)
+       | (fl(((c >> 8) & 255) * f) << 8) | 1
 end
 
 ---------------------------------------------------------------- state
@@ -53,7 +47,7 @@ show_levels = false
 clear_armed = nil   -- time CLEAR was tapped once (tap again to clear)
 
 function zoom() return ZOOMS[zoom_i] end
-function kid(x, y) return x * 100 + y end
+function kid(x, y) return (y - 1) * 16 + x end
 
 function changed()
   dirty = true; last_edit = get_time()

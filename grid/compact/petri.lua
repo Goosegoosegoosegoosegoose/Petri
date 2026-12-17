@@ -1,6 +1,24 @@
 -- petri.lua (compact build: comments removed; full version in the repo)
-pcall(collectgarbage, "incremental", 110, 400)
-local run = require or fs_run_file
+pcall(collectgarbage, "incremental", 100, 400)
+local STRIP = true
+local function run(file)
+  local src = fs_read_file and fs_read_file(file)
+  if not src then return (require or fs_run_file)(file) end
+  local f, err = load(src, "=" .. file)
+  src = nil
+  if not f then error(err) end
+  if STRIP and string.dump then
+    local ok, bin = pcall(string.dump, f, true)
+    if ok then
+      f = nil
+      pcall(collectgarbage)
+      f = assert(load(bin, "=" .. file, "b"))
+      bin = nil
+    end
+  end
+  pcall(collectgarbage)
+  return f()
+end
 P_LOADED = {}
 for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
   local file = "p_" .. part .. ".lua"

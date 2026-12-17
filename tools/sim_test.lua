@@ -28,6 +28,7 @@ function get_time() return now end
 PRINTED = {}
 function ps(fmt, ...) local s = string.format(fmt, ...); PRINTED[#PRINTED + 1] = s; if not quiet then print(s) end end
 require = function(f) return dofile(DIR .. f) end
+function fs_read_file(f) local h = io.open(DIR .. f); if not h then return false end; local s = h:read("a"); h:close(); return s end
 
 local function press(x, y) event_grid(x, y, 1); event_grid(x, y, 0) end
 local function down(x, y) event_grid(x, y, 1) end
@@ -39,7 +40,7 @@ local function count_notes(t)
   return n
 end
 local function color(x, y) local c = LEDS[x * 100 + y]; return c and (c[1] .. "," .. c[2] .. "," .. c[3]) end
-local function rgb(c) return c[1] .. "," .. c[2] .. "," .. c[3] end
+local function rgb(c) return ((c >> 24) & 255) .. "," .. ((c >> 16) & 255) .. "," .. ((c >> 8) & 255) end
 
 local fails, checks = 0, 0
 local function check(cond, what)

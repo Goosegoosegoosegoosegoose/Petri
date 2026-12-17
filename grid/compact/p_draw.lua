@@ -178,7 +178,6 @@ function draw()
   send_state()
 end
 function colors() show_levels = true; draw() end
-levels = colors
 function redraw() show_levels = false; draw() end
 P_LOADED = P_LOADED or {}
 P_LOADED.draw = true

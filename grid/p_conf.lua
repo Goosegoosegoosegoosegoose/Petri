@@ -7,7 +7,7 @@ BRIGHTNESS  = 8      -- whole-grid brightness 0-15
 CLOCK_OUT   = true   -- send MIDI clock/start/stop when playing
 DEFAULT_VEL = 100
 BASE_NOTE   = 24     -- the scale's lowest root is ROOT above this (C1)
-UNDO_LEVELS = 8      -- how many edits undo remembers
+UNDO_LEVELS = 5      -- how many edits undo remembers
 STATE_OUT   = true   -- send Petri's state as CCs for a display (the Tulip)
 STATE_CH    = 16
 
@@ -26,41 +26,43 @@ SCALE = 2   -- index into SCALES (2 = minor)
 KIT_TRACKS = { [6] = { base = 36, size = 6 } }
 
 ---------------------------------------------------------------- colors
--- Each color is { red, green, blue, stock-firmware palette level }.
--- Red/green/blue are 0-255. Change them freely.
+-- Each color is rgb(red, green, blue, stock-firmware palette level).
+-- Red/green/blue are 0-255. Change them freely. (Each color is stored as
+-- one number, which takes far less memory than a table.)
+local function rgb(r, g, b, l) return (r << 24) | (g << 16) | (b << 8) | l end
 TRACK_RGB = {
-  { 255,   0,   0, 2 },   -- 1 red
-  { 255, 110,   0, 3 },   -- 2 orange
-  { 255, 230,   0, 4 },   -- 3 yellow
-  {   0, 255,  40, 5 },   -- 4 green
-  {   0, 230, 255, 6 },   -- 5 cyan
-  {   0,  50, 255, 7 },   -- 6 blue
-  { 160,   0, 255, 8 },   -- 7 purple
-  { 255,   0, 150, 9 },   -- 8 pink
+  rgb(255, 0, 0, 2),   -- 1 red
+  rgb(255, 110, 0, 3),   -- 2 orange
+  rgb(255, 230, 0, 4),   -- 3 yellow
+  rgb(0, 255, 40, 5),   -- 4 green
+  rgb(0, 230, 255, 6),   -- 5 cyan
+  rgb(0, 50, 255, 7),   -- 6 blue
+  rgb(160, 0, 255, 8),   -- 7 purple
+  rgb(255, 0, 150, 9),   -- 8 pink
 }
 C = {
-  off     = {   0,   0,   0,  0 },
-  white   = { 255, 255, 255, 15 },   -- held key, playhead on a note
-  tail    = {  70,  70,  70, 10 },   -- held part of a note, playhead
-  band    = {  34,  34,  34,  1 },   -- root-note rows
-  band5   = {  12,  12,  12,  1 },   -- 5th rows
-  nav     = {  70, 100, 170, 13 },   -- navigation keys (steel blue)
-  set     = { 230, 150,  40, 11 },   -- SET key (amber)
-  set_on  = { 255, 210, 120, 15 },   -- SET while the settings page is open
-  play    = {   0, 200,   0, 12 },   -- play key
-  scale   = {  60,   0, 110,  8 },   -- scale choices
-  scale_on= { 190,  90, 255, 14 },   -- current scale
-  whitek  = {  80,  80,  80, 10 },   -- root picker: white keys
-  blackk  = {  20,  30,  90,  7 },   -- root picker: black keys
-  root_on = { 255, 190,   0,  4 },   -- current root
-  view    = {   0,  70,  70,  6 },   -- zoom / clip length choices
-  view_on = {  80, 255, 255,  6 },   -- current zoom / length
-  muted   = {  10,  10,  10,  1 },   -- muted track
-  tempo   = {  60, 140,   0,  5 },   -- tempo nudge keys (lime)
-  tap     = { 170, 255,  40,  5 },   -- tap tempo key
-  clip    = { 255, 120,  70,  3 },   -- copy / paste / double (peach)
-  undo    = { 120, 120, 255,  7 },   -- undo / redo (periwinkle)
-  danger  = { 255,   0,   0,  2 },   -- clear clip (red, tap twice)
+  off     = rgb(0, 0, 0, 0),
+  white   = rgb(255, 255, 255, 15),   -- held key, playhead on a note
+  tail    = rgb(70, 70, 70, 10),   -- held part of a note, playhead
+  band    = rgb(34, 34, 34, 1),   -- root-note rows
+  band5   = rgb(12, 12, 12, 1),   -- 5th rows
+  nav     = rgb(70, 100, 170, 13),   -- navigation keys (steel blue)
+  set     = rgb(230, 150, 40, 11),   -- SET key (amber)
+  set_on  = rgb(255, 210, 120, 15),   -- SET while the settings page is open
+  play    = rgb(0, 200, 0, 12),   -- play key
+  scale   = rgb(60, 0, 110, 8),   -- scale choices
+  scale_on= rgb(190, 90, 255, 14),   -- current scale
+  whitek  = rgb(80, 80, 80, 10),   -- root picker: white keys
+  blackk  = rgb(20, 30, 90, 7),   -- root picker: black keys
+  root_on = rgb(255, 190, 0, 4),   -- current root
+  view    = rgb(0, 70, 70, 6),   -- zoom / clip length choices
+  view_on = rgb(80, 255, 255, 6),   -- current zoom / length
+  muted   = rgb(10, 10, 10, 1),   -- muted track
+  tempo   = rgb(60, 140, 0, 5),   -- tempo nudge keys (lime)
+  tap     = rgb(170, 255, 40, 5),   -- tap tempo key
+  clip    = rgb(255, 120, 70, 3),   -- copy / paste / double (peach)
+  undo    = rgb(120, 120, 255, 7),   -- undo / redo (periwinkle)
+  danger  = rgb(255, 0, 0, 2),   -- clear clip (red, tap twice)
 }
 
 ---------------------------------------------------------------- layout
