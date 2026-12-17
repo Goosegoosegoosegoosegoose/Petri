@@ -60,7 +60,7 @@ C = {
   muted   = rgb(10, 10, 10, 1),   -- muted track
   tempo   = rgb(60, 140, 0, 5),   -- tempo nudge keys (lime)
   tap     = rgb(170, 255, 40, 5),   -- tap tempo key
-  clip    = rgb(255, 120, 70, 3),   -- copy / paste / double (peach)
+  clip    = rgb(255, 120, 70, 3),   -- copy / paste / double, bar copy / paste (peach)
   undo    = rgb(120, 120, 255, 7),   -- undo / redo (periwinkle)
   danger  = rgb(255, 0, 0, 2),   -- clear clip (red, tap twice)
 }
@@ -82,9 +82,11 @@ CUE_TIME = 1.2   -- seconds the bar map / octave meter stays up after a nav key
 K_OCT_D, K_OCT_U = 1, 2
 TEMPO_KEYS = { [5] = -5, [6] = -1, [7] = 1, [8] = 5 }
 K_TAP = 10
--- settings page, row 6: clip (1-3), undo (6-7), clear (16)
+-- settings page, row 6: clip (1-3), undo (6-7), bar (10-11, right above
+-- the left / right keys), clear (16)
 K_COPY, K_PASTE, K_DOUBLE = 1, 2, 3
 K_UNDO, K_REDO = 6, 7
+K_BCOPY, K_BPASTE = 10, 11
 K_CLEAR = 16
 
 P_LOADED = P_LOADED or {}

@@ -168,6 +168,54 @@ function paste_clip()
   clamp_view()
   ps("pasted into track %d", cur)
 end
+bar_buf = nil
+local function bar_range()
+  return view_step, math.min(COLS * zoom(), tracks[cur].len - view_step)
+end
+function copy_bar()
+  local s0, w = bar_range()
+  local a = {}
+  for k, v in pairs(tracks[cur].notes) do
+    local s = nk_step(k) - s0
+    if s >= 0 and s < w then
+      local l = math.min(v & 255, w - s)
+      a[#a + 1] = nk(s, nk_deg(k)) | ((l | (v >> 8 << 8)) << 14)
+    end
+  end
+  bar_buf = { w = w, t = cur, view = view_deg, a = a }
+  show_cue("bar")
+  ps("copied steps %d-%d of track %d (%d notes)", s0 + 1, s0 + w, cur, #a)
+end
+function paste_bar()
+  if not bar_buf then ps("no bar copied yet"); return end
+  push_undo(cur)
+  local notes = tracks[cur].notes
+  local s0, w = bar_range()
+  w = math.min(w, bar_buf.w)
+  local first = {}
+  for _, e in ipairs(bar_buf.a) do
+    local s, d = nk_step(e & 16383), nk_deg(e & 16383)
+    if s < w and s < (first[d] or w) then first[d] = s end
+  end
+  for k, v in pairs(notes) do
+    local s, d = nk_step(k), nk_deg(k)
+    if s >= s0 and s < s0 + w then
+      notes[k] = nil
+    elseif s < s0 and first[d] and s + (v & 255) > s0 + first[d] then
+      notes[k] = (s0 + first[d] - s) | (v >> 8 << 8)
+    end
+  end
+  for _, e in ipairs(bar_buf.a) do
+    local s, v = nk_step(e & 16383), e >> 14
+    if s < w then
+      notes[nk(s0 + s, nk_deg(e & 16383))] = math.min(v & 255, w - s) | (v >> 8 << 8)
+    end
+  end
+  changed()
+  if bar_buf.t ~= cur and not KIT_TRACKS[cur] then view_deg = bar_buf.view; clamp_view() end
+  show_cue("bar")
+  ps("pasted into steps %d-%d of track %d", s0 + 1, s0 + w, cur)
+end
 function double_clip()
   local tr = tracks[cur]
   if tr.len * 2 > MAX_LEN then ps("track %d is already %d steps", cur, tr.len); return end

@@ -83,10 +83,12 @@ local function draw_settings()
   if external then tc = dim(C.tap, 0.15)
   elseif playing and gstep >= 0 and gstep % 4 == 0 then tc = C.white end
   led(K_TAP, 5, tc)
-  -- row 6: copy, paste, double, undo, redo, clear
+  -- row 6: copy, paste, double, undo, redo, bar copy / paste, clear
   led(K_COPY, 6, C.clip)
   led(K_PASTE, 6, on_off(clip_buf ~= nil, C.clip))
   led(K_DOUBLE, 6, on_off(tracks[cur].len * 2 <= MAX_LEN, C.clip))
+  led(K_BCOPY, 6, C.clip)
+  led(K_BPASTE, 6, on_off(bar_buf ~= nil, C.clip))
   led(K_UNDO, 6, on_off(#undo_st > 0, C.undo))
   led(K_REDO, 6, on_off(#redo_st > 0, C.undo))
   local cc = dim(C.danger, 0.4)
@@ -100,7 +102,7 @@ end
 
 ---------------------------------------------------------------- piano roll
 -- Navigation cues, shown for CUE_TIME seconds after a navigation key:
---   "bar"  row 1 is a map of the clip: one block per page, the page on
+--   "bar"  (also on the settings page) row 1 is a map of the clip: one block per page, the page on
 --          screen in the track's color, the others faint
 --   "oct"  column 16 is an octave meter, lit from the bottom: 1 key = the
 --          bottom row is in octave 1, 7 keys = octave 7
@@ -196,7 +198,7 @@ local function draw_roll()
     end
     buf[kid(held.x, held.y)] = C.white
   elseif cue then
-    if get_time() - cue_at < CUE_TIME then draw_cue(buf, color) else cue = nil end
+    draw_cue(buf, color)
   end
 
   for y = 1, ROWS do
@@ -245,10 +247,19 @@ end
 ---------------------------------------------------------------- draw
 function draw()
   if show_levels then draw_colors(); return end
+  if cue and get_time() - cue_at >= CUE_TIME then cue = nil end
   if overview then
     draw_overview()
   else
-    if settings then draw_settings() else draw_roll() end
+    if settings then
+      draw_settings()
+      if cue == "bar" then   -- so you can see which bar you're on here too
+        draw_cue(roll_buf, TRACK_RGB[cur])
+        for x = 1, COLS do led(x, 1, roll_buf[kid(x, 1)]) end
+      end
+    else
+      draw_roll()
+    end
     draw_toolbar()
   end
   grid_refresh()

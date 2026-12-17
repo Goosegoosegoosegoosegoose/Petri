@@ -65,6 +65,14 @@ Uploading fails while Petri is running: the running script fills the grid's memo
 - [ ] Play for 5 minutes while editing. No crash or reboot.
 - [ ] `gc()` then `mem()`: ______ KB.
 
+## 9. Navigation cues and bar copy / paste (Dec 17)
+
+- [ ] On a 64-step track, press ▶: a bright block moves along row 1.
+- [ ] Press ▲ a few times: column 16 gains a key at each new octave.
+- [ ] Show bar 1, tap SET, tap BAR COPY (row 6, key 10). Tap ▶, then BAR PASTE (key 11). Bar 2 now has the same notes.
+- [ ] Bars 3 and 4 didn't change.
+- [ ] UNDO takes the paste away.
+
 ## Send to Claude
 
 - The two `mem()` numbers.

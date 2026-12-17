@@ -55,6 +55,7 @@ end
 
 ---------------------------------------------------------------- settings
 local function settings_key(x, y)
+  cue = nil
   if y == 1 and x <= #SCALES then
     SCALE = x; changed(); clamp_view(); info()
   elseif y == 2 or y == 3 then
@@ -80,6 +81,8 @@ local function settings_key(x, y)
     if x == K_COPY then copy_clip()
     elseif x == K_PASTE then paste_clip()
     elseif x == K_DOUBLE then double_clip()
+    elseif x == K_BCOPY then copy_bar()
+    elseif x == K_BPASTE then paste_bar()
     elseif x == K_UNDO then undo()
     elseif x == K_REDO then redo()
     elseif x == K_CLEAR then

@@ -70,6 +70,8 @@ local function draw_settings()
   led(K_COPY, 6, C.clip)
   led(K_PASTE, 6, on_off(clip_buf ~= nil, C.clip))
   led(K_DOUBLE, 6, on_off(tracks[cur].len * 2 <= MAX_LEN, C.clip))
+  led(K_BCOPY, 6, C.clip)
+  led(K_BPASTE, 6, on_off(bar_buf ~= nil, C.clip))
   led(K_UNDO, 6, on_off(#undo_st > 0, C.undo))
   led(K_REDO, 6, on_off(#redo_st > 0, C.undo))
   local cc = dim(C.danger, 0.4)
@@ -159,7 +161,7 @@ local function draw_roll()
     end
     buf[kid(held.x, held.y)] = C.white
   elseif cue then
-    if get_time() - cue_at < CUE_TIME then draw_cue(buf, color) else cue = nil end
+    draw_cue(buf, color)
   end
   for y = 1, ROWS do
     for x = 1, COLS do led(x, y, buf[kid(x, y)]) end
@@ -197,10 +199,19 @@ local function draw_overview()
 end
 function draw()
   if show_levels then draw_colors(); return end
+  if cue and get_time() - cue_at >= CUE_TIME then cue = nil end
   if overview then
     draw_overview()
   else
-    if settings then draw_settings() else draw_roll() end
+    if settings then
+      draw_settings()
+      if cue == "bar" then
+        draw_cue(roll_buf, TRACK_RGB[cur])
+        for x = 1, COLS do led(x, 1, roll_buf[kid(x, 1)]) end
+      end
+    else
+      draw_roll()
+    end
     draw_toolbar()
   end
   grid_refresh()

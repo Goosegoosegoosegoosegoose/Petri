@@ -33,6 +33,8 @@ These show for about 1.2 seconds, then the notes come back. Tapping a key on the
 | ◀ / ▶, or a jump from the overview page | **Bar map** on row 1: one block per page. The page on screen is in the track's color, the others are faint |
 | ▼ / ▲ (no note held) | **Octave meter** on column 16, steel blue: lit keys from the bottom = the octave of the bottom row (1–7) |
 
+On the settings page, ◀ / ▶ and bar copy / paste show the bar map too.
+
 ### Editing
 
 | Gesture | Result |
@@ -54,7 +56,7 @@ y=2       C# D#    F# G# A#                                  root (black keys)
 y=3       C  D  E  F  G  A  B                                root (white keys)
 y=4       Z1 Z2 Z3       16 32 48 64 80 96 112 128           zoom, clip length
 y=5       O- O+       -5 -1 +1 +5    TAP                     octave, tempo
-y=6       CP PA DB       UN RE                         CLR   clip, undo, clear
+y=6       CP PA DB       UN RE       BC BP             CLR   clip, undo, bar, clear
 y=7       M1 M2 M3 M4 M5 M6 M7 M8                            mutes
 y=8       (toolbar stays)
 ```
@@ -69,8 +71,11 @@ y=8       (toolbar stays)
 | Tap tempo | row 5, x10 | bright lime, flashes on the beat | tap 2–4 times in time; a pause over 2 s starts a new count |
 | Clip | row 6, x1–3 | peach | copy the track's clip; paste it into the selected track (dim until something's copied); double (copies the clip onto its end, dim at 128 steps) |
 | Undo | row 6, x6–7 | periwinkle | undo; redo (dim when there's nothing to undo / redo) |
+| Bar | row 6, x10–11 (right above ◀ ▶) | peach | copy the bar on screen; paste it into the bar on screen (dim until a bar's copied). Zoomed out, it's the 2 or 4 bars on screen. Only those steps change, on all rows |
 | Clear | row 6, x16 | dim red | tap once: it blinks; tap again within 2 s to clear the track. Undo brings it back |
 | Mutes | row 7, x1–8 | track color = playing, dark = muted | mute / unmute |
+
+**Repeat a bar:** show the bar, tap SET, tap bar copy (x10), tap ▶ right below (row 1 shows where you are), tap bar paste (x11). Keep going with ▶ and paste.
 
 Tempo keys go dim when Petri follows an outside MIDI clock.
 

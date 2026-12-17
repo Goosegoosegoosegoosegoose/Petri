@@ -44,6 +44,9 @@
 --   row 6      CLIP, peach: key 1 copy, 2 paste, 3 double (copies the
 --              clip onto its end, twice as long)
 --              UNDO, periwinkle: key 6 undo, 7 redo
+--              BAR, peach, right above the left / right keys: key 10 copies
+--              the bar on screen, key 11 pastes it into the bar on screen
+--              (2 or 4 bars when zoomed out). Row 1 shows which bar.
 --              CLEAR, red: key 16, tap twice to clear the track
 --   row 7      MUTES: keys 1-8, track color = playing, dark = muted
 --   Keys that can't do anything right now are dim.

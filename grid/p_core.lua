@@ -221,6 +221,64 @@ function paste_clip()
   ps("pasted into track %d", cur)
 end
 
+-- One bar at a time: copy or replace only the steps on screen (1 bar at
+-- zoom 1, 2 or 4 bars zoomed out), on every row, not just the 7 showing.
+bar_buf = nil   -- { w = steps copied, t = track, view = rows, a = packed notes }
+
+-- the steps on screen: first step and how many (up to the clip's end)
+local function bar_range()
+  return view_step, math.min(COLS * zoom(), tracks[cur].len - view_step)
+end
+
+function copy_bar()
+  local s0, w = bar_range()
+  local a = {}
+  for k, v in pairs(tracks[cur].notes) do
+    local s = nk_step(k) - s0
+    if s >= 0 and s < w then
+      local l = math.min(v & 255, w - s)   -- a note can't run past the copied part
+      a[#a + 1] = nk(s, nk_deg(k)) | ((l | (v >> 8 << 8)) << 14)
+    end
+  end
+  bar_buf = { w = w, t = cur, view = view_deg, a = a }
+  show_cue("bar")
+  ps("copied steps %d-%d of track %d (%d notes)", s0 + 1, s0 + w, cur, #a)
+end
+
+-- replaces the steps on screen with the copied ones
+function paste_bar()
+  if not bar_buf then ps("no bar copied yet"); return end
+  push_undo(cur)
+  local notes = tracks[cur].notes
+  local s0, w = bar_range()
+  w = math.min(w, bar_buf.w)
+  local first = {}   -- earliest pasted step on each degree
+  for _, e in ipairs(bar_buf.a) do
+    local s, d = nk_step(e & 16383), nk_deg(e & 16383)
+    if s < w and s < (first[d] or w) then first[d] = s end
+  end
+  for k, v in pairs(notes) do
+    local s, d = nk_step(k), nk_deg(k)
+    if s >= s0 and s < s0 + w then
+      notes[k] = nil
+    elseif s < s0 and first[d] and s + (v & 255) > s0 + first[d] then
+      -- an earlier note that rings into a pasted one: end it there
+      notes[k] = (s0 + first[d] - s) | (v >> 8 << 8)
+    end
+  end
+  for _, e in ipairs(bar_buf.a) do
+    local s, v = nk_step(e & 16383), e >> 14
+    if s < w then
+      notes[nk(s0 + s, nk_deg(e & 16383))] = math.min(v & 255, w - s) | (v >> 8 << 8)
+    end
+  end
+  changed()
+  -- onto another melodic track: show the rows the bar was copied from
+  if bar_buf.t ~= cur and not KIT_TRACKS[cur] then view_deg = bar_buf.view; clamp_view() end
+  show_cue("bar")
+  ps("pasted into steps %d-%d of track %d", s0 + 1, s0 + w, cur)
+end
+
 function double_clip()
   local tr = tracks[cur]
   if tr.len * 2 > MAX_LEN then ps("track %d is already %d steps", cur, tr.len); return end

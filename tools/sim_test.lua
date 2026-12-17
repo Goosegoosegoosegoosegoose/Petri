@@ -228,6 +228,51 @@ check(cue == nil, "changing track hides the cue")
 press(3, 8)                       -- back to track 3
 tracks[6].view = 14; tracks[3].len = 64
 
+---------------------------------------------------------------- bar copy / paste
+do
+  local t3 = tracks[3]
+  t3.notes = {}; t3.len = 64; view_step = 0; view_deg = 14
+  set_note(3, 0, 14, 2, 100); set_note(3, 12, 40, 8, 77)   -- one off screen, ringing past the bar
+  set_note(3, 14, 14, 6, 90)                               -- rings into bar 2
+  set_note(3, 20, 15, 1, 60); set_note(3, 33, 14, 1, 61)   -- bars 2 and 3
+  press(K_SET, 8)
+  check(color(K_BCOPY, 6) == rgb(C.clip) and color(K_BPASTE, 6) ~= rgb(C.clip), "bar paste dim before copying")
+  press(K_BPASTE, 6)
+  check(count_notes(3) == 5, "bar paste does nothing before a copy")
+  press(K_BCOPY, 6)
+  check(#bar_buf.a == 3 and color(K_BPASTE, 6) == rgb(C.clip), "bar copy takes bar 1's 3 notes, off-screen rows too")
+  check(color(1, 1) == rgb(TRACK_RGB[3]) and color(5, 1) == rgb(dim(TRACK_RGB[3], 0.1)), "settings page shows the bar map")
+  press(K_NAV_R, 8)
+  check(view_step == 16 and color(5, 1) == rgb(TRACK_RGB[3]), "right on the settings page: map moves to bar 2")
+  press(K_BPASTE, 6)
+  check(get_note(3, 16, 14) == 2 and get_note(3, 20, 15) == nil, "paste replaces bar 2")
+  local l, v = get_note(3, 28, 40)
+  check(l == 4 and v == 77, "pasted note ends at the bar line, keeps its velocity")
+  check(get_note(3, 14, 14) == 2 and get_note(3, 12, 40) == 8, "earlier note is cut only where a pasted one starts")
+  check(get_note(3, 33, 14) == 1 and get_note(3, 0, 14) == 2, "other bars untouched")
+  undo()
+  check(count_notes(3) == 5 and get_note(3, 14, 14) == 6 and get_note(3, 20, 15) == 1, "undo the bar paste")
+  now = now + 2; blinker.f()
+  check(color(SCALE, 1) == rgb(C.scale_on), "scales come back on row 1")
+  -- paste 1 bar while zoomed out: only its own 16 steps change
+  zoom_i = 2; view_step = 32; press(K_BPASTE, 6)
+  check(get_note(3, 32, 14) == 2 and get_note(3, 33, 14) == nil, "zoomed out: the first bar on screen is replaced")
+  set_note(3, 50, 20, 1, 100); undo()
+  -- copy 2 bars, paste at zoom 1: only the bar on screen changes
+  set_note(3, 50, 20, 1, 99)
+  view_step = 0; press(K_BCOPY, 6)
+  check(bar_buf.w == 32, "zoomed out: copies 2 bars")
+  zoom_i = 1; view_step = 32; press(K_BPASTE, 6)
+  check(get_note(3, 50, 20) == nil or get_note(3, 50, 20) == 1, "paste stays on screen")
+  check(get_note(3, 46, 14) == 2 and get_note(3, 52, 15) == nil, "2-bar copy into 1 bar: only the first bar, cut at its end")
+  -- an empty bar clears a bar
+  view_step = 48; tracks[3].notes = {}; set_note(3, 1, 14, 1, 100)
+  press(K_BCOPY, 6); view_step = 0; press(K_BPASTE, 6)
+  check(count_notes(3) == 0, "pasting an empty bar clears the bar")
+  press(K_SET, 8)
+  t3.notes = {}
+end
+
 ---------------------------------------------------------------- playback
 press(1, 8)
 for i = 1, #midi_log do midi_log[i] = nil end

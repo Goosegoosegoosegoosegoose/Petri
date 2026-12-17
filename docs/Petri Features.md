@@ -25,6 +25,7 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 - Copy, paste, double and clear a clip (SET page, row 6); clear takes two taps
 - Undo and redo, 8 edits deep, for notes, lengths, clip tools and clip length
 - Tempo on the grid: −5, −1, +1, +5 bpm and tap tempo (SET page, row 5)
+- Copy / paste one bar at a time (SET page, row 6, keys 10–11)
 - Navigation cues: a bar map on row 1 after ◀ ▶ or an overview jump, an octave meter on column 16 after ▼ ▲
 - Overview page: all 8 tracks at once, half a bar per key; tap to jump there (tap the selected track again)
 - Desktop test harness (`tools/sim_test.lua`) that runs Petri against a fake grid

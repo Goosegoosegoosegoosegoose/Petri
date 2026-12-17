@@ -68,6 +68,7 @@ TEMPO_KEYS = { [5] = -5, [6] = -1, [7] = 1, [8] = 5 }
 K_TAP = 10
 K_COPY, K_PASTE, K_DOUBLE = 1, 2, 3
 K_UNDO, K_REDO = 6, 7
+K_BCOPY, K_BPASTE = 10, 11
 K_CLEAR = 16
 P_LOADED = P_LOADED or {}
 P_LOADED.conf = true
