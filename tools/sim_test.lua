@@ -28,7 +28,7 @@ function get_time() return now end
 PRINTED = {}
 function ps(fmt, ...) local s = string.format(fmt, ...); PRINTED[#PRINTED + 1] = s; if not quiet then print(s) end end
 require = function(f) return dofile(DIR .. f) end
-function fs_read_file(f) local h = io.open(DIR .. f); if not h then return false end; local s = h:read("a"); h:close(); return s end
+function fs_read_file(f) local h = io.open(DIR .. f); if not h then return false end; local s = h:read("a"); h:close(); return s .. "\0\255junk after the end\n)" end
 
 local function press(x, y) event_grid(x, y, 1); event_grid(x, y, 0) end
 local function down(x, y) event_grid(x, y, 1) end

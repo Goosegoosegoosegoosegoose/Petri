@@ -4,6 +4,8 @@ local STRIP = true
 local function run(file)
   local src = fs_read_file and fs_read_file(file)
   if not src then return (require or fs_run_file)(file) end
+  local z = src:find("\0", 1, true)
+  if z then src = src:sub(1, z - 1) end
   local f, err = load(src, "=" .. file)
   src = nil
   if not f then error(err) end
