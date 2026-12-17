@@ -32,6 +32,7 @@ Rows 1–7 are notes of the scale, highest at the top. Root-note rows have a fai
 | Tap a note | Remove it |
 | Hold a note + tap a key further right in its row | Set its length |
 | Hold a note + ▼ / ▲ | Velocity down / up by 12 |
+| Hold a note (any time) | Row 1 becomes a velocity meter: lit keys from the left, 1 = softest, 16 = loudest (row 7 if the note is on row 1) |
 
 Every edit can be undone from the settings page (up to 8 edits back).
 

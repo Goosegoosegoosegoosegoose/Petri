@@ -63,7 +63,12 @@ press(1, 7)                       -- tap the note: remove
 check(count_notes(1) == 1, "tap a note removes it")
 down(3, 5); press(6, 5); up(3, 5) -- hold + tap right: length
 check(get_note(1, 2, view_deg + 2) == 4, "hold + tap right sets length 4")
-down(3, 5); press(K_NAV_U, 8); up(3, 5)
+down(3, 5)
+check(color(13, 1) == rgb(TRACK_RGB[1]) and color(14, 1) == rgb(C.off), "holding a note: velocity meter shows 13 of 16 keys (vel 100)")
+press(K_NAV_U, 8)
+check(color(15, 1) == rgb(TRACK_RGB[1]) and color(16, 1) == rgb(C.off), "meter grows to 15 keys at vel 112")
+up(3, 5)
+check(color(1, 1) ~= rgb(TRACK_RGB[1]) or get_note(1, 0, view_deg + 6), "meter gone after letting go")
 check(select(2, get_note(1, 2, view_deg + 2)) == 112, "hold + up raises velocity")
 
 ---------------------------------------------------------------- undo / redo

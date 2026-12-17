@@ -54,6 +54,8 @@
 --   tap a note              remove it
 --   hold a note, tap a key further right in its row   set its length
 --   hold a note, press down / up                      velocity down / up
+--   while you hold a note, row 1 shows its velocity as a meter: lit keys
+--   from the left, 1 = softest, 16 = loudest (row 7 if the note is on row 1)
 --   Every edit can be undone (SET page, key 6), up to UNDO_LEVELS (5) edits.
 --
 -- CLOCK

@@ -159,7 +159,18 @@ local function draw_roll()
     end
   end
 
-  if held then buf[kid(held.x, held.y)] = C.white end
+  -- while a note is held: a velocity meter across row 1 (row 7 if the held
+  -- note is on row 1). Lit keys from the left = how loud: 1 key = softest,
+  -- 16 keys = loudest.
+  if held then
+    local _, v = get_note(cur, held.step, held.deg)
+    if v then
+      local row = (held.y == 1) and ROWS or 1
+      local n = math.max(1, (v * COLS + 126) // 127)
+      for x = 1, COLS do buf[kid(x, row)] = (x <= n) and color or C.off end
+    end
+    buf[kid(held.x, held.y)] = C.white
+  end
 
   for y = 1, ROWS do
     for x = 1, COLS do led(x, y, buf[kid(x, y)]) end
