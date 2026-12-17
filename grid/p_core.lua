@@ -243,33 +243,46 @@ function clear_clip(t)
 end
 
 ---------------------------------------------------------------- saving
--- The song is saved as one line of plain numbers in SONG_FILE:
---   2 bpm root scale, then for each track: length mute count note note ...
--- (each note is one packed number, as in pack()). This takes very little
--- memory to write or read, unlike the firmware's pset_write, which needs
--- several small strings per number, runs out of memory on big songs, and
--- writes numbers wrong (it drops trailing zeros: 120 is saved as 12).
+-- The song is saved in SONG_FILE as short text lines:
+--   3 bpm root scale
+--   length mute count NOTES      (one line per track)
+-- where NOTES is 5 letters per note (the packed number in base 64).
+-- A big song is a few KB and saving it needs little memory. (The firmware's
+-- pset_write needs several strings per number, runs out of memory on big
+-- songs, and writes numbers wrong: it drops trailing zeros, 120 -> 12.)
 SONG_FILE = "petri_song.txt"
 local OLD_PSET = "pset_petri_1.lua"   -- where the Dec 15 version saved
+local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local ENC, DEC = {}, {}
+for i = 1, 64 do local b = B64:byte(i); ENC[i - 1] = b; DEC[b] = i - 1 end
 
+local cbuf = {}   -- reused: letters for up to 40 notes at a time
 function save()
-  local a = { 2, BPM, ROOT, SCALE }
+  local schar, fmt, unpack = string.char, string.format, table.unpack
+  local parts = { fmt("3 %d %d %d\n", BPM, ROOT, SCALE) }
   for t = 1, NT do
     local tr = tracks[t]
-    a[#a + 1] = tr.len
-    a[#a + 1] = tr.mute and 1 or 0
-    local ci, c = #a + 1, 0
-    a[ci] = 0
-    for k, v in pairs(tr.notes) do a[#a + 1] = k | (v << 14); c = c + 1 end
-    a[ci] = c
+    local hi = #parts + 1   -- this track's header goes here once the count is known
+    parts[hi] = ""
+    local n, c = 0, 0
+    for k, v in pairs(tr.notes) do
+      local e = k | (v << 14)
+      cbuf[n + 1] = ENC[e & 63]; cbuf[n + 2] = ENC[(e >> 6) & 63]
+      cbuf[n + 3] = ENC[(e >> 12) & 63]; cbuf[n + 4] = ENC[(e >> 18) & 63]
+      cbuf[n + 5] = ENC[(e >> 24) & 63]
+      n, c = n + 5, c + 1
+      if n == 200 then parts[#parts + 1] = schar(unpack(cbuf, 1, 200)); n = 0 end
+    end
+    if n > 0 then parts[#parts + 1] = schar(unpack(cbuf, 1, n)) end
+    parts[hi] = fmt("%d %d %d ", tr.len, tr.mute and 1 or 0, c)
+    parts[#parts + 1] = "\n"
   end
-  fs_write_file(SONG_FILE, table.concat(a, " "))
+  fs_write_file(SONG_FILE, table.concat(parts))
   dirty = false
 end
 
-local function load_song(s)
-  local z = s:find("\0", 1, true)
-  if z then s = s:sub(1, z - 1) end
+-- format 2 (Dec 16, plain numbers), still read so that save isn't lost
+local function load_v2(s)
   local nxt = s:gmatch("%d+")
   local function num() return tonumber(nxt()) end
   if num() ~= 2 then return false end
@@ -284,6 +297,31 @@ local function load_song(s)
       notes[e & 16383] = e >> 14
     end
     tr.notes = notes
+  end
+  return true
+end
+
+local function load_song(s)
+  local z = s:find("\0", 1, true)
+  if z then s = s:sub(1, z - 1) end
+  local ver, bpm, root, scale, pos = s:match("^(%d+) (%d+) (%d+) (%d+)\n()")
+  if not ver then return load_v2(s) end
+  if ver ~= "3" then return false end
+  BPM, ROOT, SCALE = tonumber(bpm), tonumber(root), tonumber(scale)
+  local byte = string.byte
+  for t = 1, NT do
+    local len, mute, c, p = s:match("^(%d+) (%d+) (%d+) ()", pos)
+    if not len then return false end
+    local tr = tracks[t]
+    tr.len, tr.mute = tonumber(len), mute == "1"
+    local notes = {}
+    for i = 0, tonumber(c) - 1 do
+      local b1, b2, b3, b4, b5 = byte(s, p + i * 5, p + i * 5 + 4)
+      local e = DEC[b1] | (DEC[b2] << 6) | (DEC[b3] << 12) | (DEC[b4] << 18) | (DEC[b5] << 24)
+      notes[e & 16383] = e >> 14
+    end
+    tr.notes = notes
+    pos = p + tonumber(c) * 5 + 1
   end
   return true
 end
