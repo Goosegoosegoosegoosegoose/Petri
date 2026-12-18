@@ -1,10 +1,10 @@
-# petri_oxi.py - the Tulip's screen for the grid's OXI page (after the OXI
+# petri_taxis.py - the Tulip's screen for the grid's Taxis page (after the OXI
 # One). petri_pages.py draws the tabs and the 8 settings; this file says what
 # they're called and draws the middle of the screen.
 
 import math, petri_pages, tulip
 
-TITLE, COLOR = "OXI", (255, 110, 50)
+TITLE, COLOR = "TAXIS", (255, 110, 50)
 DIVS = ("1/1", "1/2", "1/4", "1/8", "1/16", "1/32", "1/64", "1/3", "1/6", "1/12", "1/24", "1/48")
 CONDS = ("always", "1st time", "not 1st", "1 of 2", "2 of 2", "1 of 3", "2 of 3", "3 of 3",
          "1 of 4", "2 of 4", "3 of 4", "4 of 4", "if last", "if not last")
@@ -308,7 +308,7 @@ def arp(p, gx):
                 p.box(40 + s * 39, TY + 170 - j * 170 // n, 34, 170 // n - 3 if n > 5 else 26, c)
         p.text("How a 3-note chord would play.", 40, TY + 224, p.GREY, p.SMALL)
     put("arp", (k, octs), f)
-    help_line(p, gx, "Works on whatever plays this track: the piano roll, Euclid or OXI. Held notes become an arpeggio.")
+    help_line(p, gx, "Works on whatever plays this track: the piano roll, Euclid or Taxis. Held notes become an arpeggio.")
 
 def lfo(p, gx):
     k, depth, cc, mid = gx.get(16, 0), gx.get(18, 0), gx.get(19, 0), gx.get(20, 0)
@@ -358,7 +358,7 @@ def song(p, gx):
     line(p, "a", "SONG: " + ("on. Plays the slots from left to right, then starts over." if s else
                              "off (green key, row 2). Slots show a pattern and how many bars."), 8, TY + 116,
          c if s else p.WHITE)
-    line(p, "b", "PATTERNS: filled = loaded, purple = saved, grey = empty. They hold all 8 tracks' EUC and OXI settings.",
+    line(p, "b", "PATTERNS: filled = loaded, purple = saved, grey = empty. They hold all 8 tracks' EUC and Taxis settings.",
          8, TY + 140)
     help_line(p, gx, "On the grid, from the top: slots, song on / off, load, save, the slot's pattern, its bars.", 372)
 

@@ -16,7 +16,7 @@ function select_track(t)
   -- a track an engine plays opens on that engine's page
   local e = tracks[t].eng
   if e and PAGES and PAGES[e] and gpage ~= e then gen_open(e) end
-  if e == "ox" and gpage == e then PAGES.ox.show_mode() end
+  if e == "tax" and gpage == e then PAGES.tax.show_mode() end
   gsel = nil
 end
 
@@ -31,9 +31,9 @@ local function toolbar(x)
       select_track(x)
       info()
     end
-  elseif x == K_EUC or x == K_OXI then
+  elseif x == K_EUC or x == K_TAX then
     if gen_open then
-      local p = (x == K_EUC) and "eu" or "ox"
+      local p = (x == K_EUC) and "eu" or "tax"
       gen_open(gpage ~= p and p or nil)
     end
   elseif gpage and not settings and x >= K_NAV_L and x <= K_NAV_U then

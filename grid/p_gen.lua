@@ -1,14 +1,14 @@
 -- p_gen.lua: the part the two generator pages share (EUC, after the Torso T-1,
--- and OXI, after the OXI One): playing generated notes on time, printing to the
+-- and Taxis, after the OXI One): playing generated notes on time, printing to the
 -- piano roll, patterns, the song and saving. Part of petri.lua.
 --
--- tracks[t].eng says what plays a track: nil = its piano roll, "eu", "ox".
--- tracks[t].eu / .ox hold the settings, tracks[t].rt where it is right now.
+-- tracks[t].eng says what plays a track: nil = its piano roll, "eu", "tax".
+-- tracks[t].eu / .tax hold the settings, tracks[t].rt where it is right now.
 
 -- 1/1 1/2 1/4 1/8 1/16 1/32 1/64, then triplets 1/3 1/6 1/12 1/24 1/48,
 -- in half clock ticks (a quarter note is 24 ticks)
 DIV = { 192, 96, 48, 24, 12, 6, 3, 64, 32, 16, 8, 4 }
-ENG = {}       -- the engines: ENG.eu, ENG.ox
+ENG = {}       -- the engines: ENG.eu, ENG.tax
 GEN_TICK = {}  -- more to do on every clock tick (arpeggiator, LFO)
 
 local min, max, floor = math.min, math.max, math.floor
@@ -156,7 +156,7 @@ local function des(s)
 end
 function gen_pack(t)
   local tr = tracks[t]
-  return ser({ eng = tr.eng, follow = tr.follow, eu = tr.eu, ox = tr.ox })
+  return ser({ eng = tr.eng, follow = tr.follow, eu = tr.eu, tax = tr.tax })
 end
 function gen_unpack(t, s)
   local d, tr = des(s), tracks[t]

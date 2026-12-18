@@ -16,7 +16,7 @@ try:
 except ImportError:            # Tulip Web / Desktop: no I2C
     petri_cv = petri_knobs = None
 try:
-    import petri_pages as pages   # the EUC and OXI screens
+    import petri_pages as pages   # the EUC and Taxis screens
 except ImportError:
     pages = None
 here = sys.modules.get(__name__)   # this file, for the other screens to draw with
@@ -164,7 +164,7 @@ def from_grid(m):
         got += 1
         if filling is None:
             dirty.add("main")
-    elif b == 0xAD:                    # a number for the EUC or OXI screen
+    elif b == 0xAD:                    # a number for the EUC or Taxis screen
         if pages and (m[1] or m[2]):   # 0, 0 = leftovers of the grid's clock
             pages.take(m[1], m[2])
             dirty.add("page")
@@ -472,7 +472,7 @@ def redraw():
         box(0, 0, 1024, 600, BLACK)
     if every or "head" in parts:
         draw_head()
-    if S(103) > 2 and pages:           # EUC or OXI (petri_pages.py)
+    if S(103) > 2 and pages:           # EUC or Taxis (petri_pages.py)
         pages.draw(here, parts)
         return
     if every or "main" in parts:
@@ -497,7 +497,7 @@ def send_turns():
         to_grid(51, pages_tap.pop())
         sent += 1
     while pushed and sent < 3:
-        i = pushed.pop(0)              # on the EUC and OXI pages: pick a tab
+        i = pushed.pop(0)              # on the EUC and Taxis pages: pick a tab
         to_grid(51, 11 + i if S(103) > 2 else KNOBS[i][4])
         sent += 1
     for i in range(8):
@@ -551,7 +551,7 @@ def touch(up):
         splash_end = 0
         return
     x, y = tulip.touch()[:2]
-    if linked and y < 92 and x < 230:  # the TRACK box: piano roll, EUC, OXI
+    if linked and y < 92 and x < 230:  # the TRACK box: piano roll, EUC, Taxis
         pages_tap.append(9)
         return
     if linked and S(103) > 2 and 92 <= y < 132 and 0 <= x < 1024:

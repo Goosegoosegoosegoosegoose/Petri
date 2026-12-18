@@ -11,7 +11,7 @@ Every kind of control has its own **color zone**, so a whole group can be found 
 y=1  hi    ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   ┐
  ...                                                         │ piano roll
 y=7  lo    ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   ┘ 7 scale rows × 16 steps
-y=8       T1 T2 T3 T4 T5 T6 T7 T8 OXI ◀  ▶  ▼  ▲ EUC SET ▶   toolbar
+y=8       T1 T2 T3 T4 T5 T6 T7 T8 TAX ◀  ▶  ▼  ▲ EUC SET ▶   toolbar
 ```
 
 | Zone | Keys | Color | Tap |
@@ -19,7 +19,7 @@ y=8       T1 T2 T3 T4 T5 T6 T7 T8 OXI ◀  ▶  ▼  ▲ EUC SET ▶   toolbar
 | Piano roll | rows 1–7 | the track's color | see Editing |
 | Tracks | row 8, x1–8 | each track's own color | select the track. **Tap the selected track again: overview page** |
 | Navigation | row 8, x10–13 | steel blue | ◀ ▶ scroll a page; ▼ ▲ scroll one row (while holding a note: velocity) |
-| OXI | row 8, x9 | orange | open / close the OXI page (`OXI Mode.md`). Dark if its files aren't uploaded |
+| Taxis | row 8, x9 | orange | open / close the Taxis page (`Taxis Mode.md`). Dark if its files aren't uploaded |
 | EUC | row 8, x14 | mint | open / close the Euclid page (`Euclid Mode.md`) |
 | SET | row 8, x15 | amber | open / close the settings page |
 | PLAY | row 8, x16 | green | play / stop; flashes white on the beat |

@@ -1,8 +1,10 @@
-# The OXI page (after the OXI One)
+# The Taxis page (after the OXI One)
+
+*Taxis* is ancient Greek for order, or a line of battle.
 
 Open it with toolbar key 9 (orange). Press it again for the piano roll. The layout, the tools in row 7 and the way faders work are the same as on the EUC page: see `Euclid Mode.md`.
 
-The piano roll already does what the OXI's Mono and Poly modes do. This page adds the rest. Tabs 2 to 5 are ways to play the track, one at a time: changing something on one of them makes it play. Tabs 1, 6, 7 and 8 work on top of whatever plays the track.
+The piano roll already does what the OXI One's Mono and Poly modes do. This page adds the rest. Tabs 2 to 5 are ways to play the track, one at a time: changing something on one of them makes it play. Tabs 1, 6, 7 and 8 work on top of whatever plays the track.
 
 ## The tabs (row 7)
 
@@ -18,7 +20,7 @@ The piano roll already does what the OXI's Mono and Poly modes do. This page add
 | 8 green | SONG | see below | |
 
 - **When (TRIGS):** always, first time only, not the first time, then 1 of 2, 2 of 2, 1 of 3 and so on up to 4 of 4, then "if the last one came true" and "if it didn't".
-- **Follow (row 7, key 14):** this track's notes move to the nearest note of the chord that's playing. It works for tracks played by EUC or OXI, not for notes written in the piano roll.
+- **Follow (row 7, key 14):** this track's notes move to the nearest note of the chord that's playing. It works for tracks played by EUC or Taxis, not for notes written in the piano roll.
 - **MATRIX lanes:** trig, note, random, velocity, octave, gate, chance, repeats. Each runs at its own length, speed and direction. For the note lane, press the same key again for 5 notes higher.
 - **RE-ROLL:** new random chords, drum lane, loop or matrix lane, depending on the tab.
 
@@ -30,7 +32,7 @@ The piano roll already does what the OXI's Mono and Poly modes do. This page add
 4. Row 5: which pattern it plays. Press again to empty the slot. Row 6: for how many bars.
 5. Row 2, key 1: song on / off.
 
-Patterns hold EUC and OXI settings. They don't hold piano rolls. The EUC page uses the same 16 patterns.
+Patterns hold EUC and Taxis settings. They don't hold piano rolls. The EUC page uses the same 16 patterns.
 
 ## Not the same as the OXI One
 

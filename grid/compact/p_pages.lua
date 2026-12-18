@@ -1,13 +1,13 @@
--- p_pages.lua: what the two generator pages (EUC and OXI) share: the layout, (compact build: comments removed; full version in the repo)
+-- p_pages.lua: what the two generator pages (EUC and Taxis) share: the layout, (compact build: comments removed; full version in the repo)
 PAGES = {}
 gpage = nil
-gtab, glayer = { eu = 1, ox = 1 }, 1
+gtab, glayer = { eu = 1, tax = 1 }, 1
 gsel = nil
 gtemp = nil
 local armed
 local stale = true
 function rgb(r, g, b, l) return (r << 24) | (g << 16) | (b << 8) | l end
-GC = { eu = rgb(60, 255, 150, 5), ox = rgb(255, 90, 30, 3), temp = rgb(255, 210, 0, 4),
+GC = { eu = rgb(60, 255, 150, 5), tax = rgb(255, 90, 30, 3), temp = rgb(255, 210, 0, 4),
        roll = rgb(255, 60, 110, 9), follow = rgb(160, 90, 255, 8) }
 local function page() return PAGES[gpage] end
 function gen_tab() return page().tabs[gtab[gpage]] end

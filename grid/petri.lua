@@ -14,7 +14,7 @@
 --   The generators (optional; Petri works without them):
 --   p_gen.lua, p_pages.lua      what both need: timing, patterns, page layout
 --   p_euclid.lua, p_eupage.lua  EUC, a Euclid sequencer after the Torso T-1
---   p_oxi.lua, p_oxpage.lua     OXI, after the OXI One
+--   p_taxis.lua, p_taxpage.lua     Taxis, after the OXI One
 --
 -- COLOR ZONES: every kind of control has its own color, so you can find a
 -- whole group at a glance instead of memorizing pads.
@@ -26,7 +26,7 @@
 --   row 8      toolbar:
 --     1-8      TRACKS, each in its own color (= the color of its notes).
 --              Tap the selected track again for the OVERVIEW page.
---     9        OXI page, orange ("docs/OXI Mode.md" has its keys)
+--     9        Taxis page, orange ("docs/Taxis Mode.md" has its keys)
 --     10-13    NAVIGATION, steel blue: left, right, down, up
 --              After left / right (or an overview jump) row 1 shows a bar
 --              map for a moment: one block per page, the one on screen is
@@ -141,8 +141,8 @@ for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
   end
   pcall(collectgarbage)   -- free the memory used to read the file
 end
--- the generators (EUC and OXI pages): Petri works without them. Leave out
--- p_euclid.lua + p_eupage.lua, or p_oxi.lua + p_oxpage.lua, for just one.
+-- the generators (EUC and Taxis pages): Petri works without them. Leave out
+-- p_euclid.lua + p_eupage.lua, or p_taxis.lua + p_taxpage.lua, for just one.
 local function extra(part)
   local ok, err = pcall(run, "p_" .. part .. ".lua")
   if not ok and P_LOADED.gen then print("petri: no p_" .. part .. ".lua " .. tostring(err or "")) end
@@ -151,7 +151,7 @@ local function extra(part)
 end
 if extra("gen") and extra("pages") then
   if extra("euclid") then extra("eupage") end
-  if extra("oxi") then extra("oxpage") end
+  if extra("taxis") then extra("taxpage") end
 end
 -- the Tulip link: Petri works without it
 if not pcall(run, "p_link.lua") or not P_LOADED.link then

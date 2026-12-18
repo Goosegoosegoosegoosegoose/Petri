@@ -44,7 +44,7 @@ local function extra(part)
 end
 if extra("gen") and extra("pages") then
   if extra("euclid") then extra("eupage") end
-  if extra("oxi") then extra("oxpage") end
+  if extra("taxis") then extra("taxpage") end
 end
 if not pcall(run, "p_link.lua") or not P_LOADED.link then
   link_note, link_step = nil, nil

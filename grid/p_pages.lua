@@ -1,6 +1,6 @@
--- p_pages.lua: what the two generator pages (EUC and OXI) share: the layout,
+-- p_pages.lua: what the two generator pages (EUC and Taxis) share: the layout,
 -- tabs, faders, tools and knobs. Part of petri.lua (see that file). The
--- pages themselves are in p_eupage.lua and p_oxpage.lua.
+-- pages themselves are in p_eupage.lua and p_taxpage.lua.
 --
 -- LAYOUT, the same on both pages
 --   rows 1-2   what's playing: steps, chords, lanes
@@ -23,15 +23,15 @@
 --   reroll(), state(put)                   put(index 9-15 or 24-127, value)
 --   only if it has several engines: live() = the tab that plays, switch() }
 PAGES = {}
-gpage = nil                      -- the page on screen: "eu", "ox" or nil
-gtab, glayer = { eu = 1, ox = 1 }, 1
+gpage = nil                      -- the page on screen: "eu", "tax" or nil
+gtab, glayer = { eu = 1, tax = 1 }, 1
 gsel = nil                       -- the last setting touched
 gtemp = nil                      -- TEMP held: the settings to go back to
 local armed                      -- CLEAR tapped once
 local stale = true               -- something may be new for the Tulip
 
 function rgb(r, g, b, l) return (r << 24) | (g << 16) | (b << 8) | l end
-GC = { eu = rgb(60, 255, 150, 5), ox = rgb(255, 90, 30, 3), temp = rgb(255, 210, 0, 4),
+GC = { eu = rgb(60, 255, 150, 5), tax = rgb(255, 90, 30, 3), temp = rgb(255, 210, 0, 4),
        roll = rgb(255, 60, 110, 9), follow = rgb(160, 90, 255, 8) }
 
 local function page() return PAGES[gpage] end
@@ -41,7 +41,7 @@ local function layer()
   return tb[glayer] or tb[1]
 end
 
-function gen_open(p)             -- p = "eu", "ox" or nil (the piano roll)
+function gen_open(p)             -- p = "eu", "tax" or nil (the piano roll)
   if p and not PAGES[p] then return end
   gpage, glayer, gsel, armed, held, cue = p, 1, nil, nil, nil, nil
   settings, overview = false, false
@@ -171,7 +171,7 @@ function gen_key(x, y, z)
   armed = nil
 end
 
--- the engine on (p = "eu" / "ox"), or off if it's on already
+-- the engine on (p = "eu" / "tax"), or off if it's on already
 function gen_switch(p, on)
   local tr = tracks[cur]
   if on and tr.eng == p then return end
@@ -221,7 +221,7 @@ end
 
 ---------------------------------------------------------------- to the Tulip
 -- Everything the Tulip's page shows, as numbers: index, value (0-127).
---   0 tab  1 setting touched (1-8)  2 engine (0 roll, 1 Euclid, 2 OXI)
+--   0 tab  1 setting touched (1-8)  2 engine (0 roll, 1 Euclid, 2 Taxis)
 --   3 part of the tab (1-3)  4 pattern  5 queued pattern
 --   6 flags: 1 TEMP, 2 follows chords  7 muted
 --   16-23 the tab's 8 settings (64 added if it can go below 0)

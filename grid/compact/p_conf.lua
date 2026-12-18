@@ -62,7 +62,7 @@ OV_STEPS = 8
 OV_REVERSE = true
 K_NAV_L, K_NAV_R, K_NAV_D, K_NAV_U = 10, 11, 12, 13
 K_SET, K_PLAY = 15, 16
-K_OXI, K_EUC = 9, 14
+K_TAX, K_EUC = 9, 14
 CUE_TIME = 1.2
 K_OCT_D, K_OCT_U = 1, 2
 TEMPO_KEYS = { [5] = -5, [6] = -1, [7] = 1, [8] = 5 }

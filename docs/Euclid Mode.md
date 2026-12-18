@@ -62,7 +62,7 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 3. Press it again to change all cycles again.
 4. CLEAR empties the picked cycle.
 
-**PATTERN:** 16 memories of all 8 tracks' Euclid and OXI settings. Piano rolls aren't part of them.
+**PATTERN:** 16 memories of all 8 tracks' Euclid and Taxis settings. Piano rolls aren't part of them.
 
 1. Row 3: load. While playing, it waits for the next bar.
 2. Row 4: save. If the pattern is in use, press twice.
@@ -77,7 +77,7 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 | 11 pink | RE-ROLL the random pattern |
 | 12 peach | PRINT: writes the pattern into the piano roll so you can edit it. Undo brings the old roll back |
 | 13 red | CLEAR: press twice to start the page over |
-| 14 purple | FOLLOW the OXI chord track |
+| 14 purple | FOLLOW the Taxis chord track |
 | 16 mint | Euclid on / off |
 
 ## Not the same as the T-1

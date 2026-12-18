@@ -20,7 +20,7 @@ local function draw_toolbar()
     if t == cur and pulse then c = C.white end
     led(t, 8, c)
   end
-  for x, p in pairs({ [K_OXI] = "ox", [K_EUC] = "eu" }) do
+  for x, p in pairs({ [K_TAX] = "tax", [K_EUC] = "eu" }) do
     local c = C.off
     if PAGES and PAGES[p] then
       c = (gpage == p) and GC[p] or dim(GC[p], tracks[cur].eng == p and 0.5 or 0.15)

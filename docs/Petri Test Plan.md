@@ -112,15 +112,15 @@ When it all works, make it start at power-up: `tulip.add_to_bootpy("run('petri')
 - Anything that failed, and what you saw.
 - How the new color zones (lime tempo, peach clip, periwinkle undo, red clear) read at a glance.
 
-## 13. EUC and OXI pages (new Dec 18, only run on a computer)
+## 13. EUC and Taxis pages (new Dec 18, only run on a computer)
 
 The question to answer first: does it fit in the grid's memory?
 
 1. Safe mode, then upload all the files in `grid/compact/` (`petri.lua` last). Replug.
 2. In diii, look for error lines, then type `mem()` and write down the number. Over about 190 KB is too tight.
-3. If it doesn't start, or is too tight: delete `p_oxi.lua` and `p_oxpage.lua`, and try again with only EUC.
+3. If it doesn't start, or is too tight: delete `p_taxis.lua` and `p_taxpage.lua`, and try again with only EUC.
 4. Press key 14 (EUC), then key 2 in row 4. Press play. Does it keep steady time?
-5. Press key 9 (OXI) on track 6, then the orange tab, and tap some drum steps.
+5. Press key 9 (Taxis) on track 6, then the orange tab, and tap some drum steps.
 6. With both going, type `mem()` again.
 7. Load your old song. Is it still right?
 8. Tulip: install again, then open both pages. Do the circle and the lanes draw fast enough?

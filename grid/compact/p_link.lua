@@ -106,7 +106,7 @@ local function from_tulip(cc, v)
   if cc == 51 then
     if ACTION[v] then ACTION[v]()
     elseif v == 9 and gen_open then
-      gen_open((not gpage and PAGES.eu) and "eu" or (gpage ~= "ox" and PAGES.ox) and "ox" or nil)
+      gen_open((not gpage and PAGES.eu) and "eu" or (gpage ~= "tax" and PAGES.tax) and "tax" or nil)
     elseif gpage and v > 10 and v < 19 then gen_pick_tab(v - 10) end
   elseif gpage and not settings and not overview then gen_knob(cc - 51, v - 64)
   else

@@ -1,6 +1,6 @@
-# petri_pages.py - what the Tulip's EUC and OXI screens share: the tab bar,
+# petri_pages.py - what the Tulip's EUC and Taxis screens share: the tab bar,
 # the 8 setting boxes and the numbers the grid sends. petri.py calls it;
-# the screens themselves are petri_euclid.py and petri_oxi.py.
+# the screens themselves are petri_euclid.py and petri_taxis.py.
 #
 # A screen is a module with:
 #   TITLE, COLOR
@@ -17,7 +17,7 @@ import tulip
 
 gx = {}             # the grid's numbers (see "To the Tulip" in p_pages.lua)
 changed = set()     # which ones changed since the last drawing
-page = 0            # whose numbers these are: 3 = EUC, 4 = OXI
+page = 0            # whose numbers these are: 3 = EUC, 4 = Taxis
 step = -1
 drawn_step = -1
 _mods = {}
@@ -27,7 +27,7 @@ def mod(n):
     """The screen for page 3 or 4 (loaded the first time it's opened)."""
     if n not in _mods:
         try:
-            _mods[n] = __import__("petri_euclid" if n == 3 else "petri_oxi")
+            _mods[n] = __import__("petri_euclid" if n == 3 else "petri_taxis")
         except ImportError:
             _mods[n] = None
     return _mods[n]
@@ -121,7 +121,7 @@ def draw(p, parts):
     m = mod(page)
     if m is None:
         if "all" in parts:
-            p.text("This page needs petri_%s.py on the Tulip." % ("euclid" if page == 3 else "oxi"),
+            p.text("This page needs petri_%s.py on the Tulip." % ("euclid" if page == 3 else "taxis"),
                    60, 240, p.WHITE, p.MID)
         return
     every = "all" in parts or 0 in changed

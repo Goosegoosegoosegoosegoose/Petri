@@ -126,7 +126,7 @@ local function des(s)
 end
 function gen_pack(t)
   local tr = tracks[t]
-  return ser({ eng = tr.eng, follow = tr.follow, eu = tr.eu, ox = tr.ox })
+  return ser({ eng = tr.eng, follow = tr.follow, eu = tr.eu, tax = tr.tax })
 end
 function gen_unpack(t, s)
   local d, tr = des(s), tracks[t]

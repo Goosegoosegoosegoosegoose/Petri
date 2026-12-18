@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Petri in the browser</title>
-<meta name="claude:search" content="A playable version of Petri, a sequencer for a 16 by 8 pad grid with a Tulip touchscreen. Press the pads, start the demo and hear it. It has a piano roll, a Euclidean sequencer page after the Torso T-1 and an OXI One style page with chords, drum lanes, random notes, a matrix, arpeggiator, LFO and song. Looks like a dark music instrument with colored pads.">
+<meta name="claude:search" content="A playable version of Petri, a sequencer for a 16 by 8 pad grid with a Tulip touchscreen. Press the pads, start the demo and hear it. It has a piano roll, a Euclidean sequencer page after the Torso T-1 and a page called Taxis, in the style of the OXI One, with chords, drum lanes, random notes, a matrix, arpeggiator, LFO and song. Looks like a dark music instrument with colored pads.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
@@ -77,7 +77,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 </ol>
 </div>
 <div>
-<h3>OXI, the OXI One page</h3>
+<h3>Taxis, the OXI One page</h3>
 <ol>
 <li>Press track 1 (red), then CHD in row 7. Row 1 picks a chord, row 3 its root.</li>
 <li>Track 2 follows those chords. That's the purple key 14 in row 7.</li>
@@ -103,11 +103,11 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 <tr><td>1 and 2</td><td>What's playing: steps, chords or lanes</td></tr>
 <tr><td>3 to 6</td><td>Four settings, one per row. The bright key is the value</td></tr>
 <tr><td>7</td><td>Keys 1 to 8 open a tab. Press the open tab again for its other settings. Keys 10 to 14: try it while held (TMP), new random (RND), print to the piano roll (PRT), clear, twice (CLR), follow the chords (FOL). Key 16 turns the page's engine on or off</td></tr>
-<tr><td>8</td><td>Tracks, OXI, arrows, EUC, SET, play. Up and down change the last setting by 1</td></tr>
+<tr><td>8</td><td>Tracks, TAX (Taxis), arrows, EUC, SET, play. Up and down change the last setting by 1</td></tr>
 </tbody></table>
 <div class="cols">
 <div><h3>EUC tabs</h3><table class="map"><tbody id="eumap"></tbody></table></div>
-<div><h3>OXI tabs</h3><table class="map"><tbody id="oxmap"></tbody></table></div>
+<div><h3>Taxis tabs</h3><table class="map"><tbody id="taxmap"></tbody></table></div>
 </div>
 </section>
 </main>
@@ -123,7 +123,7 @@ const TABS = {
     ["RAN","Random","#ff1e3c","how much each setting wanders"],
     ["CYC","Cycles","#ffb400","different settings each time around"],
     ["PAT","Pattern","#1e5aff","save, load and chain 16 patterns"]],
-  ox: [["TRG","Trigs","#00dcff","chance, repeats, when, velocity, late: for single steps of the piano roll"],
+  tax: [["TRG","Trigs","#00dcff","chance, repeats, when, velocity, late: for single steps of the piano roll"],
     ["CHD","Chord","#aa3cff","up to 16 chords: root, type, inversion, length"],
     ["MUL","Multi","#ff7800","8 drum lanes, each with its own length and speed"],
     ["STO","Stoch","#ff0082","random notes, with a chance for each note of the scale"],
@@ -131,7 +131,7 @@ const TABS = {
     ["ARP","Arp","#aaff00","arpeggiator for whatever the track plays"],
     ["LFO","LFO","#ffd200","moves a control change by itself"],
     ["SNG","Song","#00ff6e","16 slots, each a pattern and a number of bars"]]};
-for (const [id, k] of [["eumap","eu"],["oxmap","ox"]])
+for (const [id, k] of [["eumap","eu"],["taxmap","tax"]])
   $(id).innerHTML = TABS[k].map(t => `<tr><td><span class="dot" style="background:${t[2]}"></span>${t[1]}</td><td>${t[3]}</td></tr>`).join("");
 
 /* ---------- the pads ---------- */
@@ -147,7 +147,7 @@ for (let y = 1; y <= 8; y++) for (let x = 1; x <= 16; x++) {
   gridEl.append(b); pads[y * 100 + x] = b;
 }
 const label = (x, y, s) => { const t = pads[y * 100 + x].firstChild; if (t.textContent !== s) t.textContent = s; };
-const BAR8 = {9:"OXI",10:"◀",11:"▶",12:"▼",13:"▲",14:"EUC",15:"SET",16:"▶❚❚"};
+const BAR8 = {9:"TAX",10:"◀",11:"▶",12:"▼",13:"▲",14:"EUC",15:"SET",16:"▶❚❚"};
 for (let x = 1; x <= 16; x++) label(x, 8, BAR8[x] || String(x));
 const TOOLS = {10:"TMP",11:"RND",12:"PRT",13:"CLR",14:"FOL",16:"ON"};
 let labelPage = null;
@@ -295,14 +295,14 @@ end
 /* a little song: chords, a Euclid part that follows them, random notes, drums */
 const DEMO = `
 set_bpm(112, true)
-gen_unpack(1, '{eng="ox",ox={mode=2,p={[16]=80,[15]=1},cs={{[9]=1,[10]=2},{[9]=6},{[9]=4,[10]=2,[11]=-1},{[9]=5,[10]=5}}}}')
+gen_unpack(1, '{eng="tax",tax={mode=2,p={[16]=80,[15]=1},cs={{[9]=1,[10]=2},{[9]=6},{[9]=4,[10]=2,[11]=-1},{[9]=5,[10]=5}}}}')
 gen_unpack(2, '{eng="eu",follow=true,eu={p={[1]=16,[2]=7,[17]=90,[18]=3,[34]=5,[33]=1,[20]=5},pool={[16]=1,[18]=1,[20]=1},rnd={2,-3,5,0,-6,1,4,-2,7,-5,3,0,-1,6,-4,2}}}')
-gen_unpack(3, '{eng="ox",follow=true,ox={mode=4,w={4,0,3,1,4,0,2},p={[27]=2,[28]=5,[29]=3,[32]=5,[30]=12}}}')
-gen_unpack(6, '{eng="ox",ox={mode=3,lb={4369,4112,0,32768},ln={[3]={[23]=11,[22]=70},[4]={[22]=60}}}}')
+gen_unpack(3, '{eng="tax",follow=true,tax={mode=4,w={4,0,3,1,4,0,2},p={[27]=2,[28]=5,[29]=3,[32]=5,[30]=12}}}')
+gen_unpack(6, '{eng="tax",tax={mode=3,lb={4369,4112,0,32768},ln={[3]={[23]=11,[22]=70},[4]={[22]=60}}}}')
 tracks[3].view = 21
 for s = 0, 15, 4 do set_note(7, s, 24, 2, 70) end
-ox(7).trg = { [12] = { [2] = 3, [3] = 5 } }
-gen_open("eu"); select_track(2); gtab.ox = 2
+tax(7).trg = { [12] = { [2] = 3, [3] = 5 } }
+gen_open("eu"); select_track(2); gtab.tax = 2
 draw()
 `;
 
@@ -411,9 +411,9 @@ $("go").onclick = () => {
 $("empty").onclick = () => {
   audio(); demo = false;
   run(`if playing then stop() end; gen_open(nil); chain, song, pats, pat, song_on = {}, {}, {}, nil, false
-    for t = 1, NT do note_off_all(t); tracks[t].notes, tracks[t].eu, tracks[t].ox, tracks[t].eng, tracks[t].follow, tracks[t].len = {}, nil, nil, nil, nil, 16 end
+    for t = 1, NT do note_off_all(t); tracks[t].notes, tracks[t].eu, tracks[t].tax, tracks[t].eng, tracks[t].follow, tracks[t].len = {}, nil, nil, nil, nil, 16 end
     select_track(1); link_dirty = true; changed(); draw()`, "empty");
-  PG.say("Everything is empty. Tap pads to write notes, or press EUC or OXI.");
+  PG.say("Everything is empty. Tap pads to write notes, or press EUC or TAX (Taxis).");
 };
 setInterval(() => { if (!$("go").disabled) $("go").textContent = isPlaying() ? "Stop" : demo ? "Play" : "Play the demo"; }, 200);
 
