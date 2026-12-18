@@ -27,7 +27,14 @@ local function draw_toolbar()
     end
     led(x, 8, c)
   end
-  for x = K_NAV_L, K_NAV_U do led(x, 8, C.nav) end
+  local page = COLS * zoom()
+  for x = K_NAV_L, K_NAV_U do
+    local ok = true
+    if gpage and not settings then ok = gen_can(x)
+    elseif x == K_NAV_L then ok = view_step > 0
+    elseif x == K_NAV_R then ok = view_step + page < tracks[cur].len end
+    led(x, 8, ok and C.nav or dim(C.nav, 0.15))
+  end
   led(K_SET, 8, settings and C.set_on or C.set)
   local pc = dim(C.play, 0.35)
   if playing then

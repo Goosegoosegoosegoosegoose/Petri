@@ -2,7 +2,8 @@
 # One). petri_pages.py draws the tabs and the 8 settings; this file says what
 # they're called and draws the middle of the screen.
 
-import math, petri_pages, tulip
+import math, petri_pages
+import petri_draw as gfx
 
 TITLE, COLOR = "TAXIS", (255, 110, 50)
 DIVS = ("1/1", "1/2", "1/4", "1/8", "1/16", "1/32", "1/64", "1/3", "1/6", "1/12", "1/24", "1/48")
@@ -115,11 +116,11 @@ def cell(p, x, y, w, h, label, c, full, frame=False, font=None):
     p.box(x + e, y + e, w - 3 - 2 * e, h - 3 - 2 * e, inner)
     if label:
         dark = full and (c == p.WHITE or (c >> 2 & 7) > 3)
-        tulip.bg_str(label, x, y, p.BLACK if dark else p.WHITE, font or p.SMALL, w - 3, h - 3)
+        gfx.bg_str(label, x, y, p.BLACK if dark else p.WHITE, font or p.SMALL, w - 3, h - 3)
 
 def line(p, key, s, x, y, c=None, w=1000):
     def f():
-        p.box(x, y - 18, w, 24, p.BLACK)
+        gfx.wipe(x, y - 18, w, 24)
         p.text(s, x, y, p.GREY if c is None else c, p.SMALL)
     put(key, s, f)
 
@@ -146,7 +147,7 @@ def trigs(p, gx):
         x, y = i % 16 * CW, TY + i // 16 * 76
         def f():
             if s >= n:
-                p.box(x, y, CW, 76, p.BLACK)
+                gfx.wipe(x, y, CW, 76)
                 return
             k = p.WHITE if s == now else p.col(c) if note else p.LINE
             cell(p, x, y, CW, 72, str(s + 1), k, note or s == now, s == pick)
@@ -174,15 +175,15 @@ def chords(p, gx):
         look = (a, b, i < n, i + 1 == gx.get(10, 1), i == now, p.S(100), p.S(101))
         x, y = i % 8 * 128, TY + i // 8 * 116
         def f():
-            p.box(x, y, 128, 114, p.BLACK)
+            gfx.wipe(x, y, 128, 114)
             there = i < n
             k = p.WHITE if i == now else c if there else p.LINE
             cell(p, x, y, 128, 110, "", k, i == now, i + 1 == gx.get(10, 1))
             ink = p.BLACK if i == now else p.WHITE if there else p.GREY
             p.text(str(i + 1), x + 10, y + 24, ink, p.SMALL)
-            tulip.bg_str(chord_name(p, a & 7), x, y + 26, ink, p.BIG, 125, 32)
+            gfx.bg_str(chord_name(p, a & 7), x, y + 26, ink, p.BIG, 125, 32)
             if a & 7:
-                tulip.bg_str(CHORDS[max(1, min(10, b & 15)) - 1], x, y + 58, ink, p.SMALL, 125, 20)
+                gfx.bg_str(CHORDS[max(1, min(10, b & 15)) - 1], x, y + 58, ink, p.SMALL, 125, 20)
             ln = (b >> 4) + 1
             for j in range(ln):        # its length
                 p.box(x + 12 + j * 13, y + 88, 10, 8, ink)
@@ -210,7 +211,7 @@ def lanes(p, gx):
             play = l + 1 == pick and s == now
             def f():
                 x = 128 + s * 56
-                p.box(x, y, 56, 30, p.BLACK)
+                gfx.wipe(x, y, 56, 30)
                 if s < n:
                     k = p.WHITE if play and hit else p.GREY if play else p.col(c, 0.35 if mute else 1) if hit \
                         else p.LINE
@@ -230,29 +231,33 @@ def loop(p, gx):
             if i >= len(sc):
                 return
             x = 8 + i * w
-            p.box(x, TY, w, 220, p.BLACK)
+            gfx.wipe(x, TY, w, 220)
             for j in range(4):
                 p.box(x + 2, TY + 150 - j * 46, w - 6, 40, (p.col(p.GOLD) if i == 0 else c) if j < v else p.LINE)
-            tulip.bg_str(p.NOTE_NAMES[(p.S(101) + sc[i]) % 12], x, TY + 194, p.WHITE, p.SMALL, w - 4, 24)
+            gfx.bg_str(p.NOTE_NAMES[(p.S(101) + sc[i]) % 12], x, TY + 194, p.WHITE, p.SMALL, w - 4, 24)
         put(i, (v, p.S(100), p.S(101)), f)
     n = gx.get(21, 8)                  # the loop: boxes as wide as the notes are long
     d = (96, 48, 24, 12, 6, 3, 1.5, 32, 16, 8, 4, 2)
     ev = [(gx.get(36 + i, 0), gx.get(52 + i, 0)) for i in range(16)][:n]
     total = sum([d[max(1, min(12, e[1])) - 1] for e in ev]) or 1
     top = max([e[0] for e in ev] + [7])
-    def f():
-        p.box(420, TY, 604, 222, p.BLACK)
-        x = 424.0
-        for i, (deg, ln) in enumerate(ev):
-            dx = d[max(1, min(12, ln)) - 1] * 590 / total
-            if deg:
-                y = TY + 196 - int(deg * 184 / top)
-                p.box(int(x), y, max(3, int(dx) - 3), 18, p.WHITE if i == now else c)
-            else:
-                p.box(int(x), TY + 200, max(3, int(dx) - 3), 4, p.GREY if i == now else p.LINE)
-            x += dx
+    def panel():
+        gfx.wipe(420, TY, 604, 222)
         p.text("THE LOOP", 424, TY + 222, p.GREY, p.SMALL)
-    put("loop", (tuple(ev), now, total), f)
+        for i in range(16):            # its notes are gone too
+            old.pop(("e", i), None)
+    put("loop", (tuple(ev), total), panel)
+    x = 424.0
+    for i, (deg, ln) in enumerate(ev):
+        dx = d[max(1, min(12, ln)) - 1] * 590 / total
+        def note():
+            w = max(3, int(dx) - 3)
+            if deg:
+                p.box(int(x), TY + 196 - int(deg * 184 / top), w, 18, p.WHITE if i == now else c)
+            else:
+                p.box(int(x), TY + 200, w, 4, p.GREY if i == now else p.LINE)
+        put(("e", i), i == now, note)
+        x += dx
     help_line(p, gx, "Left: how often each note comes up. Right: what's playing. RE-ROLL makes a new loop.")
 
 def matrix(p, gx):
@@ -273,14 +278,14 @@ def matrix(p, gx):
             play = l == pick and s == now
             def f():
                 x = 128 + s * 56
-                p.box(x, y, 56, 30, p.BLACK)
+                gfx.wipe(x, y, 56, 30)
                 if s >= n:
                     return
                 p.box(x, y, 53, 27, p.GREY if play else p.LINE)
                 h = (v - LOW[l]) * 24 // (HIGH[l] - LOW[l])
                 p.box(x, y + 24 - h, 53, 3 + h, p.WHITE if play else p.col(c))
                 if l == 1:
-                    tulip.bg_str(str(v + 1), x, y, p.WHITE if h < 14 else p.BLACK, p.SMALL, 53, 27)
+                    gfx.bg_str(str(v + 1), x, y, p.WHITE if h < 14 else p.BLACK, p.SMALL, 53, 27)
             put((l, s), (v, play, s < n), f)
     help_line(p, gx, "Each lane runs on its own. A trig plays a note made from all the other lanes.")
 
@@ -292,7 +297,7 @@ def graph(p, pts, c, y0, h):
 def arp(p, gx):
     k, octs = gx.get(16, 0), gx.get(18, 1)
     def f():
-        p.box(0, TY - 4, 1024, 236, p.BLACK)
+        gfx.wipe(0, TY - 4, 1024, 236)
         c = p.col(TABS[5][1])
         if not k:
             p.text("The arp is off: notes play as they are.", 40, TY + 60, p.WHITE, p.MID)
@@ -313,7 +318,7 @@ def arp(p, gx):
 def lfo(p, gx):
     k, depth, cc, mid = gx.get(16, 0), gx.get(18, 0), gx.get(19, 0), gx.get(20, 0)
     def f():
-        p.box(0, TY - 4, 1024, 236, p.BLACK)
+        gfx.wipe(0, TY - 4, 1024, 236)
         if not k:
             p.text("The LFO is off.", 40, TY + 60, p.WHITE, p.MID)
             return
@@ -344,11 +349,11 @@ def song(p, gx):
         pat, bars = gx.get(24 + i, 0), gx.get(40 + i, 0)
         x = i * CW
         def f():
-            p.box(x, TY, CW, 92, p.BLACK)
+            gfx.wipe(x, TY, CW, 92)
             k = p.WHITE if i + 1 == play else c if pat else p.LINE
             cell(p, x, TY, CW, 64, str(pat) if pat else "", k, pat or i + 1 == play, i + 1 == gx.get(10, 1), p.BIG)
             if pat:
-                tulip.bg_str("%d bar%s" % (bars, "" if bars == 1 else "s"), x, TY + 64, p.WHITE, p.SMALL, CW, 22)
+                gfx.bg_str("%d bar%s" % (bars, "" if bars == 1 else "s"), x, TY + 64, p.WHITE, p.SMALL, CW, 22)
         put(i, (pat, bars, i + 1 == gx.get(10, 1), i + 1 == play), f)
         used = on(gx, 56, i)
         def g():

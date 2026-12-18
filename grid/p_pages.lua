@@ -17,7 +17,8 @@
 --           first fader, or { draw(), key(x, y, z), nav(d) } for rows 3-6, or
 --           for rows 1-6 with full = true
 --   get(id), set(id, v)                    the value now shown / being changed
---   top(), topkey(x, y, z), nav(dir)       rows 1-2, left / right keys
+--   top(), topkey(x, y, z)                 rows 1-2
+--   nav(dir), can_nav()                    left / right keys; do they do anything?
 --   pos()                                  the step that's playing, from 0, or nil
 --   clear()      optional: true if CLEAR took away something smaller
 --   reroll(), state(put)                   put(index 9-15 or 24-127, value)
@@ -128,8 +129,15 @@ function gen_nav(x)
     local d = (x == K_NAV_U) and 1 or -1
     local l = layer()
     if type(l) == "table" and l.nav then l.nav(d)
-    elseif gsel then gen_set(gsel, page().get(gsel) + d) end
+    elseif gsel then gen_set(gsel, page().get(gsel) + d)
+    else ps("touch a setting first, then up / down changes it") end
   else page().nav((x == K_NAV_R) and 1 or -1) end
+end
+
+function gen_can(x)              -- can this arrow do anything right now?
+  if x == K_NAV_L or x == K_NAV_R then return page().can_nav() end
+  local l = layer()
+  return gsel ~= nil or (type(l) == "table" and l.nav ~= nil)
 end
 
 function gen_key(x, y, z)

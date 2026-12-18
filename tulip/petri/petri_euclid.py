@@ -3,7 +3,8 @@
 # what they're called and draws the middle: the steps as a circle and in rows
 # of 16 like the grid, and below that the note pool, cycles or patterns.
 
-import math, petri_pages, tulip
+import math, petri_pages
+import petri_draw as gfx
 
 TITLE, COLOR = "EUCLID", (60, 255, 150)
 CYC = (255, 180, 0)
@@ -135,9 +136,9 @@ def paint(p, gx, s):
     a = 6.2831853 * s / n - 1.5707963
     x, y = int(CX + CR * math.cos(a)), int(CY + CR * math.sin(a))
     r = max(3, min(13, int(CR * 2.6 / n)))
-    tulip.bg_circle(x, y, r, c if c != p.BLACK else p.LINE, 1)
+    gfx.bg_circle(x, y, r, c if c != p.BLACK else p.LINE, 1)
     if not plays and not f & 8 and r > 5:
-        tulip.bg_circle(x, y, r - 2, p.BLACK, 1)
+        gfx.bg_circle(x, y, r - 2, p.BLACK, 1)
     # in the rows
     rows = (n + 15) // 16
     h = PH // max(2, rows)
@@ -165,21 +166,21 @@ def steps(p, gx, every):
         shown = n
         old.clear()
         middle = None
-        p.box(0, 136, 276, 268, p.BLACK)
-        p.box(PX, PY, 16 * CW, PH + 2, p.BLACK)
+        gfx.wipe(0, 136, 276, 268)
+        gfx.wipe(PX, PY, 16 * CW, PH + 2)
     for s in range(n):
         paint(p, gx, s)
     m = (sum([bit(gx, 24, s) for s in range(n)]), gx.get(11, 0), gx.get(12, 0), gx.get(15, 1))
     if m != middle:
         middle = m
-        p.box(CX - 70, CY - 46, 140, 92, p.BLACK)
-        tulip.bg_str("%d / %d" % (m[0], n), CX - 70, CY - 40, p.WHITE, p.BIG, 140, 40)
+        gfx.wipe(CX - 70, CY - 46, 140, 92)
+        gfx.bg_str("%d / %d" % (m[0], n), CX - 70, CY - 40, p.WHITE, p.BIG, 140, 40)
         if m[1]:
-            tulip.bg_str("cycle %d only" % m[1], CX - 70, CY + 2, p.col(CYC), p.SMALL, 140, 20)
+            gfx.bg_str("cycle %d only" % m[1], CX - 70, CY + 2, p.col(CYC), p.SMALL, 140, 20)
         elif m[3] > 1:
-            tulip.bg_str("%d cycles" % m[3], CX - 70, CY + 2, p.GREY, p.SMALL, 140, 20)
+            gfx.bg_str("%d cycles" % m[3], CX - 70, CY + 2, p.GREY, p.SMALL, 140, 20)
         if m[2] and m[3] > 1:
-            tulip.bg_str("playing %d" % m[2], CX - 70, CY + 22, p.GREY, p.SMALL, 140, 20)
+            gfx.bg_str("playing %d" % m[2], CX - 70, CY + 22, p.GREY, p.SMALL, 140, 20)
 
 # ------------------------------------------------------------ below the steps
 def cell(p, col, y, h, label, c, full, frame=0, strong=True):
@@ -190,7 +191,7 @@ def cell(p, col, y, h, label, c, full, frame=0, strong=True):
     inner = k if full else p.BLACK
     e = 4 if frame else 2
     p.box(x + e, y + e, CW - 1 - 2 * e, h - 1 - 2 * e, inner)
-    tulip.bg_str(label, x, y, p.ink(c) if full and strong else p.WHITE if strong else p.GREY,
+    gfx.bg_str(label, x, y, p.ink(c) if full and strong else p.WHITE if strong else p.GREY,
                  p.SMALL, CW - 1, h - 2)
 
 def draw_pool(p, gx):
@@ -270,7 +271,7 @@ def draw_help(p, gx):
         p.text(s, PX + x + 24, y + 6, p.GREY, p.SMALL)
 
 def below(p, gx):
-    p.box(PX - 4, DY - 4, 1024 - PX + 4, 404 - DY + 4, p.BLACK)
+    gfx.wipe(PX - 4, DY - 4, 1024 - PX + 4, 404 - DY + 4)
     t = gx.get(0, 1)
     if t == 4:
         draw_pool(p, gx)

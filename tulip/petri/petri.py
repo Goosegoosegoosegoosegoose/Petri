@@ -11,6 +11,7 @@
 # Messages to and from the grid: docs/Petri Tulip Link.md
 
 import midi, sys, tulip
+import petri_draw as gfx
 try:
     import petri_cv, petri_knobs
 except ImportError:            # Tulip Web / Desktop: no I2C
@@ -31,6 +32,10 @@ TRACK_NAMES = ["Tulip synth", "MIDI out 2", "MIDI out 3", "MIDI out 4",
 
 # The picture when Petri starts: seconds (0 = none). Tap the screen to skip it.
 SPLASH = 3
+
+# Draw for this many milliseconds, then let notes through. Lower = tighter
+# timing for CV and the MIDI jack, higher = the screen fills in sooner.
+DRAW_MS = 10
 
 # These have to match grid/p_conf.lua
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
@@ -222,20 +227,20 @@ def ink(rgb):
     return BLACK if rgb[1] > 100 else WHITE
 
 def text(s, x, y, c, font):
-    tulip.bg_str(s, x, y, c, font)
+    gfx.bg_str(s, x, y, c, font)
 
 def box(x, y, w, h, c):
-    tulip.bg_rect(x, y, w, h, c, 1)
+    gfx.bg_rect(x, y, w, h, c, 1)
 
 def field(label, value, x, w, c=WHITE):
     text(label, x, 24, GREY, SMALL)
     text(value, x, 62, c, BIG)
 
 def draw_head():
-    box(0, 0, 900, 92, BLACK)
+    gfx.wipe(0, 0, 900, 92)
     t = track()
     c = col(TRACK_RGB[t - 1], 0.4 if muted(t) else 1)
-    tulip.bg_roundrect(8, 6, 216, 80, 10, c, 1)
+    gfx.bg_roundrect(8, 6, 216, 80, 10, c, 1)
     i = WHITE if muted(t) else ink(TRACK_RGB[t - 1])
     text("TRACK %d" % t, 22, 42, i, BIG)
     text("MUTED" if muted(t) else TRACK_NAMES[t - 1], 22, 70, i, SMALL)
@@ -247,11 +252,13 @@ def draw_head():
     field("BPM", str(S(105) * 128 + S(106, 120)), 520, 100, col(LIME))
     if S(119) & 2:
         text("outside clock", 520, 84, GREY, SMALL)
+    if S(103) > 2:                     # EUC and Taxis use the rest themselves
+        return
     page = 16 * zoom()
     field("BAR" if page == 16 else "PAGE", "%d / %d" % (S(109, 1), (clip_len() + page - 1) // page),
           640, 110, col(NAV))
     if S(108):
-        tulip.bg_triangle(790, 22, 790, 70, 832, 46, GREEN, 1)
+        gfx.bg_triangle(790, 22, 790, 70, 832, 46, GREEN, 1)
     else:
         box(790, 26, 40, 40, LINE)
 
@@ -276,7 +283,7 @@ def draw_roll_column(s, w, low, playing):
         if hit == 2 and w > 2:         # a gap, so repeated notes stay separate
             box(x, y, 1, RH, BLACK)
     if s % 4 == 0 and not playing:
-        tulip.bg_line(x, RY, x, RY + ROWS * RH, WHITE if s % 16 == 0 else LINE)
+        gfx.bg_line(x, RY, x, RY + ROWS * RH, WHITE if s % 16 == 0 else LINE)
 
 cells = {}          # what's drawn: step * 128 + row: 1 = held part, 2 = start
 COLBG = [0] * ROWS
@@ -291,7 +298,7 @@ def draw_window():
         return
     y = RY + (ROWS - (S(110, 14) - roll_rows()) - 7) * RH
     for i in range(3):
-        tulip.bg_rect(RX + s0 * w - i, y - i, n * w + 2 * i, 7 * RH + 2 * i, col(NAV))
+        gfx.bg_rect(RX + s0 * w - i, y - i, n * w + 2 * i, 7 * RH + 2 * i, col(NAV))
 
 def draw_roll():
     global drawn_step
@@ -307,7 +314,7 @@ def draw_roll():
             cells.setdefault((i << 7) | deg, 1)
         cells[k] = 2
     kit = KIT_TRACKS.get(track())
-    box(0, RY - 4, 1024, ROWS * RH + 30, BLACK)
+    gfx.wipe(0, RY - 4, 1024, ROWS * RH + 30)
     for r in range(ROWS):
         n = note_for(low + r)
         root = False
@@ -329,11 +336,11 @@ def draw_roll():
                 box(x, y, 1, RH, BLACK)
     for s in range(0, length, 4):
         x = RX + s * w
-        tulip.bg_line(x, RY, x, RY + ROWS * RH, WHITE if s % 16 == 0 else LINE)
+        gfx.bg_line(x, RY, x, RY + ROWS * RH, WHITE if s % 16 == 0 else LINE)
     drawn_step = step if S(108) and 0 <= step < length else -1
     if drawn_step >= 0:
         draw_roll_column(drawn_step, w, low, True)
-    tulip.bg_rect(RX - 1, RY - 1, length * w + 2, ROWS * RH + 2, LINE)
+    gfx.bg_rect(RX - 1, RY - 1, length * w + 2, ROWS * RH + 2, LINE)
     draw_window()
 
 def move_playhead():
@@ -354,15 +361,15 @@ def key(x, y, label, c, on=False, dim=False):
     px, py = 4 + (x - 1) * 64, RY + (y - 1) * 42
     if on:
         box(px, py, 60, 38, col(c))
-        tulip.bg_str(label, px, py, ink(c), MID if len(label) < 5 else SMALL, 60, 38)
+        gfx.bg_str(label, px, py, ink(c), MID if len(label) < 5 else SMALL, 60, 38)
     else:
-        tulip.bg_rect(px, py, 60, 38, LINE if dim else col(c))
-        tulip.bg_rect(px + 1, py + 1, 58, 36, LINE if dim else col(c))
-        tulip.bg_str(label, px, py, LINE if dim else WHITE, MID if len(label) < 5 else SMALL, 60, 38)
+        gfx.bg_rect(px, py, 60, 38, LINE if dim else col(c))
+        gfx.bg_rect(px + 1, py + 1, 58, 36, LINE if dim else col(c))
+        gfx.bg_str(label, px, py, LINE if dim else WHITE, MID if len(label) < 5 else SMALL, 60, 38)
 
 def draw_set_map():
     """The grid's SET page, with a name on every key."""
-    box(0, RY - 4, 1024, ROWS * RH + 30, BLACK)
+    gfx.wipe(0, RY - 4, 1024, ROWS * RH + 30)
     for i, s in enumerate(SHORT):
         key(i + 1, 1, s, PURPLE, S(100, 2) == i + 1)
     for x, n in ((1, 1), (2, 3), (4, 6), (5, 8), (6, 10)):
@@ -397,7 +404,7 @@ def draw_set_map():
 
 def draw_tracks():
     """The overview page: which row is which track."""
-    box(0, RY - 4, 1024, ROWS * RH + 30, BLACK)
+    gfx.wipe(0, RY - 4, 1024, ROWS * RH + 30)
     for i in range(8):
         t = 8 - i                      # track 8 on top, like the grid
         y = RY + i * 38
@@ -434,14 +441,14 @@ def draw_knobs():
         x = i * KW
         if i == 1:
             c = TRACK_RGB[track() - 1]
-        box(x, KY, KW, 168, BLACK)
+        gfx.wipe(x, KY, KW, 168)
         box(x + 4, KY, KW - 8, 6, col(c))
         text(name, x + 8, KY + 28, WHITE, SMALL)
-        tulip.bg_str(knob_value(i), x, KY + 34, WHITE, BIG, KW, 40)
+        gfx.bg_str(knob_value(i), x, KY + 34, WHITE, BIG, KW, 40)
         text("-", x + 14, KY + 102, GREY, BIG)
         text("+", x + KW - 32, KY + 102, GREY, BIG)
-        tulip.bg_rect(x + 4, KY + 118, KW - 8, 44, col(c))
-        tulip.bg_str(push, x, KY + 118, WHITE, SMALL, KW, 40)
+        gfx.bg_rect(x + 4, KY + 118, KW - 8, 44, col(c))
+        gfx.bg_str(push, x, KY + 118, WHITE, SMALL, KW, 40)
 
 def draw_waiting():
     box(0, 0, 1024, 600, BLACK)
@@ -460,6 +467,10 @@ def status():
                                     "%d DACs" % n if n else "no DACs found")
 
 def redraw():
+    draw_parts()
+    gfx.fresh = False
+
+def draw_parts():
     if not linked:
         if "all" in dirty:
             draw_waiting()
@@ -470,6 +481,7 @@ def redraw():
     every = "all" in parts
     if every:
         box(0, 0, 1024, 600, BLACK)
+        gfx.fresh = True
     if every or "head" in parts:
         draw_head()
     if S(103) > 2 and pages:           # EUC or Taxis (petri_pages.py)
@@ -477,7 +489,7 @@ def redraw():
         return
     if every or "main" in parts:
         (draw_roll, draw_set_map, draw_tracks)[S(103) if S(103) < 3 else 0]()
-        box(0, 408, 1024, 22, BLACK)
+        gfx.wipe(0, 408, 1024, 22)
         text(status(), 12, 426, GREY, SMALL)
     elif S(103) == 0:
         move_playhead()
@@ -518,8 +530,14 @@ def tick(my_gen):
     global last_hello, last_look, last_tick, linked
     if app is None or my_gen != gen:
         return
-    tulip.defer(tick, my_gen, 30)      # first, so an error below can't stop it
-    now = last_tick = tulip.ticks_ms()
+    if gfx.jobs and "all" in dirty:    # about to draw everything anyway
+        gfx.clear()
+    tulip.defer(tick, my_gen, 1 if gfx.jobs else 30)   # first, so an error below can't stop it
+    now = tulip.ticks_ms()
+    if gfx.jobs and now - last_tick < 25:
+        gfx.run(DRAW_MS)
+        return
+    last_tick = now
     if linked and now - last_seen > 6000:
         linked = False
         dirty.add("all")
@@ -536,7 +554,9 @@ def tick(my_gen):
         pushed.extend(pushes)
     send_turns()
     if on_screen and now >= splash_end:
-        redraw()
+        if not gfx.jobs:               # the last drawing is finished
+            redraw()
+        gfx.run(DRAW_MS)
 
 def touch(up):
     """Tap a knob box: left half = down, right half = up, bottom = push."""
@@ -568,6 +588,7 @@ def touch(up):
 def activate(screen):
     global on_screen, touching, splash_end
     on_screen, touching = True, False
+    gfx.clear()
     picture = screen.app_dir + "/petri_splash.png"
     if splash_end < 0 and tulip.exists(picture):
         tulip.bg_png(picture, 0, 0)
@@ -581,6 +602,7 @@ def activate(screen):
 def deactivate(screen):
     global on_screen
     on_screen = False
+    gfx.clear()
     tulip.touch_callback()
     tulip.bg_clear()
 

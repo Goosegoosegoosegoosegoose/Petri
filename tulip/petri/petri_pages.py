@@ -13,7 +13,7 @@
 #                      numbers changed (a set), or None = draw everything
 #   step(p, gx, old, new)   the playhead moved (-1 = not playing)
 
-import tulip
+import petri_draw as gfx
 
 gx = {}             # the grid's numbers (see "To the Tulip" in p_pages.lua)
 changed = set()     # which ones changed since the last drawing
@@ -57,7 +57,7 @@ def bits(first, count):
 
 def head(p, m):
     """Title on the right of the normal header: engine, pattern, flags."""
-    p.box(640, 0, 260, 92, p.BLACK)
+    gfx.wipe(640, 0, 260, 92)
     on = G(2) == page - 2
     p.text(m.TITLE, 644, 34, p.col(m.COLOR), p.BIG)
     p.text("playing this track" if on else "off: the piano roll plays", 644, 56,
@@ -75,12 +75,12 @@ def tabs(p, m):
     """The tab keys, in the same order and colors as row 7 of the grid."""
     for i, t in enumerate(m.TABS):
         x, on = i * 128, G(0, 1) == i + 1
-        p.box(x, 98, 128, 32, p.BLACK)
+        gfx.wipe(x, 98, 128, 32)
         if on:
             p.box(x + 3, 98, 122, 30, p.col(t[1]))
         else:
             p.box(x + 3, 124, 122, 4, p.col(t[1]))
-        tulip.bg_str(t[0], x, 98, p.ink(t[1]) if on else p.WHITE, p.MID, 128, 28)
+        gfx.bg_str(t[0], x, 98, p.ink(t[1]) if on else p.WHITE, p.MID, 128, 28)
 
 def box(p, m, i):
     """One of the 8 settings: name, value, level. Bright top = on the grid's
@@ -88,10 +88,10 @@ def box(p, m, i):
     tab = G(0, 1) - 1
     t = m.TABS[tab]
     x, y = i * 128, p.KY
-    p.box(x, y, 128, 168, p.BLACK)
+    gfx.wipe(x, y, 128, 168)
     push = m.TABS[i]
     p.box(x + 4, y + 122, 120, 40, p.col(push[1]) if i == tab else p.LINE)
-    tulip.bg_str(push[0], x, y + 122, p.ink(push[1]) if i == tab else p.WHITE, p.SMALL, 128, 40)
+    gfx.bg_str(push[0], x, y + 122, p.ink(push[1]) if i == tab else p.WHITE, p.SMALL, 128, 40)
     name = t[2][i]
     if not name:
         return
@@ -101,10 +101,10 @@ def box(p, m, i):
     here = m.here(tab, i, G(3, 1)) if hasattr(m, "here") else G(3, 1) == (1 if i < 4 else 2)
     p.box(x + 4, y, 120, 8 if here else 2, c)
     if G(1) == i + 1:
-        tulip.bg_rect(x + 2, y + 10, 124, 106, p.WHITE)
+        gfx.bg_rect(x + 2, y + 10, 124, 106, p.WHITE)
     p.text(name, x + 8, y + 30, p.WHITE, p.SMALL)
     s = m.value(tab, i, v - 64 if lo < 0 else v)
-    tulip.bg_str(s, x, y + 36, p.WHITE, p.BIG if len(s) < 7 else p.MID, 128, 40)
+    gfx.bg_str(s, x, y + 36, p.WHITE, p.BIG if len(s) < 7 else p.MID, 128, 40)
     if lo < 0:
         v -= 64
     w = 108
@@ -136,8 +136,10 @@ def draw(p, parts):
             box(p, m, i)
     rest = {i for i in ch if i > 8 or i in (1, 3, 4, 5)} | ({"main"} & parts)
     if every:
-        p.box(0, TOP - 4, 1024, BOTTOM - TOP + 8, p.BLACK)
+        gfx.wipe(0, TOP - 4, 1024, BOTTOM - TOP + 8)
+        gfx.fresh = True               # what's below doesn't have to clear it again
         m.draw(p, gx, None)
+        gfx.fresh = False
         drawn_step = -1
     elif rest:
         m.draw(p, gx, rest)

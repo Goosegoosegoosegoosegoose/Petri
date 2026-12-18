@@ -42,4 +42,4 @@ While a note is held on the grid, everything except tempo and play waits.
 
 ## Test on a computer
 
-`python3 tools/tulip_test.py shots` runs the real grid code and the real Tulip app together and saves pictures of the screen (needs `pip install lupa pillow`). `tools/euclid_picture.py` and `tools/taxis_picture.py` do the same for the two pages.
+`python3 tools/tulip_test.py shots` runs the real grid code and the real Tulip app together and saves pictures of the screen (needs `pip install lupa pillow`). `tools/euclid_picture.py` and `tools/taxis_picture.py` do the same for the two pages.  `tools/tulip_speed.py` estimates how long the screens take to draw.

@@ -92,8 +92,14 @@ function gen_nav(x)
     local d = (x == K_NAV_U) and 1 or -1
     local l = layer()
     if type(l) == "table" and l.nav then l.nav(d)
-    elseif gsel then gen_set(gsel, page().get(gsel) + d) end
+    elseif gsel then gen_set(gsel, page().get(gsel) + d)
+    else ps("touch a setting first, then up / down changes it") end
   else page().nav((x == K_NAV_R) and 1 or -1) end
+end
+function gen_can(x)
+  if x == K_NAV_L or x == K_NAV_R then return page().can_nav() end
+  local l = layer()
+  return gsel ~= nil or (type(l) == "table" and l.nav ~= nil)
 end
 function gen_key(x, y, z)
   local P, l = page(), layer()

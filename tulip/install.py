@@ -12,7 +12,7 @@ FOLDER = tulip.root_dir() + 'user/petri'
 
 if not tulip.exists(FOLDER):
     os.mkdir(FOLDER)
-for f in ('petri_splash.png', 'petri_cv.py', 'petri_knobs.py', 'petri_pages.py',
+for f in ('petri_splash.png', 'petri_cv.py', 'petri_draw.py', 'petri_knobs.py', 'petri_pages.py',
           'petri_euclid.py', 'petri_taxis.py', 'petri.py'):
     print('getting', f)
     tulip.url_save(URL + f, FOLDER + '/new.tmp')

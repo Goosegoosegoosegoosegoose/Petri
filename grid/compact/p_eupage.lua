@@ -177,6 +177,7 @@ PAGES.eu = {
     { c = CYC, cycles },
     { c = PAT, patterns },
   },
+  can_nav = function() return eu_get(eu(), 1, shown()) > 32 end,
   nav = function(d) pg = (d > 0 and eu_get(eu(), 1, shown()) > 32) and 1 or 0 end,
   get = function(id)
     if id == 49 then return eu().p[49] end

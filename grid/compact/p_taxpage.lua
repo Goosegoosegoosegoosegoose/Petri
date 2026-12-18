@@ -260,6 +260,10 @@ PAGES.tax = {
     elseif t == 4 and y == 1 and kx <= X().p[30] then tax_event(use(4), kx)
     elseif t == 5 and y == 1 and kx <= 8 then tax_lane5 = kx end
   end,
+  can_nav = function()
+    local t = tab()
+    return t == 2 or t == 3 or t == 5 or t == 8 or (t ~= 4 and tracks[cur].len > 32)
+  end,
   nav = function(d)
     local t = tab()
     if t == 2 then chord = clamp(chord + d, 1, 16)

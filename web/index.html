@@ -63,7 +63,7 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
 ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 36px}
 </style>
-<p>This runs the same code as the real grid and Tulip. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same.</p>
+<p>This runs the same code as the real grid and Tulip. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same, the arrow keys press the grid's arrows and P plays. An arrow that's dim has nothing to do right now.</p>
 <div class="cols">
 <div>
 <h3>EUC, the Torso T-1 page</h3>
@@ -433,8 +433,12 @@ gridEl.addEventListener("contextmenu", e => e.preventDefault());
 gridEl.addEventListener("keydown", e => {
   const el = e.target.closest(".pad"); if (!el || e.repeat || $("go").disabled) return;
   if (e.key === " " || e.key === "Enter") { e.preventDefault(); audio(); press(el, 1); press(el, 0); }
-  const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
-  if (d) { e.preventDefault(); pads[(+el.dataset.y + d[1]) * 100 + +el.dataset.x + d[0]]?.focus(); }
+});
+/* the computer's arrow keys press the grid's arrows, P plays */
+const KEYS = {ArrowLeft: 10, ArrowRight: 11, ArrowDown: 12, ArrowUp: 13, p: 16};
+addEventListener("keydown", e => {
+  const x = KEYS[e.key]; if (!x || $("go").disabled || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); audio(); const el = pads[800 + x]; press(el, 1); setTimeout(() => el.classList.remove("on"), 120); call("event_grid", x, 8, 0);
 });
 $("hold").onclick = () => {
   if (latched.size) { for (const el of latched) press(el, 0); latched.clear(); holdNext = false; } else holdNext = !holdNext;
