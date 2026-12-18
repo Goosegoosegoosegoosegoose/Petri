@@ -76,6 +76,7 @@ OV_REVERSE = true  -- overview page: track 8 on top, track 1 on the bottom
 -- toolbar keys (row 8)
 K_NAV_L, K_NAV_R, K_NAV_D, K_NAV_U = 10, 11, 12, 13
 K_SET, K_PLAY = 15, 16
+K_OXI, K_EUC = 9, 14   -- the generator pages (p_pages.lua)
 CUE_TIME = 1.2   -- seconds the bar map / octave meter stays up after a nav key
 
 -- settings page, row 5: octave (1-2), tempo (5-8 nudge, 10 tap)

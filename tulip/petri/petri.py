@@ -10,11 +10,16 @@
 #
 # Messages to and from the grid: docs/Petri Tulip Link.md
 
-import midi, tulip
+import midi, sys, tulip
 try:
     import petri_cv, petri_knobs
 except ImportError:            # Tulip Web / Desktop: no I2C
     petri_cv = petri_knobs = None
+try:
+    import petri_pages as pages   # the EUC and OXI screens
+except ImportError:
+    pages = None
+here = sys.modules.get(__name__)   # this file, for the other screens to draw with
 
 # ------------------------------------------------------------ settings
 # Petri track -> MIDI channel on the Tulip's MIDI out jack
@@ -85,6 +90,7 @@ last_tick = 0
 gen = 0             # which run of tick() is the live one
 turned = [0] * 8    # knob turns not sent yet
 pushed = []         # pushes not sent yet
+pages_tap = []      # taps on the TRACK box not sent yet
 dirty = set()       # parts of the screen to redraw
 drawn_step = -1
 touching = False
@@ -158,10 +164,16 @@ def from_grid(m):
         got += 1
         if filling is None:
             dirty.add("main")
+    elif b == 0xAD:                    # a number for the EUC or OXI screen
+        if pages:
+            pages.take(m[1], m[2])
+            dirty.add("page")
     elif b == 0xBF:
         cc, v = m[1], m[2]
         if cc == 117:
             step = v
+            if pages:
+                pages.step = v if v < 127 else -1
         elif cc == 50:
             last_seen = tulip.ticks_ms()
             if not linked:
@@ -184,6 +196,8 @@ def from_grid(m):
         elif 100 <= cc <= 119 and st.get(cc) != v:
             st[cc] = v
             if cc in (103, 102):
+                if cc == 103 and v > 2 and pages:
+                    pages.opened(v)
                 if cc == 102 and v != clip_track:
                     notes.clear()      # the new track's clip follows
                 dirty.add("all")
@@ -458,6 +472,9 @@ def redraw():
         box(0, 0, 1024, 600, BLACK)
     if every or "head" in parts:
         draw_head()
+    if S(103) > 2 and pages:           # EUC or OXI (petri_pages.py)
+        pages.draw(here, parts)
+        return
     if every or "main" in parts:
         (draw_roll, draw_set_map, draw_tracks)[S(103) if S(103) < 3 else 0]()
         box(0, 408, 1024, 22, BLACK)
@@ -476,8 +493,12 @@ def send_turns():
         del pushed[:]
         return
     sent = 0
+    while pages_tap and sent < 3:
+        to_grid(51, pages_tap.pop())
+        sent += 1
     while pushed and sent < 3:
-        to_grid(51, KNOBS[pushed.pop(0)][4])
+        i = pushed.pop(0)              # on the EUC and OXI pages: pick a tab
+        to_grid(51, 11 + i if S(103) > 2 else KNOBS[i][4])
         sent += 1
     for i in range(8):
         if turned[i] and sent < 3:
@@ -530,6 +551,12 @@ def touch(up):
         splash_end = 0
         return
     x, y = tulip.touch()[:2]
+    if linked and y < 92 and x < 230:  # the TRACK box: piano roll, EUC, OXI
+        pages_tap.append(9)
+        return
+    if linked and S(103) > 2 and 92 <= y < 132 and 0 <= x < 1024:
+        pushed.append(x // KW)         # a tab
+        return
     if not linked or y < KY or not 0 <= x < 1024:
         return
     i = x // KW

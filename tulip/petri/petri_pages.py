@@ -1,0 +1,144 @@
+# petri_pages.py - what the Tulip's EUC and OXI screens share: the tab bar,
+# the 8 setting boxes and the numbers the grid sends. petri.py calls it;
+# the screens themselves are petri_euclid.py and petri_oxi.py.
+#
+# A screen is a module with:
+#   TITLE, COLOR
+#   TABS    8 x (name, color, 8 setting names or None, first-half name, second-half name)
+#   value(tab, i, v)   what setting i (0-7) shows for the number v
+#   bar(tab, i)        (lowest, highest) of setting i, for its level bar
+#   draw(p, gx, parts) the middle of the screen, y 136 to 404. parts = which
+#                      numbers changed (a set), or None = draw everything
+#   step(p, gx, old, new)   the playhead moved (-1 = not playing)
+
+import tulip
+
+gx = {}             # the grid's numbers (see "To the Tulip" in p_pages.lua)
+changed = set()     # which ones changed since the last drawing
+page = 0            # whose numbers these are: 3 = EUC, 4 = OXI
+step = -1
+drawn_step = -1
+_mods = {}
+TOP, BOTTOM = 136, 404      # the middle of the screen
+
+def mod(n):
+    """The screen for page 3 or 4 (loaded the first time it's opened)."""
+    if n not in _mods:
+        try:
+            _mods[n] = __import__("petri_euclid" if n == 3 else "petri_oxi")
+        except ImportError:
+            _mods[n] = None
+    return _mods[n]
+
+def take(i, v):
+    """A number from the grid. Runs in the MIDI callback, so it's quick."""
+    if gx.get(i) != v:
+        gx[i] = v
+        changed.add(i)
+
+def opened(n):
+    global page, drawn_step
+    drawn_step = -1
+    if n != page:
+        page = n
+        gx.clear()
+        changed.clear()
+
+def G(i, default=0):
+    return gx.get(i, default)
+
+def bits(first, count):
+    """A row of on/off numbers: 7 to a message."""
+    return [bool(G(first + i // 7) >> (i % 7) & 1) for i in range(count)]
+
+def head(p, m):
+    """Title on the right of the normal header: engine, pattern, flags."""
+    p.box(640, 0, 260, 92, p.BLACK)
+    on = G(2) == page - 2
+    p.text(m.TITLE, 644, 34, p.col(m.COLOR), p.BIG)
+    p.text("playing this track" if on else "off: the piano roll plays", 644, 56,
+           p.WHITE if on else p.GREY, p.SMALL)
+    s = "pattern %d" % G(4) if G(4) else ""
+    if G(5):
+        s += "  next %d" % G(5)
+    if G(6) & 2:
+        s += "  follows chords"
+    if G(6) & 1:
+        s = "TEMP: let go to undo"
+    p.text(s, 644, 78, p.GREY, p.SMALL)
+
+def tabs(p, m):
+    """The tab keys, in the same order and colors as row 7 of the grid."""
+    for i, t in enumerate(m.TABS):
+        x, on = i * 128, G(0, 1) == i + 1
+        p.box(x, 98, 128, 32, p.BLACK)
+        if on:
+            p.box(x + 3, 98, 122, 30, p.col(t[1]))
+        else:
+            p.box(x + 3, 124, 122, 4, p.col(t[1]))
+        tulip.bg_str(t[0], x, 98, p.ink(t[1]) if on else p.WHITE, p.MID, 128, 28)
+
+def box(p, m, i):
+    """One of the 8 settings: name, value, level. Bright top = on the grid's
+    faders right now."""
+    tab = G(0, 1) - 1
+    t = m.TABS[tab]
+    x, y = i * 128, p.KY
+    p.box(x, y, 128, 168, p.BLACK)
+    push = m.TABS[i]
+    p.box(x + 4, y + 122, 120, 40, p.col(push[1]) if i == tab else p.LINE)
+    tulip.bg_str(push[0], x, y + 122, p.ink(push[1]) if i == tab else p.WHITE, p.SMALL, 128, 40)
+    name = t[2][i]
+    if not name:
+        return
+    c = p.col(t[1])
+    v = G(16 + i)
+    lo, hi = m.bar(tab, i)
+    here = t[3 if i < 4 else 4] and G(3, 1) == (1 if i < 4 else 2)
+    p.box(x + 4, y, 120, 8 if here else 2, c)
+    if G(1) == i + 1:
+        tulip.bg_rect(x + 2, y + 10, 124, 106, p.WHITE)
+    p.text(name, x + 8, y + 30, p.WHITE, p.SMALL)
+    s = m.value(tab, i, v - 64 if lo < 0 else v)
+    tulip.bg_str(s, x, y + 36, p.WHITE, p.BIG if len(s) < 7 else p.MID, 128, 40)
+    if lo < 0:
+        v -= 64
+    w = 108
+    p.box(x + 10, y + 92, w, 10, p.LINE)
+    a = (0 - lo) * w // (hi - lo) if lo < 0 else 0
+    b = max(0, min(w, (v - lo) * w // max(1, hi - lo)))
+    if lo >= 0:
+        b = max(4, b)
+    p.box(x + 10 + min(a, b), y + 92, max(4, abs(b - a)), 10, c)
+
+def draw(p, parts):
+    """Draws what changed. parts = petri.py's set of changed screen parts."""
+    global drawn_step
+    m = mod(page)
+    if m is None:
+        if "all" in parts:
+            p.text("This page needs petri_%s.py on the Tulip." % ("euclid" if page == 3 else "oxi"),
+                   60, 240, p.WHITE, p.MID)
+        return
+    every = "all" in parts or 0 in changed
+    ch = set(changed)
+    changed.clear()
+    if every or "head" in parts or ch & {2, 4, 5, 6, 7}:
+        head(p, m)
+    if every:
+        tabs(p, m)
+    for i in range(8):
+        if every or 16 + i in ch or 1 in ch or 3 in ch:
+            box(p, m, i)
+    rest = {i for i in ch if i > 8} | ({3} & ch) | ({"main"} & parts)
+    if every:
+        p.box(0, TOP - 4, 1024, BOTTOM - TOP + 8, p.BLACK)
+        m.draw(p, gx, None)
+        drawn_step = -1
+    elif rest:
+        m.draw(p, gx, rest)
+        drawn_step = -1
+    new = step if p.S(108) else -1
+    if new != drawn_step:
+        m.step(p, gx, drawn_step, new)
+        drawn_step = new
