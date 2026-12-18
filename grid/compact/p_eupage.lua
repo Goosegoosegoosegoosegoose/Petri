@@ -5,7 +5,7 @@ local pg = 0
 local ec = {}
 local oct = 1
 local CYC, POOL, PAT = rgb(255, 180, 0, 4), rgb(170, 40, 255, 8), rgb(30, 90, 255, 7)
-local function touch() gen_switch("eu", true); changed() end
+local function touch() set_engine("eu"); changed() end
 local function edit_cycle()
   local c = ec[cur]
   if c and c > eu().p[49] then c = nil; ec[cur] = nil end

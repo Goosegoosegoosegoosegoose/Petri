@@ -2,7 +2,9 @@
 
 Instead of placing notes, you choose how many steps there are, how many of them play, and which notes to use. The track makes the pattern.
 
-**Open it:** toolbar key 14 (mint). Press it again for the piano roll. Looking around changes nothing. The first time you change something, Euclid takes over the track. The mint key at the end of row 7 switches between Euclid and the piano roll. Your roll is kept.
+**Open it:** toolbar key 14 (mint). Press it again for the piano roll. Looking around changes nothing. The first time you change something, Euclid becomes the track's engine. Your roll is kept.
+
+**Engines:** each track is played by one of three engines: the piano roll, EUC or Taxis. Row 7, keys 14, 15 and 16 choose it (also on the SET page). The bright one is active. Choosing one opens its page.
 
 ## The layout (the same on every tab)
 
@@ -10,7 +12,7 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 |---|---|
 | 1–2 | The steps, 16 to a row. Left / right shows steps 33–64 |
 | 3–6 | Four settings, one per row: the bright key is the value |
-| 7 | Keys 1–8: tabs. Keys 10–16: tools |
+| 7 | Keys 1–8: tabs. Key 9: follow. Keys 10–13: tools. Keys 14–16: the engine |
 | 8 | The normal toolbar |
 
 1. **Change a setting:** press a key in its row. Press the same key again for 16 more. If that's too much, it goes back to 0 (or to the first 16).
@@ -73,12 +75,14 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 
 | Key | Tool |
 |---|---|
+| 9 purple | FOLLOW the Taxis chord track |
 | 10 yellow | TEMP: hold it, change things, let go and they go back |
 | 11 pink | RE-ROLL the random pattern |
 | 12 peach | PRINT: writes the pattern into the piano roll so you can edit it. Undo brings the old roll back |
 | 13 red | CLEAR: press twice to start the page over |
-| 14 purple | FOLLOW the Taxis chord track |
-| 16 mint | Euclid on / off |
+| 14 white | ROLL: the piano roll plays this track |
+| 15 mint | EUC: Euclid plays it |
+| 16 orange | TAX: Taxis plays it |
 
 ## Not the same as the T-1
 

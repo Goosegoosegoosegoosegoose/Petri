@@ -64,6 +64,11 @@ for t in range(8):                     # every value of every setting fits
     tab(t + 1); run(0.8); petri.dirty.add("all"); draws[0] = 0; run(0.1)
     print("tab %d: full redraw %d drawing calls" % (t + 1, draws[0]))
 tab(5); run(1); g.start(False); draws[0] = 0; run(1); print("one second of MATRIX playing: %d drawing calls" % draws[0]); g.stop()
+press(14, 7); run(1); check(petri.S(103) == 0 and petri.S(119) >> 4 & 3 == 0, "ROLL key on the grid"); shot("eng0")
+press(9, 8); run(1); tap(700, 50); run(1); check(g.tracks[g.cur].eng == "tax", "MAKE ACTIVE on the Tulip"); shot("eng1")
+press(9, 8); run(1); check(petri.S(119) >> 4 & 3 == 2, "the Tulip knows the engine on the piano roll"); shot("eng2")
+tap(300, 80); run(1); check(g.tracks[g.cur].eng is None, "tap for piano roll")
+press(15, 8); run(1); shot("eng3"); press(15, 8); press(9, 8); run(1)
 check(not wide, "text that's too wide: %s" % wide[:6])
 press(9, 8); run(1); check(petri.S(103) == 0 and same(), "back to the piano roll")
 E.count[0] = 7

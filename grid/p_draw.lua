@@ -111,6 +111,7 @@ local function draw_settings()
   for t = 1, NT do
     led(t, 7, tracks[t].mute and C.muted or TRACK_RGB[t])
   end
+  if draw_engines then draw_engines() end   -- keys 14-16: the track's engine
 end
 
 ---------------------------------------------------------------- piano roll
@@ -143,6 +144,7 @@ local roll_buf = {}   -- reused every redraw (saves memory)
 local function draw_roll()
   local tr = tracks[cur]
   local color = TRACK_RGB[cur]
+  if tr.eng then color = dim(color, 0.3) end     -- another engine plays this track
   local z = zoom()
   local buf = roll_buf
 

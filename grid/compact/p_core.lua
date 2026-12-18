@@ -436,7 +436,8 @@ function send_state()
   local m = 0
   for t = 1, NT do if tracks[t].mute then m = m | (1 << (t - 1)) end end
   state_cc(118, m & 127)
-  state_cc(119, (m >> 7) | (external and 2 or 0) | (clip_buf and 4 or 0) | (bar_buf and 8 or 0))
+  state_cc(119, (m >> 7) | (external and 2 or 0) | (clip_buf and 4 or 0) | (bar_buf and 8 or 0)
+    | ((PAGES and tracks[cur].eng) and PAGES[tracks[cur].eng].eng << 4 or 0))
 end
 P_LOADED = P_LOADED or {}
 P_LOADED.core = true

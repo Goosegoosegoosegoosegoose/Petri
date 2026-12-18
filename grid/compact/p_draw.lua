@@ -92,6 +92,7 @@ local function draw_settings()
   for t = 1, NT do
     led(t, 7, tracks[t].mute and C.muted or TRACK_RGB[t])
   end
+  if draw_engines then draw_engines() end
 end
 local function draw_cue(buf, color)
   if cue == "bar" then
@@ -116,6 +117,7 @@ local roll_buf = {}
 local function draw_roll()
   local tr = tracks[cur]
   local color = TRACK_RGB[cur]
+  if tr.eng then color = dim(color, 0.3) end
   local z = zoom()
   local buf = roll_buf
   local kit = KIT_TRACKS[cur]

@@ -107,6 +107,7 @@ local function settings_key(x, y)
         ps("tap CLEAR again to clear track %d", cur)
       end
     end
+  elseif y == 7 and x >= K_ENGINE and engine_key then engine_key(x)
   elseif y == 7 and x <= NT then
     tracks[x].mute = not tracks[x].mute
     if tracks[x].mute then note_off_all(x) end

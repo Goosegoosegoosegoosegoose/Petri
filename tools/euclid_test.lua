@@ -195,7 +195,7 @@ check(eu(1).p[1] == 16, "all start values survive too")
 press(2, 8); check(gpage == "eu" and tracks[2].eng == nil, "the page stays for the next track")
 press(14, 8); check(gpage == nil, "key 14 closes it")
 press(1, 8); check(gpage == "eu", "a Euclid track opens on its page")
-start(false); ticks(9); press(16, 7); press(16, 7); log = {}; ticks(87)
+start(false); ticks(9); press(14, 7); press(K_EUC, 8); press(15, 7); log = {}; ticks(87)
 check(at(log) == "24 24 24 48 48 48 72 72 72", "switched on mid-bar it stays in time: " .. at(log)); stop()
 press(6, 8); press(14, 8); if gpage ~= "eu" then press(14, 8) end
 press(4, 7); press(4, 7); press(4, 7)
@@ -237,7 +237,7 @@ for t = 1, 8 do
     end
   end
   if gpage ~= "eu" then gen_open("eu") end
-  gen_switch("eu", true)
+  set_engine("eu")
 end
 log, OFFS = {}, 0
 chain = {}; play(96 * 8)

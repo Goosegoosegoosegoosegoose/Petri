@@ -6,9 +6,11 @@
 --   rows 1-2   what's playing: steps, chords, lanes
 --   rows 3-6   four faders, one setting each
 --   row 7      1-8 tabs (tap the open one again for its second half),
+--              9 FOLLOW the chord track
 --              10 TEMP (hold: changes are undone when you let go)
---              11 RE-ROLL (new random)  12 PRINT to the piano roll  13 CLEAR (tap twice)
---              14 FOLLOW the chord track  16 engine ON / off
+--              11 RE-ROLL (new random)  12 PRINT to the piano roll
+--              13 CLEAR (tap twice)
+--              14-16 the track's ENGINE: piano roll, EUC, Taxis
 --   row 8      the toolbar. Up / down nudge the last setting you touched.
 --
 -- A page is PAGES.xx = {
@@ -22,7 +24,8 @@
 --   pos()                                  the step that's playing, from 0, or nil
 --   clear()      optional: true if CLEAR took away something smaller
 --   reroll(), state(put)                   put(index 9-15 or 24-127, value)
---   only if it has several engines: live() = the tab that plays, switch() }
+--   only if it has several engines: live() = the tab that plays,
+--   switch() = make the open tab play }
 PAGES = {}
 gpage = nil                      -- the page on screen: "eu", "tax" or nil
 gtab, glayer = { eu = 1, tax = 1 }, 1
@@ -33,7 +36,7 @@ local stale = true               -- something may be new for the Tulip
 
 function rgb(r, g, b, l) return (r << 24) | (g << 16) | (b << 8) | l end
 GC = { eu = rgb(60, 255, 150, 5), tax = rgb(255, 90, 30, 3), temp = rgb(255, 210, 0, 4),
-       roll = rgb(255, 60, 110, 9), follow = rgb(160, 90, 255, 8) }
+       roll = rgb(255, 60, 110, 9), follow = rgb(160, 90, 255, 8), piano = rgb(230, 230, 230, 15) }
 
 local function page() return PAGES[gpage] end
 function gen_tab() return page().tabs[gtab[gpage]] end
@@ -175,20 +178,44 @@ function gen_key(x, y, z)
       changed()
     else armed = get_time(); ps("tap CLEAR again to clear this page") end
     return
-  elseif x == 14 and follow_chord then
+  elseif x == 9 and follow_chord then
     tr.follow = not tr.follow or nil; changed()
-  elseif x == 16 then if P.switch then P.switch() else gen_switch(gpage) end end
+  elseif x >= K_ENGINE then engine_key(x) end
   armed = nil
 end
 
--- the engine on (p = "eu" / "tax"), or off if it's on already
-function gen_switch(p, on)
+---------------------------------------------------------------- engines
+-- What plays the selected track: "eu", "tax" or nil (the piano roll). The
+-- other engines' settings and notes are kept.
+function set_engine(p)
   local tr = tracks[cur]
-  if on and tr.eng == p then return end
+  if tr.eng == p or (p and not PAGES[p]) then return end
   note_off_all(cur)
   gen_reset(cur)
-  if tr.eng == p then tr.eng = nil else tr.eng = p; ENG[p].get(cur) end
+  tr.eng = p
+  if p then ENG[p].get(cur) end
   changed()
+end
+-- the three engine keys (row 7, also on the SET page): choose one and open it
+local ENGINES = { [K_ENGINE + 1] = "eu", [K_ENGINE + 2] = "tax" }
+function engine_key(x)
+  local p, on_set = ENGINES[x], settings
+  if p and not PAGES[p] then return end
+  if p and p == gpage and not on_set and PAGES[p].switch then PAGES[p].switch()
+  else set_engine(p) end
+  if p ~= gpage then
+    gen_open(p)
+    if p == "tax" then PAGES.tax.show_mode() end
+    settings = on_set
+  end
+end
+function draw_engines()
+  for x = K_ENGINE, 16 do
+    local p = ENGINES[x]
+    local c = p and GC[p] or GC.piano
+    if p and not PAGES[p] then c = C.off elseif tracks[cur].eng ~= p then c = dim(c, 0.12) end
+    led(x, 7, c)
+  end
 end
 
 ---------------------------------------------------------------- drawing
@@ -207,15 +234,13 @@ function gen_draw()
   local tr = tracks[cur]
   local eng = tr.eng
   stale = true
-  led(9, 7, C.off)
+  led(9, 7, follow_chord and (tr.follow and GC.follow or dim(GC.follow, 0.2)) or C.off)
   led(10, 7, gtemp and C.white or dim(GC.temp, 0.5))
   led(11, 7, GC.roll)
   led(12, 7, eng and C.clip or dim(C.clip, 0.12))
   if armed and get_time() - armed > 2 then armed = nil end
   led(13, 7, armed and (pulse and C.white or C.danger) or dim(C.danger, 0.4))
-  led(14, 7, follow_chord and (tr.follow and GC.follow or dim(GC.follow, 0.2)) or C.off)
-  led(15, 7, C.off)
-  led(16, 7, eng == gpage and GC[gpage] or dim(GC[gpage], 0.15))
+  draw_engines()
 end
 
 ---------------------------------------------------------------- patterns

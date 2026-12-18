@@ -7,7 +7,7 @@ How the grid and the Tulip talk: every message, both ways. All of it is on **MID
 | CC | Value | Meaning |
 |---|---|---|
 | 50 | 1 = "I know nothing yet, send everything", 2 = "still here" | hello, every 2 s. After 6 s without one, the grid stops sending notes |
-| 51 | 1 play/stop, 2 mute, 3 copy bar, 4 paste bar, 5 undo, 6 redo, 7 double, 8 SET page; 9 next page (roll, EUC, Taxis); 11–18 tab 1–8 of the EUC or Taxis page | knob pushes |
+| 51 | 1 play/stop, 2 mute, 3 copy bar, 4 paste bar, 5 undo, 6 redo, 7 double, 8 SET page; 9 next page (roll, EUC, Taxis); 10 make this page's engine the active one; 11–18 tab 1–8 of the EUC or Taxis page | knob pushes |
 | 52–59 | 64 + clicks turned (63 = one down, 65 = one up) | tempo, track, bar, rows, scale, root, zoom, length. On the EUC and Taxis pages: the open tab's 8 settings |
 
 While a note is held on the grid, everything except tempo and play waits.
@@ -22,7 +22,7 @@ While a note is held on the grid, everything except tempo and play waits.
 | CC 104 zoom (1–3), 107 clip length ÷ 16, 108 playing | |
 | CC 105, 106 | bpm ÷ 128, bpm mod 128 |
 | CC 109 page on screen (from 1), 110 scale degree on the bottom row | |
-| CC 118, 119 | mutes of tracks 1–7 (one bit each); 119: 1 = track 8 muted, 2 = outside clock, 4 = clip copied, 8 = bar copied |
+| CC 118, 119 | mutes of tracks 1–7 (one bit each); 119: 1 = track 8 muted, 2 = outside clock, 4 = clip copied, 8 = bar copied, 16 = EUC is the track's engine, 32 = Taxis is |
 | CC 117 | step that's playing in the selected track's clip (on EUC and Taxis: of what's on screen, 127 = none) |
 | CC 111 = track, then notes, then CC 112 = number of notes mod 128 | the selected track's whole clip. If the count is wrong, the Tulip asks again |
 | `AF step degree`, `AE length-1 velocity` | one note (two messages). Velocity 0 = the note is gone |

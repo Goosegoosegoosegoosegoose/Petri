@@ -26,7 +26,7 @@ local function use(mode)       -- this mode plays the track now
     x.mode = mode
     note_off_all(cur); gen_reset(cur)
   end
-  gen_switch("tax", true)
+  set_engine("tax")
   changed()
   return x
 end
@@ -306,8 +306,7 @@ PAGES.tax = {
   live = function() return X().mode end,
   switch = function()
     local t = tab()
-    if t > 1 and t < 6 and not (tracks[cur].eng == "tax" and X().mode == t) then use(t)
-    else gen_switch("tax") end
+    if t > 1 and t < 6 then use(t) else set_engine("tax") end
   end,
   reroll = function()
     local t = tab()

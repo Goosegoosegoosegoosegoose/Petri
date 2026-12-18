@@ -8,7 +8,7 @@ local armed
 local stale = true
 function rgb(r, g, b, l) return (r << 24) | (g << 16) | (b << 8) | l end
 GC = { eu = rgb(60, 255, 150, 5), tax = rgb(255, 90, 30, 3), temp = rgb(255, 210, 0, 4),
-       roll = rgb(255, 60, 110, 9), follow = rgb(160, 90, 255, 8) }
+       roll = rgb(255, 60, 110, 9), follow = rgb(160, 90, 255, 8), piano = rgb(230, 230, 230, 15) }
 local function page() return PAGES[gpage] end
 function gen_tab() return page().tabs[gtab[gpage]] end
 local function layer()
@@ -136,18 +136,39 @@ function gen_key(x, y, z)
       changed()
     else armed = get_time(); ps("tap CLEAR again to clear this page") end
     return
-  elseif x == 14 and follow_chord then
+  elseif x == 9 and follow_chord then
     tr.follow = not tr.follow or nil; changed()
-  elseif x == 16 then if P.switch then P.switch() else gen_switch(gpage) end end
+  elseif x >= K_ENGINE then engine_key(x) end
   armed = nil
 end
-function gen_switch(p, on)
+function set_engine(p)
   local tr = tracks[cur]
-  if on and tr.eng == p then return end
+  if tr.eng == p or (p and not PAGES[p]) then return end
   note_off_all(cur)
   gen_reset(cur)
-  if tr.eng == p then tr.eng = nil else tr.eng = p; ENG[p].get(cur) end
+  tr.eng = p
+  if p then ENG[p].get(cur) end
   changed()
+end
+local ENGINES = { [K_ENGINE + 1] = "eu", [K_ENGINE + 2] = "tax" }
+function engine_key(x)
+  local p, on_set = ENGINES[x], settings
+  if p and not PAGES[p] then return end
+  if p and p == gpage and not on_set and PAGES[p].switch then PAGES[p].switch()
+  else set_engine(p) end
+  if p ~= gpage then
+    gen_open(p)
+    if p == "tax" then PAGES.tax.show_mode() end
+    settings = on_set
+  end
+end
+function draw_engines()
+  for x = K_ENGINE, 16 do
+    local p = ENGINES[x]
+    local c = p and GC[p] or GC.piano
+    if p and not PAGES[p] then c = C.off elseif tracks[cur].eng ~= p then c = dim(c, 0.12) end
+    led(x, 7, c)
+  end
 end
 function gen_draw()
   local P, tb, l = page(), gen_tab(), layer()
@@ -164,15 +185,13 @@ function gen_draw()
   local tr = tracks[cur]
   local eng = tr.eng
   stale = true
-  led(9, 7, C.off)
+  led(9, 7, follow_chord and (tr.follow and GC.follow or dim(GC.follow, 0.2)) or C.off)
   led(10, 7, gtemp and C.white or dim(GC.temp, 0.5))
   led(11, 7, GC.roll)
   led(12, 7, eng and C.clip or dim(C.clip, 0.12))
   if armed and get_time() - armed > 2 then armed = nil end
   led(13, 7, armed and (pulse and C.white or C.danger) or dim(C.danger, 0.4))
-  led(14, 7, follow_chord and (tr.follow and GC.follow or dim(GC.follow, 0.2)) or C.off)
-  led(15, 7, C.off)
-  led(16, 7, eng == gpage and GC[gpage] or dim(GC[gpage], 0.15))
+  draw_engines()
 end
 local sure, sure_at
 function pat_sure(x) return sure == x and get_time() - sure_at < 2 end

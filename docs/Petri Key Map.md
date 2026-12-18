@@ -111,3 +111,7 @@ All colors live in `grid/p_conf.lua` (`TRACK_RGB` and `C`) and can be changed fr
 | 6 | blue (kit: Gentle Wham A–F) |
 | 7 | purple |
 | 8 | pink |
+
+## Engines (row 7, keys 14–16, on the SET, EUC and Taxis pages)
+
+Each track is played by one engine: 14 white = piano roll, 15 mint = EUC, 16 orange = Taxis. The bright one is active. Choosing one opens its page (the SET page stays open). Notes and settings of the other two are kept. Piano roll notes are faint while another engine plays the track.

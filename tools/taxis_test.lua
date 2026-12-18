@@ -65,7 +65,7 @@ log = notes(90); check(log[2][1] == 2 and log[3][1] == 4, "strummed notes follow
 -- FOLLOW: track 2's notes move to the chord
 press(2, 8)
 check(cur == 2 and gpage == "tax", "another track keeps the page open")
-press(14, 7); check(tracks[2].follow, "follow on")
+press(9, 7); check(tracks[2].follow, "follow on")
 tabkey(4); press(1, 7 - 1); press(1, 6)
 check(tracks[2].eng == nil or tracks[2].tax.mode == 4, "stochastic")
 local x2 = tax(2); x2.mode = 4; tracks[2].eng = "tax"; x2.w = { [2] = 4 }
@@ -74,7 +74,7 @@ local bad = 0
 for _, e in ipairs(log) do if e[4] == 2 and e[1] > 0 then
   local pc = e[2] % 12; if pc ~= 0 and pc ~= 3 and pc ~= 7 then bad = bad + 1 end end end
 check(bad == 0, "track 2 only plays notes of track 1's chord (" .. bad .. " others)")
-press(14, 7); tracks[1].mute = true
+press(9, 7); tracks[1].mute = true
 
 -- STOCH
 check(gtab.tax == 4, "still on STOCH")
@@ -189,6 +189,25 @@ stop(); fs_read_file = read
 FILES["petri_p2.txt"] = nil; local was = pat
 fs_read_file = function(f) return f ~= "petri_p2.txt" and read(f) or nil end
 pat_recall(2); check(pat == was, "a missing pattern file changes nothing"); fs_read_file = read
+-- the engine keys: row 7, 14-16, on both pages and the SET page
+if gpage ~= "tax" then press(K_TAX, 8) end
+if cur == 5 then press(4, 8) end
+press(5, 8); if gpage ~= "tax" then press(K_TAX, 8) end
+tracks[5].eng, tracks[5].notes = nil, {}; set_note(5, 0, 14, 1, 100)
+press(15, 7); check(tracks[5].eng == "eu" and gpage == "eu", "EUC key: Euclid plays, its page opens")
+check(color(15, 7) == rgb(GC.eu) and color(14, 7) ~= rgb(GC.piano), "and only its key is bright")
+press(15, 7); check(tracks[5].eng == "eu", "pressing it again doesn't switch it off")
+press(16, 7); check(tracks[5].eng == "tax" and gpage == "tax" and gtab.tax == tracks[5].tax.mode, "TAX key")
+press(3, 7); if gtab.tax ~= 3 then press(3, 7) end
+press(16, 7); check(tracks[5].tax.mode == 3, "TAX key on a tab: that machine plays")
+press(14, 7); check(tracks[5].eng == nil and gpage == nil and get_note(5, 0, 14), "ROLL key: back to the piano roll, notes still there")
+press(K_SET, 8); press(15, 7); check(tracks[5].eng == "eu" and settings, "the SET page has the same keys and stays open")
+check(color(15, 7) == rgb(GC.eu), "lit on the SET page")
+press(K_SET, 8); check(gpage == "eu", "closing it shows that engine's page")
+press(K_EUC, 8); check(gpage == nil and tracks[5].eng == "eu", "closing EUC only changes the view")
+check(color(1, 7) == rgb(dim(TRACK_RGB[5], 0.3)), "roll notes are faint while another engine plays")
+press(K_SET, 8); press(14, 7); press(K_SET, 8); check(tracks[5].eng == nil and gpage == nil, "and back to the roll from SET")
+
 midi_note_on, midi_note_off = function() end, function() end   -- (don't keep a log)
 pcall(collectgarbage, "generational")   -- Lua 5.4 is very slow the other way
 -- every key on every part of every tab, playing: no errors
