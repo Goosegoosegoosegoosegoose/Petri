@@ -154,6 +154,8 @@ let labelPage = null;
 function labels(p) {
   if (p === labelPage) return;
   labelPage = p;
+  for (let x = 1; x <= 16; x++) label(x, 8, p === "ov" ? "" : BAR8[x] || String(x));   // the overview has no toolbar
+  if (p === "ov") p = null;
   for (let x = 1; x <= 16; x++) label(x, 7, p ? (x <= 8 ? TABS[p][x - 1][0] : TOOLS[x] || "") : "");
 }
 function view(v) {
@@ -258,7 +260,7 @@ function grid_refresh()
     local k = y * 16 + x
     if want[k] ~= has[k] then has[k] = want[k]; J:led(x, y, want[k]) end
   end end
-  J:page(not settings and not overview and gpage or false)
+  J:page(overview and "ov" or not settings and gpage or false)
 end
 function midi_tx(a, b, c) J:tx(a, b or 0, c or 0) end
 function midi_note_on(n, v, ch) J:tx(0x8F + (ch or 1), n, v) end
