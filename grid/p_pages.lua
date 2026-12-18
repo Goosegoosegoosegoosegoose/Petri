@@ -8,9 +8,9 @@
 --   row 7      1-8 tabs (tap the open one again for its second half),
 --              9 FOLLOW the chord track
 --              10 TEMP (hold: changes are undone when you let go)
---              11 RE-ROLL (new random)  12 PRINT to the piano roll
+--              11 RE-ROLL (new random)  12 PRINT to Biblion
 --              13 CLEAR (tap twice)
---              14-16 the track's ENGINE: piano roll, EUC, Taxis
+--              14-16 the track's ENGINE: Biblion, EUC, Taxis
 --   row 8      the toolbar. Up / down nudge the last setting you touched.
 --
 -- A page is PAGES.xx = {
@@ -45,7 +45,7 @@ local function layer()
   return tb[glayer] or tb[1]
 end
 
-function gen_open(p)             -- p = "eu", "tax" or nil (the piano roll)
+function gen_open(p)             -- p = "eu", "tax" or nil (Biblion)
   if p and not PAGES[p] then return end
   gpage, glayer, gsel, armed, held, cue = p, 1, nil, nil, nil, nil
   settings, overview = false, false
@@ -185,7 +185,7 @@ function gen_key(x, y, z)
 end
 
 ---------------------------------------------------------------- engines
--- What plays the selected track: "eu", "tax" or nil (the piano roll). The
+-- What plays the selected track: "eu", "tax" or nil (Biblion). The
 -- other engines' settings and notes are kept.
 function set_engine(p)
   local tr = tracks[cur]

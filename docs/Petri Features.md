@@ -7,7 +7,7 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 **Hardware:** FREEPOET Grid (iii mode) + Tulip CC with the M5Stack 8-Encoder unit and PaHub, 4 Mabee DACs for CV (Alecto, Gentle Wham), and the EM-K9 for fixed performance knobs.
 
 ## Already working (petri.lua on the grid)
-- 8 tracks, one MIDI channel each; 7-row piano roll + toolbar row
+- 8 tracks, one MIDI channel each; 7-row Biblion + toolbar row
 - Color zones: tracks (each its own color, matching its notes), navigation (steel blue), SET (amber), play (green), with dark gaps between groups
 - Settings page (tap SET): scale (purple), root picked on a piano layout, zoom and clip length (cyan), octave, mutes
 - Root-note rows and 5th rows have faint background bands as landmarks
@@ -33,7 +33,7 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 - Separate scripts: `grid/loopygrid.lua` (Loopy Pro controller), petri_link (grid ↔ Mozaic link test)
 
 ## Tier 1: next up
-- **Tulip screen as Petri's display:** a live legend of what each color zone does, plus scale and root names, track names, BPM, a bigger piano roll / clip overview, and Euclid parameters. Reads the state CCs the grid already sends.
+- **Tulip screen as Petri's display:** a live legend of what each color zone does, plus scale and root names, track names, BPM, a bigger Biblion / clip overview, and Euclid parameters. Reads the state CCs the grid already sends.
 - **Tulip encoders:** the 8-Encoder unit as Petri's knobs (Euclid parameters first), with knob lights in page colors
 - **EM-K9:** fixed performance knobs (e.g. pulses for tracks 1–8, swing), on its own MIDI channel
 - **Euclid mode (T-1 style):** any track can generate its rhythm and melody from Steps, Pulses, Rotate, Repeats, Voicing, Range and more, set on the Tulip's 8 encoders. Full spec in `docs/Euclid Mode.md`

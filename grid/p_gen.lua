@@ -1,8 +1,8 @@
 -- p_gen.lua: the part the two generator pages share (EUC, after the Torso T-1,
 -- and Taxis, after the OXI One): playing generated notes on time, printing to the
--- piano roll, patterns, the song and saving. Part of petri.lua.
+-- Biblion, patterns, the song and saving. Part of petri.lua.
 --
--- tracks[t].eng says what plays a track: nil = its piano roll, "eu", "tax".
+-- tracks[t].eng says what plays a track: nil = Biblion, "eu", "tax".
 -- tracks[t].eu / .tax hold the settings, tracks[t].rt where it is right now.
 
 -- 1/1 1/2 1/4 1/8 1/16 1/32 1/64, then triplets 1/3 1/6 1/12 1/24 1/48,
@@ -72,7 +72,7 @@ local function emit(t, at, deg, v, gate)
   end
 end
 
--- the same for a note that's already worked out (trigs on the piano roll)
+-- the same for a note that's already worked out (trigs on Biblion)
 function gen_later(t, at, n, v, gate)
   q_at[#q_at + 1] = at
   q_ev[#q_ev + 1] = n | (v << 7) | ((t - 1) << 14) | (clamp(gate, 1, 8000) << 18)
@@ -90,7 +90,7 @@ function note_off_all(ch)
 end
 
 local function nothing() end
-function gen_tick()            -- every clock tick, after the piano rolls
+function gen_tick()            -- every clock tick, after Biblion
   for i = #off_n, 1, -1 do
     if off_at[i] <= tick then
       midi_note_off(off_n[i] & 127, 0, (off_n[i] >> 7) + 1)
@@ -120,8 +120,8 @@ function start(ext)
   roll_start(ext)
 end
 
--- Writes what the engine plays into the piano roll (in 16ths) and gives the
--- track back to the roll, to edit by hand. Undo brings the old roll back.
+-- Writes what the engine plays into Biblion (in 16ths) and gives the
+-- track back to Biblion, to edit by hand. Undo brings the old notes back.
 function gen_print(t)
   local tr = tracks[t]
   if not tr.eng then return end
@@ -143,7 +143,7 @@ function gen_print(t)
   tr.notes, tr.len, tr.eng = notes, len, nil
   changed()
   link_dirty = true
-  ps("track %d printed to the piano roll (%d steps)", t, len)
+  ps("track %d printed to Biblion (%d steps)", t, len)
 end
 
 ---------------------------------------------------------------- saving
@@ -177,7 +177,7 @@ function gen_unpack(t, s)
 end
 
 ---------------------------------------------------------------- patterns, song
--- 16 patterns: the generator settings of all 8 tracks. Piano rolls stay put.
+-- 16 patterns: the generator settings of all 8 tracks. Biblion notes stay put.
 -- Each is a file of its own, to save memory: pats[slot] is true, or the texts
 -- themselves until they're saved.
 pats, pat, pat_next = {}, nil, nil   -- slot -> see above; playing; queued

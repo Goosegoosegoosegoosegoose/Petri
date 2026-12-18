@@ -156,7 +156,7 @@ def trigs(p, gx):
         put(i, look, f)
     line(p, "a", "Tap a step on the grid (rows 1-2), then set what it does. A line = it has settings."
          if gx.get(2, 0) == 0 else
-         "These work on the piano roll. This track is played by an engine right now.", 8, 326)
+         "These work on Biblion notes. Another engine plays this track right now.", 8, 326)
     line(p, "b", "Step %d" % (pick + 1), 8, 358, p.col(TABS[0][1]))
     help_line(p, gx, "Left / right: the next 32 steps.")
 
@@ -313,7 +313,7 @@ def arp(p, gx):
                 p.box(40 + s * 39, TY + 170 - j * 170 // n, 34, 170 // n - 3 if n > 5 else 26, c)
         p.text("How a 3-note chord would play.", 40, TY + 224, p.GREY, p.SMALL)
     put("arp", (k, octs), f)
-    help_line(p, gx, "Works on whatever plays this track: the piano roll, Euclid or Taxis. Held notes become an arpeggio.")
+    help_line(p, gx, "Works on whatever plays this track: Biblion, Euclid or Taxis. Held notes become an arpeggio.")
 
 def lfo(p, gx):
     k, depth, cc, mid = gx.get(16, 0), gx.get(18, 0), gx.get(19, 0), gx.get(20, 0)

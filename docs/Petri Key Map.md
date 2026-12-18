@@ -9,14 +9,14 @@ Every kind of control has its own **color zone**, so a whole group can be found 
 ```
         x: 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
 y=1  hi    ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   ┐
- ...                                                         │ piano roll
+ ...                                                         │ Biblion
 y=7  lo    ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   ┘ 7 scale rows × 16 steps
 y=8       T1 T2 T3 T4 T5 T6 T7 T8 TAX ◀  ▶  ▼  ▲ EUC SET ▶   toolbar
 ```
 
 | Zone | Keys | Color | Tap |
 |---|---|---|---|
-| Piano roll | rows 1–7 | the track's color | see Editing |
+| Biblion | rows 1–7 | the track's color | see Editing |
 | Tracks | row 8, x1–8 | each track's own color | select the track. **Tap the selected track again: overview page** |
 | Navigation | row 8, x10–13 | steel blue | ◀ ▶ scroll a page; ▼ ▲ scroll one row (while holding a note: velocity) |
 | Taxis | row 8, x9 | orange | open / close the Taxis page (`Taxis Mode.md`). Dark if its files aren't uploaded |
@@ -28,7 +28,7 @@ Rows 1–7 are notes of the scale, highest at the top. Root-note rows have a fai
 
 ### Where am I? (navigation cues)
 
-These show for about 1.2 seconds, then the notes come back. Tapping a key on the piano roll hides them right away.
+These show for about 1.2 seconds, then the notes come back. Tapping a key on Biblion hides them right away.
 
 | After | You see |
 |---|---|
@@ -68,7 +68,7 @@ y=8       (toolbar stays)
 | Scale | row 1, x1–6 | purple, current one bright | major, minor, dorian, mixolydian, pentatonic, chromatic |
 | Root | rows 2–3 | grey white keys, blue black keys, current root gold | pick the root on a piano layout |
 | View | row 4 | cyan, current one bright | x1–3 zoom (1, 2, 4 steps per key); x6–13 clip length 16–128 steps (undoable) |
-| Octave | row 5, x1–2 | steel blue | scroll the roll down / up an octave |
+| Octave | row 5, x1–2 | steel blue | scroll Biblion down / up an octave |
 | Tempo | row 5, x5–8 | lime (±1 brighter than ±5) | −5, −1, +1, +5 bpm |
 | Tap tempo | row 5, x10 | bright lime, flashes on the beat | tap 2–4 times in time; a pause over 2 s starts a new count |
 | Clip | row 6, x1–3 | peach | copy the track's clip; paste it into the selected track (dim until something's copied); double (copies the clip onto its end, dim at 128 steps) |
@@ -112,6 +112,8 @@ All colors live in `grid/p_conf.lua` (`TRACK_RGB` and `C`) and can be changed fr
 | 7 | purple |
 | 8 | pink |
 
+**Biblion** is the piano roll. The full name is *Biblion Hydrauleos*, Greek for "scroll of the water organ".
+
 ## Engines (row 7, keys 14–16, on the SET, EUC and Taxis pages)
 
-Each track is played by one engine: 14 white = piano roll, 15 mint = EUC, 16 orange = Taxis. The bright one is active. Choosing one opens its page (the SET page stays open). Notes and settings of the other two are kept. Piano roll notes are faint while another engine plays the track.
+Each track is played by one engine: 14 white = Biblion, 15 mint = EUC, 16 orange = Taxis. The bright one is active. Choosing one opens its page (the SET page stays open). Notes and settings of the other two are kept. Biblion notes are faint while another engine plays the track.

@@ -54,7 +54,7 @@ LIME, NAV = (170, 255, 40), (110, 150, 255)
 PURPLE, GOLD, CYAN = (190, 90, 255), (255, 190, 0), (80, 255, 255)
 PEACH, PERI, RED = (255, 140, 90), (140, 140, 255), (255, 0, 0)
 WHITE_RGB = (255, 255, 255)
-ENGINES = ("Piano roll", "Euclid", "Taxis", "")
+ENGINES = ("Biblion", "Euclid", "Taxis", "")
 ENGINE_RGB = ((230, 230, 230), (60, 255, 150), (255, 110, 50), (0, 0, 0))
 
 def col(rgb, f=1):
@@ -252,9 +252,9 @@ def draw_head():
         field("KEY", "%s %s" % (NOTE_NAMES[S(101) % 12],
               SCALES[max(1, min(6, S(100, 2))) - 1][0]), 244, 220, col(PURPLE))
     e = S(119) >> 4 & 3                # what plays this track
-    if e and not S(103):               # a button: tap it to use the piano roll
+    if e and not S(103):               # a button: tap it to use Biblion
         gfx.bg_rect(244, 68, 260, 22, col(ENGINE_RGB[e]))
-        gfx.bg_str("%s plays. Tap for piano roll" % ENGINES[e], 244, 68, WHITE, SMALL, 260, 22)
+        gfx.bg_str("%s plays. Tap for Biblion" % ENGINES[e], 244, 68, WHITE, SMALL, 260, 22)
     else:
         text("Engine: " + ENGINES[e], 244, 84, col(ENGINE_RGB[e]), SMALL)
     field("BPM", str(S(105) * 128 + S(106, 120)), 520, 100, col(LIME))
@@ -403,7 +403,7 @@ def draw_set_map():
     key(16, 6, "clear", RED)
     for t in range(1, 9):
         key(t, 7, "mute" if muted(t) else str(t), TRACK_RGB[t - 1], not muted(t))
-    for i, s in enumerate(("ROLL", "EUC", "TAX")):
+    for i, s in enumerate(("BIB", "EUC", "TAX")):
         key(14 + i, 7, s, ENGINE_RGB[i], S(119) >> 4 & 3 == i)
     for s, x, y, c in (("SCALE", 7, 1, PURPLE), ("ROOT", 8, 2, GOLD), ("ZOOM", 4, 4, CYAN),
                        ("CLIP LENGTH", 14, 4, CYAN), ("TEMPO", 11, 5, LIME),
@@ -581,7 +581,7 @@ def touch(up):
         splash_end = 0
         return
     x, y = tulip.touch()[:2]
-    if linked and y < 92 and x < 230:  # the TRACK box: piano roll, EUC, Taxis
+    if linked and y < 92 and x < 230:  # the TRACK box: Biblion, EUC, Taxis
         pages_tap.append(9)
         return
     if linked and y < 92 and (640 <= x < 900 and S(103) > 2 or

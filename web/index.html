@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Petri in the browser</title>
-<meta name="claude:search" content="A playable version of Petri, a sequencer for a 16 by 8 pad grid with a Tulip touchscreen. Press the pads, start the demo and hear it. It has a piano roll, a Euclidean sequencer page after the Torso T-1 and a page called Taxis, in the style of the OXI One, with chords, drum lanes, random notes, a matrix, arpeggiator, LFO and song. Looks like a dark music instrument with colored pads.">
+<meta name="claude:search" content="A playable version of Petri, a sequencer for a 16 by 8 pad grid with a Tulip touchscreen. Press the pads, start the demo and hear it. It has a piano roll called Biblion, a Euclidean sequencer page after the Torso T-1 and a page called Taxis, in the style of the OXI One, with chords, drum lanes, random notes, a matrix, arpeggiator, LFO and song. Looks like a dark music instrument with colored pads.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
@@ -64,6 +64,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 36px}
 </style>
 <p>This runs the same code as the real grid and Tulip. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same, the arrow keys press the grid's arrows and P plays. An arrow that's dim has nothing to do right now.</p>
+<p><strong>Three engines</strong> can play a track, one at a time: Biblion (you write the notes), EUC (it spreads them evenly) and Taxis (chords, drums, random notes). Pick one with the last three pads in row 7.</p>
 <div class="cols">
 <div>
 <h3>EUC, the Torso T-1 page</h3>
@@ -84,7 +85,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 <li>Press track 6 (blue): drum lanes. Tap steps in rows 1 to 6.</li>
 <li>Press track 3 (yellow): random notes. RND in row 7 makes a new loop.</li>
 <li>Press track 1, then ARP, and key 2 in row 3.</li>
-<li>PRT in row 7 writes what's playing into the piano roll.</li>
+<li>PRT in row 7 writes what's playing into Biblion, the page where you write notes yourself.</li>
 </ol>
 </div>
 </div>
@@ -102,7 +103,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 <table class="map"><thead><tr><th>Rows</th><th>What they do</th></tr></thead><tbody>
 <tr><td>1 and 2</td><td>What's playing: steps, chords or lanes</td></tr>
 <tr><td>3 to 6</td><td>Four settings, one per row. The bright key is the value</td></tr>
-<tr><td>7</td><td>Keys 1 to 8 open a tab. Press the open tab again for its other settings. Key 9: follow the chords (FOL). Keys 10 to 13: try it while held (TMP), new random (RND), print to the piano roll (PRT), clear, twice (CLR). Keys 14 to 16 choose the track's engine: piano roll, EUC or Taxis</td></tr>
+<tr><td>7</td><td>Keys 1 to 8 open a tab. Press the open tab again for its other settings. Key 9: follow the chords (FOL). Keys 10 to 13: try it while held (TMP), new random (RND), print to Biblion (PRT), clear, twice (CLR). Keys 14 to 16 choose the track's engine: Biblion (BIB), EUC or Taxis (TAX)</td></tr>
 <tr><td>8</td><td>Tracks, TAX (Taxis), arrows, EUC, SET, play. Up and down change the last setting by 1</td></tr>
 </tbody></table>
 <div class="cols">
@@ -123,7 +124,7 @@ const TABS = {
     ["RAN","Random","#ff1e3c","how much each setting wanders"],
     ["CYC","Cycles","#ffb400","different settings each time around"],
     ["PAT","Pattern","#1e5aff","save, load and chain 16 patterns"]],
-  tax: [["TRG","Trigs","#00dcff","chance, repeats, when, velocity, late: for single steps of the piano roll"],
+  tax: [["TRG","Trigs","#00dcff","chance, repeats, when, velocity, late: for single steps of Biblion"],
     ["CHD","Chord","#aa3cff","up to 16 chords: root, type, inversion, length"],
     ["MUL","Multi","#ff7800","8 drum lanes, each with its own length and speed"],
     ["STO","Stoch","#ff0082","random notes, with a chance for each note of the scale"],
@@ -149,7 +150,7 @@ for (let y = 1; y <= 8; y++) for (let x = 1; x <= 16; x++) {
 const label = (x, y, s) => { const t = pads[y * 100 + x].firstChild; if (t.textContent !== s) t.textContent = s; };
 const BAR8 = {9:"TAX",10:"◀",11:"▶",12:"▼",13:"▲",14:"EUC",15:"SET",16:"▶❚❚"};
 for (let x = 1; x <= 16; x++) label(x, 8, BAR8[x] || String(x));
-const TOOLS = {10:"TMP",11:"RND",12:"PRT",13:"CLR",9:"FOL",14:"ROLL",15:"EUC",16:"TAX"};
+const TOOLS = {10:"TMP",11:"RND",12:"PRT",13:"CLR",9:"FOL",14:"BIB",15:"EUC",16:"TAX"};
 let labelPage = null;
 function labels(p) {
   if (p === labelPage) return;

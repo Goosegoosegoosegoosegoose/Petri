@@ -1,4 +1,4 @@
--- p_draw.lua: Petri's drawing: piano roll, settings page, overview page, (compact build: comments removed; full version in the repo)
+-- p_draw.lua: Petri's drawing: Biblion, settings page, overview page, (compact build: comments removed; full version in the repo)
 local function fill(c, y1, y2)
   for x = 1, COLS do for y = y1, y2 do led(x, y, c) end end
 end

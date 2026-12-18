@@ -96,7 +96,7 @@ for y in range(1, 8):
 k[(5, 5)] = (C["white"], "")        # playhead on a note
 toolbar(k)
 render("screen1_main", "Screen 1: Main page",
-       "Rows 1-7 = piano roll (top = highest note). Row 8 = toolbar. Example: track 1 (red) playing.", k,
+       "Rows 1-7 = Biblion (top = highest note). Row 8 = toolbar. Example: track 1 (red) playing.", k,
        [(red, "a note (track's color)"), (dim(red, 0.3), "a note's held part (length)"),
         (C["band"], "faint band = root-note row"), (C["band5"], "fainter band = 5th row"),
         (C["tail"], "grey column = playhead"), (C["white"], "white = playhead on a note / held key"),

@@ -16,14 +16,14 @@
 ## Two-way grid ↔ iPad plan
 
 - **iPad program (source of truth):** stores the notes, sends MIDI to synths and the host.
-- **Grid (iii script):** draws the piano roll and transport, sends edits like "add note on track 2, step 5, pitch 60, length 2".
+- **Grid (iii script):** draws Biblion and transport, sends edits like "add note on track 2, step 5, pitch 60, length 2".
 - **Both directions:** edits on either side go to the other; full pattern dump when the grid connects.
 - **Host (Loopy Pro or Cubasis):** plays the output, audio loops and effects, shared clock.
 
 Ways to build the iPad side:
 
-1. **Mozaic (prototype):** scripted AUv3 MIDI plugin with tempo sync, state saving and SysEx in and out. No on-screen piano roll, so the grid is the main view.
-2. **Swift Playgrounds app (full version):** built on the iPad, using the MIDIKit library. Real piano roll on screen. Standalone app, not a plugin.
+1. **Mozaic (prototype):** scripted AUv3 MIDI plugin with tempo sync, state saving and SysEx in and out. No on-screen Biblion, so the grid is the main view.
+2. **Swift Playgrounds app (full version):** built on the iPad, using the MIDIKit library. Real Biblion on screen. Standalone app, not a plugin.
 
 Optional trick: the grid listens to a Loopy Pro clip for one loop and captures an editable copy (the copies won't stay linked).
 

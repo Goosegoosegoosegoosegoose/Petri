@@ -48,7 +48,7 @@ The Response engine runs **on the Tulip**, not the grid: it has far more memory 
 | 8 | **Polite / overlap** | **Output:** which track's channel/synth answers |
 
 ## Grid
-- **Call and response in two colors** on the piano roll: call bright, response in a contrasting color (or a split view, call on top, response below).
+- **Call and response in two colors** on Biblion: call bright, response in a contrasting color (or a split view, call on top, response below).
 - A clear **"listening" vs "answering"** light so you always know whose turn it is (playing-together styles show both lit).
 - Respond-now key; capture key (keeps the last call + response as a normal Roll clip).
 

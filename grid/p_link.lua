@@ -126,7 +126,7 @@ local function from_tulip(cc, v)
   if held and cc ~= 52 and not (cc == 51 and v == 1) then return end   -- mid-edit on the grid
   if cc == 51 then
     if ACTION[v] then ACTION[v]()
-    elseif v == 9 and gen_open then        -- piano roll -> EUC -> Taxis
+    elseif v == 9 and gen_open then        -- Biblion -> EUC -> Taxis
       gen_open((not gpage and PAGES.eu) and "eu" or (gpage ~= "tax" and PAGES.tax) and "tax" or nil)
     elseif v == 10 and set_engine and not settings then set_engine(gpage)   -- this page's engine
     elseif gpage and v > 10 and v < 19 then gen_pick_tab(v - 10) end

@@ -1,6 +1,6 @@
 -- petri.lua
 -- Piano roll sequencer for the FREEPOET 8x16 grid (iii mode).
--- The grid holds the patterns, draws the piano roll and sends MIDI notes
+-- The grid holds the patterns, draws Biblion and sends MIDI notes
 -- over USB. Track 1 plays on MIDI channel 1, track 2 on channel 2, etc.
 --
 -- FILES: Petri is split into parts so each fits the 32 KB upload limit.
@@ -20,7 +20,7 @@
 -- whole group at a glance instead of memorizing pads.
 --
 -- MAIN PAGE
---   rows 1-7   piano roll: each row is a note of the scale (top = highest),
+--   rows 1-7   BIBLION, the piano roll: each row is a note of the scale (top = highest),
 --              each column a step. Notes are in the track's color.
 --              Root-note rows have a faint white band, 5th rows a fainter one.
 --   row 8      toolbar:

@@ -1,8 +1,8 @@
 -- p_taxpage.lua: the Taxis page: what its keys do and show. Part of petri.lua
 -- (see that file). The layout is in p_pages.lua, the engine in p_taxis.lua.
 --
---   tab 1 TRIGS   rows 1-2 the piano roll's steps: tap one, then set it on
---                 the faders. Works while the piano roll plays.
+--   tab 1 TRIGS   rows 1-2 Biblion's steps: tap one, then set it on
+--                 the faders. Works while Biblion plays.
 --   tab 2 CHORD   row 1 chords: tap one to pick it (you hear it when stopped)
 --   tab 3 MULTI   rows 1-6 drum lanes x 16 steps (up / down for lanes 7-8)
 --                 parts 2-3: row 1 pick a lane (9-16 mute it), row 2 its steps
@@ -46,7 +46,7 @@ local function roll_at() return playing and not tracks[cur].eng and gstep % trac
 local function top_roll(pick)
   local tr, on = tracks[cur], {}
   for k in pairs(tr.notes) do on[nk_step(k)] = true end
-  local at, f = roll_at(), tr.eng and 0.3 or 1     -- dim: the roll isn't playing
+  local at, f = roll_at(), tr.eng and 0.3 or 1     -- dim: Biblion isn't playing
   for i = 0, 31 do
     local s = view + i
     local c = C.off

@@ -18,7 +18,7 @@ While a note is held on the grid, everything except tempo and play waits.
 |---|---|
 | CC 50 = 1 | answer to every hello (link version 1) |
 | CC 100 scale (1–6), 101 root (0–11), 102 track (1–8) | sent when they change |
-| CC 103 page | 0 piano roll, 1 SET page, 2 overview, 3 EUC, 4 Taxis |
+| CC 103 page | 0 Biblion, 1 SET page, 2 overview, 3 EUC, 4 Taxis |
 | CC 104 zoom (1–3), 107 clip length ÷ 16, 108 playing | |
 | CC 105, 106 | bpm ÷ 128, bpm mod 128 |
 | CC 109 page on screen (from 1), 110 scale degree on the bottom row | |

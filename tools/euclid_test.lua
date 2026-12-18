@@ -202,10 +202,10 @@ press(4, 7); press(4, 7); press(4, 7)
 press(2, 5); press(1, 5); tracks[1].mute = true; check(notes(play(6)) == "37", "a kit track picks kit notes: " .. notes(log))
 tracks[1].mute = false
 press(1, 8); press(12, 7)
-check(tracks[1].eng == nil and gpage == nil and next(tracks[1].notes), "print gives a piano roll")
+check(tracks[1].eng == nil and gpage == nil and next(tracks[1].notes), "print gives Biblion")
 press(14, 8); press(1, 7)
 press(5, 4); wipe(); check(tracks[1].eu == nil or eu(1).p[2] == 4, "CLEAR twice starts the page over")
-check(tracks[1].eng == nil, "and the track is back on the roll")
+check(tracks[1].eng == nil, "and the track is back on Biblion")
 
 ---------------------------------------------------------------- the Tulip
 event_midi(0xBF, 50, 1)

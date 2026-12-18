@@ -55,7 +55,7 @@ press(1, 8); g.SCALE = 6; g.changed(); tab(4); run(1); shot("eu4_chromatic")
 petri.dirty.add("all"); draws[0] = 0; run(0.04); print("full redraw: %d drawing calls" % draws[0])
 tap(60, 40); run(1); check(petri.S(103) != 3, "tap again: the next page"); 
 if g.gpage: g.gen_open(None); run(1)
-check(petri.S(103) == 0 and same(), "back to the piano roll with the right clip")
+check(petri.S(103) == 0 and same(), "back to Biblion with the right clip")
 shot("roll")
 # text that doesn't fit its box
 for t in range(8):

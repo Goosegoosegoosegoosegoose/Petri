@@ -1,4 +1,4 @@
--- p_draw.lua: Petri's drawing: piano roll, settings page, overview page,
+-- p_draw.lua: Petri's drawing: Biblion, settings page, overview page,
 -- toolbar. Part of petri.lua (see that file).
 
 local function fill(c, y1, y2)
@@ -114,7 +114,7 @@ local function draw_settings()
   if draw_engines then draw_engines() end   -- keys 14-16: the track's engine
 end
 
----------------------------------------------------------------- piano roll
+---------------------------------------------------------------- Biblion
 -- Navigation cues, shown for CUE_TIME seconds after a navigation key:
 --   "bar"  (also on the settings page) row 1 is a map of the clip: one block per page, the page on
 --          screen in the track's color, the others faint

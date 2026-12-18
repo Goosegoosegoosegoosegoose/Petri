@@ -411,7 +411,7 @@ function load_pattern()
 end
 
 ---------------------------------------------------------------- clock
-local function do_step()     -- the piano rolls
+local function do_step()     -- Biblion
   gstep = tick // 6
   for i = #on_notes, 1, -1 do
     local o = on_notes[i]

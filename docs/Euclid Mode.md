@@ -2,9 +2,9 @@
 
 Instead of placing notes, you choose how many steps there are, how many of them play, and which notes to use. The track makes the pattern.
 
-**Open it:** toolbar key 14 (mint). Press it again for the piano roll. Looking around changes nothing. The first time you change something, Euclid becomes the track's engine. Your roll is kept.
+**Open it:** toolbar key 14 (mint). Press it again for Biblion. Looking around changes nothing. The first time you change something, Euclid becomes the track's engine. Your Biblion notes are kept.
 
-**Engines:** each track is played by one of three engines: the piano roll, EUC or Taxis. Row 7, keys 14, 15 and 16 choose it (also on the SET page). The bright one is active. Choosing one opens its page.
+**Engines:** each track is played by one of three engines: Biblion (the piano roll, where you write notes yourself), EUC or Taxis. Row 7, keys 14, 15 and 16 choose it (also on the SET page). The bright one is active. Choosing one opens its page.
 
 ## The layout (the same on every tab)
 
@@ -64,7 +64,7 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 3. Press it again to change all cycles again.
 4. CLEAR empties the picked cycle.
 
-**PATTERN:** 16 memories of all 8 tracks' Euclid and Taxis settings. Piano rolls aren't part of them.
+**PATTERN:** 16 memories of all 8 tracks' Euclid and Taxis settings. Biblion notes aren't part of them.
 
 1. Row 3: load. While playing, it waits for the next bar.
 2. Row 4: save. If the pattern is in use, press twice.
@@ -78,9 +78,9 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 | 9 purple | FOLLOW the Taxis chord track |
 | 10 yellow | TEMP: hold it, change things, let go and they go back |
 | 11 pink | RE-ROLL the random pattern |
-| 12 peach | PRINT: writes the pattern into the piano roll so you can edit it. Undo brings the old roll back |
+| 12 peach | PRINT: writes the pattern into Biblion so you can edit it. Undo brings the old notes back |
 | 13 red | CLEAR: press twice to start the page over |
-| 14 white | ROLL: the piano roll plays this track |
+| 14 white | BIB: Biblion plays this track |
 | 15 mint | EUC: Euclid plays it |
 | 16 orange | TAX: Taxis plays it |
 

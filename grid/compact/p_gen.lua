@@ -114,7 +114,7 @@ function gen_print(t)
   tr.notes, tr.len, tr.eng = notes, len, nil
   changed()
   link_dirty = true
-  ps("track %d printed to the piano roll (%d steps)", t, len)
+  ps("track %d printed to Biblion (%d steps)", t, len)
 end
 local function ser(v)
   if type(v) ~= "table" then return type(v) == "string" and '"' .. v .. '"' or tostring(v) end

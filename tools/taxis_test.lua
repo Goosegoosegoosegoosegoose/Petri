@@ -24,11 +24,11 @@ press(K_TAX, 8)
 check(gpage == "tax" and tracks[1].tax == nil and tracks[1].eng == nil, "the Taxis key opens the page and changes nothing")
 check(color(1, 7) == rgb(PAGES.tax.tabs[1].c), "the open tab is bright")
 
--- TRIGS on the piano roll
+-- TRIGS on Biblion
 set_note(1, 0, 14, 1, 100); set_note(1, 4, 14, 2, 100)
 press(5, 1)                          -- pick step 5
 press(4, 4)                          -- 4 repeats
-check(value(2) == 4 and tracks[1].tax.trg[4][2] == 4 and tracks[1].eng == nil, "trig repeats set on step 5, the roll still plays")
+check(value(2) == 4 and tracks[1].tax.trg[4][2] == 4 and tracks[1].eng == nil, "trig repeats set on step 5, Biblion still plays")
 check(color(5, 1) ~= rgb(TRACK_RGB[1]), "a step with a trig setting has its own color")
 local log, offs = notes(96)
 check(#log == 5 and log[2][1] == 24 and log[3][1] == 25 and offs == 5, "step 5 repeats 4 times (" .. #log .. " notes, " .. offs .. " ends)")
@@ -122,14 +122,14 @@ for d = 1, 4 do
   for at = 0, 200 do local s = mx_step(tracks[3].tax, 2, at); if s < 1 or s > 3 then check(false, "direction " .. d .. " stays inside") end end
 end
 
--- ARP and LFO on a piano roll
+-- ARP and LFO on Biblion
 press(1, 8)
 tracks[1].tax, tracks[1].eng, tracks[1].mute, tracks[3].mute, tracks[6].mute = nil, nil, nil, true, true
 tracks[1].notes = {}
 for _, d in ipairs({ 14, 16, 18 }) do set_note(1, 0, d, 16, 100) end
 if gpage ~= "tax" then press(K_TAX, 8) end
 tabkey(6); press(2, 3)
-check(value(41) == 1 and tracks[1].eng == nil, "arp up, the roll still plays")
+check(value(41) == 1 and tracks[1].eng == nil, "arp up, Biblion still plays")
 log, offs = notes(96)
 check(#log == 16 and offs == 16, "a held chord becomes 16ths (" .. #log .. "/" .. offs .. ")")
 check(log[1][2] < log[2][2] and log[2][2] < log[3][2] and log[4][2] == log[1][2], "going up")
@@ -153,7 +153,7 @@ check(song[1][1] == 1 and song[1][2] == 1 and song[2][1] == 2 and song[2][2] == 
 press(1, 2); check(song_on, "song on")
 notes(97); check(pat == 2, "bar 2 plays pattern 2")
 press(1, 2)
-press(1, 3); check(pat == 1 and tracks[1].eng == nil, "loading pattern 1 gives track 1 back to the roll")
+press(1, 3); check(pat == 1 and tracks[1].eng == nil, "loading pattern 1 gives track 1 back to Biblion")
 start(false); for _ = 1, 10 do clock_tick() end
 press(2, 3); check(pat == 1 and pat_next == 2, "while playing it waits for the bar")
 for _ = 1, 96 do clock_tick() end; check(pat == 2, "and then changes"); stop()
@@ -165,7 +165,7 @@ down(10, 7); press(7, 3); check(value(9) ~= before, "TEMP: changed"); up(10, 7)
 check(value(9) == before, "and back when you let go")
 press(12, 7)
 local c = 0 for _ in pairs(tracks[1].notes) do c = c + 1 end
-check(gpage == nil and tracks[1].eng == nil and c >= 12, "PRINT writes the chords into the piano roll (" .. c .. " notes)")
+check(gpage == nil and tracks[1].eng == nil and c >= 12, "PRINT writes the chords into Biblion (" .. c .. " notes)")
 press(K_TAX, 8); press(13, 7); check(tracks[1].tax, "one tap on CLEAR does nothing"); press(13, 7)
 check(tracks[1].tax == nil, "two taps clear it")
 
@@ -200,13 +200,13 @@ press(15, 7); check(tracks[5].eng == "eu", "pressing it again doesn't switch it 
 press(16, 7); check(tracks[5].eng == "tax" and gpage == "tax" and gtab.tax == tracks[5].tax.mode, "TAX key")
 press(3, 7); if gtab.tax ~= 3 then press(3, 7) end
 press(16, 7); check(tracks[5].tax.mode == 3, "TAX key on a tab: that machine plays")
-press(14, 7); check(tracks[5].eng == nil and gpage == nil and get_note(5, 0, 14), "ROLL key: back to the piano roll, notes still there")
+press(14, 7); check(tracks[5].eng == nil and gpage == nil and get_note(5, 0, 14), "BIB key: back to Biblion, notes still there")
 press(K_SET, 8); press(15, 7); check(tracks[5].eng == "eu" and settings, "the SET page has the same keys and stays open")
 check(color(15, 7) == rgb(GC.eu), "lit on the SET page")
 press(K_SET, 8); check(gpage == "eu", "closing it shows that engine's page")
 press(K_EUC, 8); check(gpage == nil and tracks[5].eng == "eu", "closing EUC only changes the view")
 check(color(1, 7) == rgb(dim(TRACK_RGB[5], 0.3)), "roll notes are faint while another engine plays")
-press(K_SET, 8); press(14, 7); press(K_SET, 8); check(tracks[5].eng == nil and gpage == nil, "and back to the roll from SET")
+press(K_SET, 8); press(14, 7); press(K_SET, 8); check(tracks[5].eng == nil and gpage == nil, "and back to Biblion from SET")
 
 midi_note_on, midi_note_off = function() end, function() end   -- (don't keep a log)
 pcall(collectgarbage, "generational")   -- Lua 5.4 is very slow the other way

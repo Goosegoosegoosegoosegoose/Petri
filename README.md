@@ -18,7 +18,8 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 
 ## Big picture
 
-- **Piano roll:** 8 tracks, scale-folded pitch rows, notes drawn with length, a moving playhead, kit tracks for drums.
+- **Engines:** each track is played by Biblion (notes you write), EUC (Euclidean) or Taxis (chords, drum lanes, random). Biblion is short for *Biblion Hydrauleos*, Greek for "scroll of the water organ".
+- **Biblion, the piano roll:** 8 tracks, scale-folded pitch rows, notes drawn with length, a moving playhead, kit tracks for drums.
 - **Color zones:** every kind of control has its own color, so whole groups can be found at a glance. Per-key color is a must.
 - **Tulip:** CV outs now; next, a screen that labels everything and 8 encoders (M5Stack 8-Encoder unit) for deep editing.
 - **Euclid mode:** T-1 style generative tracks (Steps, Pulses, Rotate, Repeats, Voicing, Range…), set on the Tulip's encoders.
@@ -27,7 +28,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 
 ## Files
 
-- `grid/petri.lua` + `grid/p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua`, `p_link.lua` (the Tulip link) – the sequencer, in six files: 8 tracks, piano roll, settings page (tap SET), overview page, copy/paste/double/clear, undo/redo, tempo keys and tap tempo, color zones, own clock or external MIDI clock, auto-save. Per-key RGB with the RGB firmware, the 16-level palette otherwise. Sends its state as CCs 100–108 on channel 16 for the Tulip screen. Settings and colors are in `p_conf.lua`.
+- `grid/petri.lua` + `grid/p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua`, `p_link.lua` (the Tulip link) – the sequencer, in six files: 8 tracks, Biblion (the piano roll), settings page (tap SET), overview page, copy/paste/double/clear, undo/redo, tempo keys and tap tempo, color zones, own clock or external MIDI clock, auto-save. Per-key RGB with the RGB firmware, the 16-level palette otherwise. Sends its state as CCs 100–108 on channel 16 for the Tulip screen. Settings and colors are in `p_conf.lua`.
 - `grid/p_gen.lua` + `p_pages.lua` (shared), `p_euclid.lua` + `p_eupage.lua` (EUC page, after the Torso T-1), `p_taxis.lua` + `p_taxpage.lua` (Taxis page, after the OXI One) – optional. Petri works without them. New, not tested on the grid: memory is the open question, so try one page at a time
 - `web/` – Petri in a browser: the real Lua and Python code with stand-in sounds. `python3 web/build.py` after changing code, then serve the folder
 - `grid/compact/` – the same files with comments stripped: **upload these to the Grid** (petri.lua last), then `first("petri.lua")`. Upload with nothing running: `first("idle.lua")` and replug first (`grid/idle.lua`), or the upload runs out of memory. Rebuild with `for f in petri p_conf p_core p_draw p_keys p_link p_gen p_pages p_euclid p_eupage p_taxis p_taxpage; do python3 tools/strip_lua.py grid/$f.lua grid/compact/$f.lua; done`

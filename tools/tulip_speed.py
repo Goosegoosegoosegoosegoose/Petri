@@ -47,7 +47,7 @@ def playing(name):
     check(sum(slices[a:]) / 40 < 60, name + ": can't keep up")
     g.stop()
 for s in range(0, 16, 2): g.set_note(1, s, 14 + s % 5, 1, 100)
-opened("piano roll"); playing("piano roll")
+opened("Biblion"); playing("Biblion")
 for key, names in ((14, "shape repeat groove pitch voice random cycles pattern"), (9, "trigs chord multi stoch matrix arp lfo song")):
     press(key, 8)
     k = "eu" if key == 14 else "tax"

@@ -1,7 +1,7 @@
 -- p_taxis.lua: Petri's Taxis engine, modeled on the OXI One. Part of
 -- petri.lua (see that file). p_gen.lua plays it, p_pages.lua is its page.
--- The piano roll is the OXI One's Mono and Poly modes. This adds, 8 settings a tab:
---   tab 1 TRIGS   for each step of the piano roll: 1 chance  2 repeats
+-- Biblion already covers the OXI One's Mono and Poly modes. This adds, 8 settings a tab:
+--   tab 1 TRIGS   for each step of Biblion: 1 chance  2 repeats
 --                 3 condition  4 velocity  5 late
 --   tab 2 CHORD   each chord: 9 root  10 type  11 inversion  12 length
 --                 all: 13 unit  14 how many  15 strum  16 velocity
@@ -234,7 +234,7 @@ ENG.tax = {
   run = function(t, at, emit) RUN[tracks[t].tax.mode](t, tracks[t].tax, tracks[t].rt, at, emit) end,
 }
 
----------------------------------------------------------------- piano roll trigs
+---------------------------------------------------------------- Biblion trigs
 -- Conditions: always, first time only, not the first time, then "time a of
 -- every b" (1:2 2:2 1:3 2:3 3:3 1:4 2:4 3:4 4:4), and "the last condition was
 -- true" / "wasn't".
@@ -242,7 +242,7 @@ local COND = { [4] = { 1, 2 }, [5] = { 2, 2 }, [6] = { 1, 3 }, [7] = { 2, 3 }, [
   [9] = { 1, 4 }, [10] = { 2, 4 }, [11] = { 3, 4 }, [12] = { 4, 4 } }
 local last = {}         -- track -> was its last condition true
 local done = {}         -- track -> step already decided
--- called for every note the roll plays; true = this took care of it
+-- called for every note Biblion plays; true = this took care of it
 function gen_roll(t, n, v, len)
   local tr = tracks[t]
   local x = tr.tax
