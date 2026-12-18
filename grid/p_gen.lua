@@ -46,9 +46,9 @@ function gen_sound(ch, n, v, gate)
   off_n[#off_n + 1] = key
 end
 
-function drop_waiting(t)
+function drop_waiting(t, from)     -- from = only notes starting then or later
   for i = #q_ev, 1, -1 do
-    if t == nil or (q_ev[i] >> 14) & 15 == t - 1 then drop(q_at, q_ev, i) end
+    if (t == nil or (q_ev[i] >> 14) & 15 == t - 1) and (not from or q_at[i] >= from) then drop(q_at, q_ev, i) end
   end
 end
 

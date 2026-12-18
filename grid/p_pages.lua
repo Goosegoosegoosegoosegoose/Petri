@@ -18,7 +18,8 @@
 --   get(id), set(id, v)                    the value now shown / being changed
 --   top(), topkey(x, y, z), nav(dir)       rows 1-2, left / right keys
 --   pos()                                  the step that's playing, from 0, or nil
---   reroll(), state(put) }                 put(index 9-15 or 24-63, value) }
+--   clear()      optional: true if CLEAR took away something smaller
+--   reroll(), state(put) }                 put(index 9-15 or 24-99, value) }
 PAGES = {}
 gpage = nil                      -- the page on screen: "eu", "ox" or nil
 gtab, glayer = { eu = 1, ox = 1 }, 1
@@ -153,6 +154,7 @@ function gen_key(x, y, z)
   elseif x == 11 then P.reroll(); changed()
   elseif x == 12 and tr.eng then gen_print(cur); gen_open(nil)
   elseif x == 13 then
+    if P.clear and P.clear() then changed(); return end   -- a held step, a cycle
     if armed and get_time() - armed < 2 then
       note_off_all(cur)
       if tr.eng == gpage then tr.eng = nil end
@@ -207,7 +209,7 @@ end
 --   3 half of the tab (1-2)  4 pattern  5 queued pattern
 --   6 flags: 1 TEMP, 2 follows chords  7 muted
 --   16-23 the tab's 8 settings (64 added if it can go below 0)
---   9-15 and 24-63 belong to the page
+--   9-15 and 24-99 belong to the page
 local sent = {}
 function gen_state_reset() sent = {} end
 function gen_state()             -- sends up to 3 changes; true if there were any

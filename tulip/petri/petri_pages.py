@@ -130,7 +130,7 @@ def draw(p, parts):
     for i in range(8):
         if every or 16 + i in ch or 1 in ch or 3 in ch:
             box(p, m, i)
-    rest = {i for i in ch if i > 8} | ({3} & ch) | ({"main"} & parts)
+    rest = {i for i in ch if i > 8 or i in (1, 3, 4, 5)} | ({"main"} & parts)
     if every:
         p.box(0, TOP - 4, 1024, BOTTOM - TOP + 8, p.BLACK)
         m.draw(p, gx, None)

@@ -1,60 +1,90 @@
-# Petri Euclid mode (draft, after the Torso T-1)
+# The EUC page (Euclid sequencer, after the Torso T-1)
 
-Any Petri track can switch from piano roll to **Euclid**. Instead of placing notes, you set a few parameters and the track generates the rhythm and melody, T-1 style.
+Instead of placing notes, you choose how many steps there are, how many of them play, and which notes to use. The track makes the pattern.
 
-## Hardware split
-- **Encoders (T-1 knobs):** the M5Stack 8-Encoder unit on the Tulip (through the PaHub I2C multiplexer). 8 knobs, each with a push button and its own RGB light. Turn a knob to change a parameter. **Push and turn** to change its second parameter, like the T-1's secondary functions. The unit's switch flips between the two knob pages (Shape and Pitch), and the knob lights change color to show which page is active.
-- **EM-K9:** fixed performance knobs that never change job, e.g. Pulses for tracks 1–8 and swing, on their own MIDI channel.
-- **Tulip screen:** labels and values for all 8 knobs on the current page, plus the selected track's pattern drawn large.
-- **Grid:** the pattern, step edits, the pitch pool, tracks and transport, in color zones.
-- **Path:** knobs → Tulip → MIDI CCs to the grid, which runs the Euclid engine. The grid sends its state back so the Tulip screen stays in sync.
-- **Fallback:** without the Tulip, the grid's settings page can set the main values with rows used as 16-step faders.
+**Open it:** toolbar key 14 (mint). Press it again for the piano roll. Looking around changes nothing. The first time you change something, Euclid takes over the track. The mint key at the end of row 7 switches between Euclid and the piano roll. Your roll is kept.
 
-## Track modes
-- **Roll:** today's piano roll.
-- **Kit:** today's drum rows (e.g. track 6 → Gentle Wham).
-- **Euclid:** generated. Works for melodies (pitch pool + voicing) and for drums (one note, e.g. Alecto triggers on tracks 7–8).
-- **Print:** copies what a Euclid track is playing into a Roll clip, so you can hand-edit a happy accident.
+## The layout (the same on every tab)
 
-## Knob page 1: Shape (knob lights cyan)
+| Rows | What they are |
+|---|---|
+| 1–2 | The steps, 16 to a row. Left / right shows steps 33–64 |
+| 3–6 | Four settings, one per row: the bright key is the value |
+| 7 | Keys 1–8: tabs. Keys 10–16: tools |
+| 8 | The normal toolbar |
 
-| Knob | Turn | Push + turn |
-|---|---|---|
-| 1 | **Steps** 1–64 | **Division** (1/32 … 1/4, triplets) |
-| 2 | **Pulses** 0–Steps | **Rotate** (shift the start point) |
-| 3 | **Repeats** 0–15 (note repeater, ratchets on each pulse) | **Time:** gap between repeats |
-| 4 | **Pace:** repeats speed up or slow down ("bouncing ball") | — |
-| 5 | **Sustain:** note length | — |
-| 6 | **Probability:** chance each pulse plays | **Timing / swing** |
-| 7 | **Accent:** velocity variation | **Groove:** which steps get the accents |
-| 8 | **Velocity:** base velocity | — |
+1. **Change a setting:** press a key in its row. Press the same key again for 16 more. If that's too much, it goes back to 0 (or to the first 16).
+2. **Fine-tune it:** up / down changes the last setting you touched by 1.
+3. **Settings that can go below 0:** key 8 is 0.
+4. **More settings:** press the open tab again. The tab blinks white.
+5. **With the Tulip:** the 8 knobs are the tab's 8 settings. Push a knob to open that tab. Tap the TRACK box to change pages.
 
-## Knob page 2: Pitch (knob lights purple)
+## The steps (rows 1–2)
 
-| Knob | Turn | Push + turn |
-|---|---|---|
-| 1 | **Voicing:** order the pool is played in (up, down, up-down, inversions, random) | **Style:** voicing variations |
-| 2 | **Range:** how far the melody wanders, up or down | **Phrase:** shape of that movement (ramp, triangle, cadence, random) |
-| 3 | **Octave** of the pool | — |
-| 4 | **Random:** how much the track mutates each cycle | **Rate:** how often it mutates |
-| 5–8 | spare for later (Cycles, MIDI channel, CV out) | — |
+| Key looks | Meaning |
+|---|---|
+| Bright, track color | Plays |
+| Faint | Doesn't play |
+| Blinking bright | You forced it on |
+| Blinking faint | You forced it off |
+| Pale | Has settings of its own |
+| White | Playing now, or held |
 
-## Grid in Euclid mode
-- **Rows 1–2:** the pattern, up to 32 steps. Pulses in the track's color, empty steps dark, playhead white. Tap a step to force it on or off (step edit).
-- **Rows 5–7:** **pitch pool**, one octave per row (bottom = lowest), one key per scale note. Tap notes to add or remove them from the pool, like the T-1's Pitch chord. Root notes have a gold outline color when not in the pool.
-- **Row 8:** the normal toolbar (tracks, navigation, SET, play). The settings page gets **Re-roll** (new random variation; with the SET page open, a second key snaps back to the saved version), **Print to Roll**, and **Mode** (Roll / Kit / Euclid).
-- **Overview** (later): all 8 tracks' rhythms at once, one row per track.
+1. **Force a step on or off:** tap it. Tap again to give it back to Euclid.
+2. **Change one step only:** hold it and change a setting on any tab. Not possible for SHAPE, scale, root and random rate, because those belong to the whole pattern.
+3. **Undo that:** hold the step and press CLEAR.
 
-## Later
-- **Cycles:** parameter changes per loop (T-1 "Cycles", 16 cycles × 16 steps = 256 steps)
-- **Pattern banks and chaining**
-- **Conditional / fill steps**
-- **CV out per Euclid track through the Tulip:** Alecto triggers, Gentle Wham, pitch CV to the Hades
+## The tabs (row 7)
 
-## Build order
-1. Rhythm only on the grid: Steps, Pulses, Rotate, the pattern rows, one note per track. Ready for the Alecto and Gentle Wham.
-2. Tulip: read the 8 encoders, send them as CCs, show labels and values on the screen.
-3. Repeats, Time, Pace, Sustain, Probability, Accent.
-4. Pitch page: pool on the grid, Voicing, Range/Phrase.
-5. Random, re-roll, Print to Roll, Overview.
-6. Cycles.
+| Key | Tab | Rows 3, 4, 5, 6 | Pressed again |
+|---|---|---|---|
+| 1 cyan | SHAPE | steps, pulses, rotate, division | length, retrigger |
+| 2 orange | REPEAT | repeats, time between them, pace, louder / softer | |
+| 3 lime | GROOVE | velocity, accent, groove, sustain | timing (swing), delay, chance |
+| 4 purple | PITCH | the note pool | transpose, harmony, scale, root |
+| 5 magenta | VOICE | voicing, style, range, phrase | phrase time |
+| 6 red-pink | RANDOM | rate, velocity, sustain, repeats | time, voicing, range, pitch |
+| 7 gold | CYCLES | see below | |
+| 8 blue | PATTERN | see below | |
+
+- **Division, time:** keys 1–7 are 1/1 to 1/64. Keys 11–15 are triplets.
+- **Groove:** keys 1–4 are drum feels. Keys 9–12 are falling, V, wave and beat.
+- **Style:** keys 1–3 play the whole chord (still, ramp, climb). Keys 9–11 play one note at a time (still, arpeggio, climb).
+- **Phrase:** keys 1–4 are chord moves. Keys 9–12 are saw, triangle, wave and pulse. Range says how far it goes.
+- **Random:** 0 in a row means that setting isn't random. The pattern of changes repeats until you press RE-ROLL, or turn up the rate.
+
+**PITCH, the pool:** each row is an octave, low at the bottom. Each key is a note of the scale. The first key is the root. Press to add or remove notes. Up / down shows other octaves. On the drum-kit track, the third row from the top of the pool is the kit's sounds.
+
+**CYCLES:** the pattern can be different each time around.
+
+1. Row 4: how many cycles (1–16).
+2. Row 3: press a cycle. Now every change, on any tab, goes into that cycle only. The empty steps turn gold to remind you.
+3. Press it again to change all cycles again.
+4. CLEAR empties the picked cycle.
+
+**PATTERN:** 16 memories of all 8 tracks' Euclid and OXI settings. Piano rolls aren't part of them.
+
+1. Row 3: load. While playing, it waits for the next bar.
+2. Row 4: save. If the pattern is in use, press twice.
+3. Row 5: add a pattern to the chain. The chain plays one pattern per bar. It isn't saved when you switch the grid off.
+4. Row 6: the chain. The red key 16 clears it.
+
+## The tools (row 7)
+
+| Key | Tool |
+|---|---|
+| 10 yellow | TEMP: hold it, change things, let go and they go back |
+| 11 pink | RE-ROLL the random pattern |
+| 12 peach | PRINT: writes the pattern into the piano roll so you can edit it. Undo brings the old roll back |
+| 13 red | CLEAR: press twice to start the page over |
+| 14 purple | FOLLOW the OXI chord track |
+| 16 mint | Euclid on / off |
+
+## Not the same as the T-1
+
+- 8 tracks, not 16. No effects or CC tracks, and no Wi-Fi.
+- The amounts behind accent, groove, pace, phrase and random are our own, so they won't sound identical.
+- Retrigger only restarts the arpeggio, phrase and random pattern.
+- PRINT rounds to 16ths, so fast repeats and swing are lost.
+
+Checked on a computer only, not on the real grid or Tulip yet.
