@@ -81,7 +81,7 @@ function gen_set(id, v)
   if not d then return end
   gsel = id
   v = clamp(v, d[1], d[2])
-  if v ~= P.get(id) then P.set(id, v); changed() end
+  P.set(id, v); changed()
 end
 function gen_knob(i, d)
   local id = (gtab[gpage] - 1) * 8 + i
@@ -120,6 +120,7 @@ function gen_key(x, y, z)
   elseif x == 11 then P.reroll(); changed()
   elseif x == 12 and tr.eng then gen_print(cur); gen_open(nil)
   elseif x == 13 then
+    if P.clear and P.clear() then changed(); return end
     if armed and get_time() - armed < 2 then
       note_off_all(cur)
       if tr.eng == gpage then tr.eng = nil end
@@ -165,12 +166,20 @@ function gen_draw()
   led(15, 7, C.off)
   led(16, 7, eng == gpage and GC[gpage] or dim(GC[gpage], 0.15))
 end
+local sure, sure_at
+function pat_sure(x) return sure == x and get_time() - sure_at < 2 end
+function pat_save(x)
+  if pats[x] and not pat_sure(x) then
+    sure, sure_at = x, get_time()
+    ps("tap again to save over pattern %d", x)
+  else pat_store(x); sure = nil; ps("saved pattern %d", x) end
+end
 local sent = {}
 function gen_state_reset() sent = {}; stale = true end
 function gen_state()
   if not stale then return false end
   local P, n = page(), 0
-  if sent[0] ~= gtab[gpage] then sent = {} end
+  if sent[0] ~= gtab[gpage] and not P.keep then sent = {} end
   local function put(i, v)
     if n < 3 and sent[i] ~= v then
       sent[i] = v

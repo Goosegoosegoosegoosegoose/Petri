@@ -46,9 +46,9 @@ function gen_sound(ch, n, v, gate)
   off_n[#off_n + 1] = key
 end
 
-function drop_waiting(t)
+function drop_waiting(t, from)     -- from = only notes starting then or later
   for i = #q_ev, 1, -1 do
-    if t == nil or (q_ev[i] >> 14) & 15 == t - 1 then drop(q_at, q_ev, i) end
+    if (t == nil or (q_ev[i] >> 14) & 15 == t - 1) and (not from or q_at[i] >= from) then drop(q_at, q_ev, i) end
   end
 end
 
@@ -222,7 +222,7 @@ function save()
   roll_save()
   local a = { "1" }
   for t = 1, NT do a[#a + 1] = gen_pack(t) end
-  a[#a + 1] = ser(song)
+  a[#a + 1] = ser({ song = song, chain = chain })
   for s = 1, 16 do
     if pats[s] then
       a[#a + 1] = "P" .. s
@@ -241,7 +241,9 @@ function gen_load()
     if line == "END" then return
     elseif p then slot = {}; pats[tonumber(p)] = slot
     elseif slot then slot[#slot + 1] = line
-    elseif n == NT + 1 then song = des(line) or {}
+    elseif n == NT + 1 then
+      local d = des(line) or {}
+      song, chain = d.song or {}, d.chain or {}
     elseif n > 0 then gen_unpack(n, line)
     end
     n = n + 1

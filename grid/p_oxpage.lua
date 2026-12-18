@@ -193,7 +193,7 @@ local songs = { full = true,
       led(i, 2, i == 1 and (song_on and C.play or dim(C.play, 0.2)) or C.off)
       local used = pats[i] and 0.4 or 0.05
       led(i, 3, i == pat and GC.follow or (i == pat_next and pulse) and C.white or dim(GC.follow, used))
-      led(i, 4, dim(C.clip, pats[i] and 0.6 or 0.15))
+      led(i, 4, (pat_sure(i) and pulse) and C.white or dim(C.clip, pats[i] and 0.6 or 0.15))
       led(i, 5, s and s[1] == i and SONG or dim(SONG, used))
       led(i, 6, s and (i == s[2] and LFO or i < s[2] and dim(LFO, 0.3)) or dim(LFO, s and 0.06 or 0))
     end
@@ -204,7 +204,7 @@ local songs = { full = true,
     if y == 1 then slot = i
     elseif y == 2 then if i == 1 then song_on = not song_on end
     elseif y == 3 then pat_pick(i)
-    elseif y == 4 then pat_store(i); ps("saved pattern %d", i)
+    elseif y == 4 then pat_save(i)
     elseif y == 5 then
       if s and s[1] == i then song[slot] = nil
       elseif pats[i] then song[slot] = { i, s and s[2] or 4 } end

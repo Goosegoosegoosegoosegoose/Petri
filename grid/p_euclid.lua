@@ -14,15 +14,16 @@
 --   tab 7 CYCLES  49 how many
 -- A setting can be different in one cycle (e.cyc) or on one step (e.lock).
 
--- low, high, start value for each setting
+-- low, high, start value for each setting, and which keys it uses on a
+-- fader (see key_value in p_pages.lua)
 EP = {
-  [1] = { 1, 64, 16 }, [2] = { 0, 64, 4 }, [3] = { 0, 63, 0 }, [4] = { 1, 12, 5 },
+  [1] = { 1, 64, 16 }, [2] = { 0, 64, 4 }, [3] = { 0, 63, 0 }, [4] = { 1, 12, 5, 1 },
   [5] = { 0, 64, 0 }, [6] = { 0, 16, 0 },
-  [9] = { 0, 15, 0 }, [10] = { 1, 12, 6 }, [11] = { -7, 7, 0 }, [12] = { -7, 7, 0 },
-  [17] = { 1, 127, 95 }, [18] = { -7, 7, 0 }, [19] = { 1, 8, 1 }, [20] = { 1, 16, 6 },
+  [9] = { 0, 15, 0 }, [10] = { 1, 12, 6, 1 }, [11] = { -7, 7, 0 }, [12] = { -7, 7, 0 },
+  [17] = { 1, 127, 95 }, [18] = { -7, 7, 0 }, [19] = { 1, 8, 1, 2 }, [20] = { 1, 16, 6 },
   [21] = { -7, 7, 0 }, [22] = { 0, 15, 0 }, [23] = { 1, 16, 16 },
   [25] = { -7, 7, 0 }, [26] = { -7, 7, 0 }, [27] = { 1, 6, 2 }, [28] = { 0, 11, 0 },
-  [33] = { -7, 7, 0 }, [34] = { 1, 6, 1 }, [35] = { -7, 7, 0 }, [36] = { 1, 8, 1 },
+  [33] = { -7, 7, 0 }, [34] = { 1, 6, 1, 2 }, [35] = { -7, 7, 0 }, [36] = { 1, 8, 1, 2 },
   [37] = { 1, 5, 3 },
   [41] = { 0, 15, 0 }, [42] = { -7, 7, 0 }, [43] = { -7, 7, 0 }, [44] = { -7, 7, 0 },
   [45] = { -7, 7, 0 }, [46] = { -7, 7, 0 }, [47] = { -7, 7, 0 }, [48] = { -7, 7, 0 },
@@ -46,9 +47,8 @@ for id, d in pairs(EP) do DEF[id] = d[3] end
 -- e.cyc    cycle -> { setting = value }     e.lock  step -> the same
 -- e.rnd    the random sequence, 16 steps, -7 to 7
 local function wake(e)
-  with_defaults(e.p, DEF)
-  for _, k in ipairs({ "ov", "cyc", "lock" }) do e[k] = e[k] or {} end
-  e.pool = e.pool or {}
+  e.p = with_defaults(e.p, DEF)
+  for _, k in ipairs({ "ov", "cyc", "lock", "pool", "rnd" }) do e[k] = e[k] or {} end
   return e
 end
 function eu_reroll(t)
@@ -136,8 +136,7 @@ local function chord(e, t, g, k, at)   -- at = ticks since the phrase began
   elseif kind == 1 then
     if mono then                        -- arpeggio, av notes past the chord
       local i = k % (n + av)
-      if dir < 0 then i = n + av - 1 - i end
-      a = { a[i % n + 1] + (i // n) * ns * dir }
+      a = { a[dir > 0 and i % n + 1 or n - i % n] + (i // n) * ns * dir }
     else
       invert(k % (av + 1))
     end
@@ -164,8 +163,9 @@ local function step_notes(e, m, t, at, emit)
   m.rpos = (m.rpos or -1) + 1
   local rp = m.rpos % 16
   -- the random sequence changes a little every time around
-  if rp == 0 and e.p[41] > 0 then
-    for j = 1, 16 do if random(15) <= e.p[41] then e.rnd[j] = random(-7, 7) end end
+  local rate = eu_get(e, 41, cyc)
+  if rp == 0 and rate > 0 then
+    for j = 1, 16 do if random(15) <= rate then e.rnd[j] = random(-7, 7) end end
   end
   if not eu_step_on(e, i, cyc) then return end
   local function g(id) return eu_get(e, id, cyc, i) end
@@ -173,7 +173,7 @@ local function step_notes(e, m, t, at, emit)
   local function r(id)
     local amt = g(id)
     if amt == 0 then return 0 end
-    return amt * e.rnd[(rp + id * 3) % 16 + 1] / 7
+    return amt * (e.rnd[(rp + id * 3) % 16 + 1] or 0) / 7
   end
   local k = m.pc
   m.pc = k + 1
@@ -215,7 +215,7 @@ local function step_notes(e, m, t, at, emit)
   local sus = clamp(g(20) + r(43), 0.5, 16) / 8
   local pace, ramp = 1 - g(11) * 0.07, g(12) * 5
   local pos, w = start * 2, gap
-  drop_waiting(t)                       -- a new pulse ends the last one's repeats
+  drop_waiting(t, start)                -- a new pulse ends the last one's repeats
   for rep = 0, reps do
     local v = floor(clamp(vel + ramp * rep, 1, 127))
     local len = (reps > 0) and w or half
@@ -237,10 +237,15 @@ ENG.eu = {
   end,
   run = function(t, at, emit)
     local e, m = tracks[t].eu, tracks[t].rt
-    if not m.n then m.n, m.idx, m.cycle, m.pc, m.t0 = -1, -1, 0, 0, at end
-    local n = at * 2 // DIV[eu_get(e, 4, m.cycle + 1)]
-    if n == m.n then return end
-    m.n, m.idx = n, m.idx + 1
+    local d = DIV[eu_get(e, 4, (m.cycle or 0) + 1)]
+    local n = at * 2 // d
+    if n == (at * 2 - 2) // d then return end        -- not the start of a step
+    if not m.idx then
+      -- switched on: from step 1 on a bar line, else in step with the song
+      m.cycle, m.pc, m.t0 = 0, 0, at
+      m.idx = (at % 96 == 0) and -1 or n % eu_loop(e, 1) - 1
+    end
+    m.idx = m.idx + 1
     if m.idx >= eu_loop(e, m.cycle + 1) then
       m.idx, m.cycle = 0, (m.cycle + 1) % e.p[49]
     end

@@ -3,14 +3,18 @@
 -- The grid holds the patterns, draws the piano roll and sends MIDI notes
 -- over USB. Track 1 plays on MIDI channel 1, track 2 on channel 2, etc.
 --
--- FILES: Petri is split into six files so each fits the 32 KB upload
--- limit. Upload all six, then run first("petri.lua") once.
+-- FILES: Petri is split into parts so each fits the 32 KB upload limit.
+-- Upload them all, then run first("petri.lua") once.
 --   petri.lua   this file: starts everything
 --   p_conf.lua  settings and colors (edit this one)
 --   p_core.lua  engine: notes, clock, saving, undo, clip tools, tempo
 --   p_draw.lua  drawing
 --   p_keys.lua  what every key does
 --   p_link.lua  the link to the Tulip's screen and knobs (optional)
+--   The generators (optional; Petri works without them):
+--   p_gen.lua, p_pages.lua      what both need: timing, patterns, page layout
+--   p_euclid.lua, p_eupage.lua  EUC, a Euclid sequencer after the Torso T-1
+--   p_oxi.lua, p_oxpage.lua     OXI, after the OXI One
 --
 -- COLOR ZONES: every kind of control has its own color, so you can find a
 -- whole group at a glance instead of memorizing pads.
@@ -22,13 +26,13 @@
 --   row 8      toolbar:
 --     1-8      TRACKS, each in its own color (= the color of its notes).
 --              Tap the selected track again for the OVERVIEW page.
---     9        (dark gap)
+--     9        OXI page, orange ("docs/OXI Mode.md" has its keys)
 --     10-13    NAVIGATION, steel blue: left, right, down, up
 --              After left / right (or an overview jump) row 1 shows a bar
 --              map for a moment: one block per page, the one on screen is
 --              bright. After down / up column 16 shows an octave meter:
 --              lit keys from the bottom = the bottom row's octave (1-7).
---     14       (dark gap)
+--     14       EUC page, mint ("docs/Euclid Mode.md")
 --     15       SET, amber: tap to open / close the settings page
 --     16       PLAY, green: play / stop, flashes white on the beat
 --

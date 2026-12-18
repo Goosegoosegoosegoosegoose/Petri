@@ -292,7 +292,7 @@ GEN_TICK[#GEN_TICK + 1] = function()
     local h = held_n[ch]
     local x = h and tracks[ch].ox
     if x then
-      for i = #h, 1, -1 do if h[i] >> 14 < tick then table.remove(h, i) end end
+      for i = #h, 1, -1 do if ((h[i] >> 14) - tick) & 0x3ffff > 0x20000 then table.remove(h, i) end end
       local half = DIV[x.p[42]]
       if #h == 0 then held_n[ch], arp_i[ch] = nil, nil
       elseif fresh(tick, half) then

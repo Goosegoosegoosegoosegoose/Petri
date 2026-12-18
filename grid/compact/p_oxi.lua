@@ -230,7 +230,7 @@ function gen_roll(t, n, v, len)
 end
 local held_n = {}
 local arp_i = {}
-function arp_clear(ch) if ch then held_n[ch] = nil else held_n = {} end end
+function arp_clear(ch) if ch then held_n[ch], arp_i[ch] = nil, nil else held_n, arp_i = {}, {} end end
 function arp_take(ch, n, v, gate)
   local x = tracks[ch] and tracks[ch].ox
   if not x or x.p[41] == 0 then return false end
@@ -268,7 +268,7 @@ end
 local LFO = { 1536, 768, 384, 192, 96, 48, 24, 12 }
 local cc_last, hold = {}, {}
 GEN_TICK[#GEN_TICK + 1] = function()
-  local t = tick % 6 + 1
+  local t = tick % 3 + 1
   while t <= NT do
     local x = tracks[t].ox
     if x and x.p[49] > 0 then
@@ -286,7 +286,7 @@ GEN_TICK[#GEN_TICK + 1] = function()
       local v = clamp(round(x.p[53] + y * x.p[51]), 0, 127)
       if cc_last[t] ~= v then cc_last[t] = v; midi_cc(x.p[52], v, t) end
     end
-    t = t + 6
+    t = t + 3
   end
 end
 P_LOADED.oxi = true

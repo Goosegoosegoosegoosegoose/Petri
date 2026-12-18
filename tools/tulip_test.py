@@ -93,6 +93,7 @@ T.bg_roundrect = lambda x, y, w, h, r, c, f=0: d.rounded_rectangle((x, y, x + w,
 T.bg_triangle = lambda a, b, c, e, f, gg, p, fill=0: d.polygon([(a, b), (c, e), (f, gg)], fill=rgb(p))
 T.bg_line = lambda a, b, c, e, p, w=1: d.line((a, b, c, e), fill=rgb(p), width=w)
 T.bg_clear = lambda c=0: d.rectangle((0, 0, 1024, 600), fill=rgb(c))
+T.bg_circle = lambda x, y, r, c, f=0: d.ellipse((x - r, y - r, x + r, y + r), fill=rgb(c) if f else None, outline=rgb(c))
 T.ticks_ms = lambda: int(now[0] * 1000)
 T.defer = lambda f, a, ms: deferred.append([now[0] + ms / 1000, f, a])
 T.exists = os.path.exists

@@ -175,6 +175,8 @@ local s = gen_pack(4); save()
 tracks[4].ox, tracks[4].eng, pats, song = nil, nil, {}, {}
 gen_load()
 check(tracks[4].eng == "ox" and tracks[4].ox.cs[3][9] == 4 and pats[2] and song[2][2] == 2, "everything is saved and loaded")
+midi_note_on, midi_note_off = function() end, function() end   -- (don't keep a log)
+pcall(collectgarbage, "generational")   -- Lua 5.4 is very slow the other way
 -- every key on every part of every tab, playing: no errors
 start(false)
 for t = 1, 8 do tracks[t].mute = false; press(t, 8); if gpage ~= "ox" then press(K_OXI, 8) end

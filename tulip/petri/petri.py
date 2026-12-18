@@ -165,7 +165,7 @@ def from_grid(m):
         if filling is None:
             dirty.add("main")
     elif b == 0xAD:                    # a number for the EUC or OXI screen
-        if pages:
+        if pages and (m[1] or m[2]):   # 0, 0 = leftovers of the grid's clock
             pages.take(m[1], m[2])
             dirty.add("page")
     elif b == 0xBF:

@@ -29,9 +29,9 @@ function gen_sound(ch, n, v, gate)
   off_at[#off_at + 1] = tick + gate
   off_n[#off_n + 1] = key
 end
-function drop_waiting(t)
+function drop_waiting(t, from)
   for i = #q_ev, 1, -1 do
-    if t == nil or (q_ev[i] >> 14) & 15 == t - 1 then drop(q_at, q_ev, i) end
+    if (t == nil or (q_ev[i] >> 14) & 15 == t - 1) and (not from or q_at[i] >= from) then drop(q_at, q_ev, i) end
   end
 end
 local function emit(t, at, deg, v, gate)
@@ -110,9 +110,10 @@ function gen_print(t)
 end
 local function ser(v)
   if type(v) ~= "table" then return type(v) == "string" and '"' .. v .. '"' or tostring(v) end
-  local a = {}
+  local a, n = {}, #v
+  for i = 1, n do a[i] = ser(v[i]) end
   for k, x in pairs(v) do
-    if type(x) ~= "table" or next(x) ~= nil then
+    if not (math.type(k) == "integer" and k > 0 and k <= n) and (type(x) ~= "table" or next(x) ~= nil) then
       a[#a + 1] = (type(k) == "string" and k or "[" .. k .. "]") .. "=" .. ser(x)
     end
   end
@@ -186,7 +187,7 @@ function save()
   roll_save()
   local a = { "1" }
   for t = 1, NT do a[#a + 1] = gen_pack(t) end
-  a[#a + 1] = ser(song)
+  a[#a + 1] = ser({ song = song, chain = chain })
   for s = 1, 16 do
     if pats[s] then
       a[#a + 1] = "P" .. s
@@ -205,7 +206,9 @@ function gen_load()
     if line == "END" then return
     elseif p then slot = {}; pats[tonumber(p)] = slot
     elseif slot then slot[#slot + 1] = line
-    elseif n == NT + 1 then song = des(line) or {}
+    elseif n == NT + 1 then
+      local d = des(line) or {}
+      song, chain = d.song or {}, d.chain or {}
     elseif n > 0 then gen_unpack(n, line)
     end
     n = n + 1

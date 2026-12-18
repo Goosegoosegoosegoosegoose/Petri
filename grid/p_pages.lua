@@ -19,6 +19,7 @@
 --   get(id), set(id, v)                    the value now shown / being changed
 --   top(), topkey(x, y, z), nav(dir)       rows 1-2, left / right keys
 --   pos()                                  the step that's playing, from 0, or nil
+--   clear()      optional: true if CLEAR took away something smaller
 --   reroll(), state(put)                   put(index 9-15 or 24-127, value)
 --   only if it has several engines: live() = the tab that plays, switch() }
 PAGES = {}
@@ -156,6 +157,7 @@ function gen_key(x, y, z)
   elseif x == 11 then P.reroll(); changed()
   elseif x == 12 and tr.eng then gen_print(cur); gen_open(nil)
   elseif x == 13 then
+    if P.clear and P.clear() then changed(); return end   -- a held step, a cycle
     if armed and get_time() - armed < 2 then
       note_off_all(cur)
       if tr.eng == gpage then tr.eng = nil end
@@ -206,6 +208,17 @@ function gen_draw()
   led(16, 7, eng == gpage and GC[gpage] or dim(GC[gpage], 0.15))
 end
 
+---------------------------------------------------------------- patterns
+-- saves a pattern; one that's in use has to be tapped twice
+local sure, sure_at
+function pat_sure(x) return sure == x and get_time() - sure_at < 2 end
+function pat_save(x)
+  if pats[x] and not pat_sure(x) then
+    sure, sure_at = x, get_time()
+    ps("tap again to save over pattern %d", x)
+  else pat_store(x); sure = nil; ps("saved pattern %d", x) end
+end
+
 ---------------------------------------------------------------- to the Tulip
 -- Everything the Tulip's page shows, as numbers: index, value (0-127).
 --   0 tab  1 setting touched (1-8)  2 engine (0 roll, 1 Euclid, 2 OXI)
@@ -213,13 +226,14 @@ end
 --   6 flags: 1 TEMP, 2 follows chords  7 muted
 --   16-23 the tab's 8 settings (64 added if it can go below 0)
 --   9-15 and 24-127 belong to the page and its open tab. A new tab means
---   everything is sent again (both sides forget the old numbers).
+--   everything is sent again (both sides forget the old numbers), except on
+--   pages that keep the same numbers on every tab (keep = true).
 local sent = {}
 function gen_state_reset() sent = {}; stale = true end
 function gen_state()             -- sends up to 3 changes; true if there were any
   if not stale then return false end
   local P, n = page(), 0
-  if sent[0] ~= gtab[gpage] then sent = {} end
+  if sent[0] ~= gtab[gpage] and not P.keep then sent = {} end
   local function put(i, v)
     if n < 3 and sent[i] ~= v then
       sent[i] = v
