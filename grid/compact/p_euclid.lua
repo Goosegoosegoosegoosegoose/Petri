@@ -1,0 +1,198 @@
+-- p_euclid.lua: Petri's Euclid engine, modeled on the Torso T-1. Part of (compact build: comments removed; full version in the repo)
+EP = {
+  [1] = { 1, 64, 16 }, [2] = { 0, 64, 4 }, [3] = { 0, 63, 0 }, [4] = { 1, 12, 5 },
+  [5] = { 0, 64, 0 }, [6] = { 0, 16, 0 },
+  [9] = { 0, 15, 0 }, [10] = { 1, 12, 6 }, [11] = { -7, 7, 0 }, [12] = { -7, 7, 0 },
+  [17] = { 1, 127, 95 }, [18] = { -7, 7, 0 }, [19] = { 1, 8, 1 }, [20] = { 1, 16, 6 },
+  [21] = { -7, 7, 0 }, [22] = { 0, 15, 0 }, [23] = { 1, 16, 16 },
+  [25] = { -7, 7, 0 }, [26] = { -7, 7, 0 }, [27] = { 1, 6, 2 }, [28] = { 0, 11, 0 },
+  [33] = { -7, 7, 0 }, [34] = { 1, 6, 1 }, [35] = { -7, 7, 0 }, [36] = { 1, 8, 1 },
+  [37] = { 1, 5, 3 },
+  [41] = { 0, 15, 0 }, [42] = { -7, 7, 0 }, [43] = { -7, 7, 0 }, [44] = { -7, 7, 0 },
+  [45] = { -7, 7, 0 }, [46] = { -7, 7, 0 }, [47] = { -7, 7, 0 }, [48] = { -7, 7, 0 },
+  [49] = { 1, 16, 1 },
+}
+local REPS = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 32, 48, 64 }
+local GROOVES = { "9364836492648463", "9029302990293029", "9242624292426282", "9137513791375139" }
+local CADENCES = { { 0, 3, 4, 0 }, { 0, 5, 3, 4 }, { 0, 4, 5, 3 }, { 0, -1, -2, -3 } }
+local RATES = { 1536, 768, 384, 192, 96 }
+local floor, min, max, random = math.floor, math.min, math.max, math.random
+local DEF = {}
+for id, d in pairs(EP) do DEF[id] = d[3] end
+local function wake(e)
+  with_defaults(e.p, DEF)
+  for _, k in ipairs({ "ov", "cyc", "lock" }) do e[k] = e[k] or {} end
+  e.pool = e.pool or {}
+  return e
+end
+function eu_reroll(t)
+  local e = eu(t)
+  for i = 1, 16 do e.rnd[i] = random(-7, 7) end
+end
+function eu(t)
+  local tr = tracks[t or cur]
+  if not tr.eu then
+    tr.eu = { p = with_defaults({}, DEF), ov = {}, pool = { [32] = 1 }, cyc = {}, lock = {}, rnd = {} }
+    eu_reroll(t or cur)
+  end
+  return tr.eu
+end
+function eu_get(e, id, cycle, step)
+  if id == 27 then return SCALE elseif id == 28 then return ROOT end
+  local c = step and e.lock[step]
+  local v = c and c[id]
+  if v == nil and cycle then c = e.cyc[cycle]; v = c and c[id] end
+  if v == nil then v = e.p[id] end
+  return v
+end
+function eu_step_on(e, i, cycle)
+  local o = e.ov[i]
+  if o then return o == 1 end
+  return euclid(eu_get(e, 1, cycle), eu_get(e, 2, cycle), eu_get(e, 3, cycle), i)
+end
+function eu_loop(e, cycle)
+  local n, cut = eu_get(e, 1, cycle), eu_get(e, 5, cycle)
+  return cut > 0 and min(cut, n) or n
+end
+local function sorted_pool(e)
+  local a = {}
+  for k in pairs(e.pool) do a[#a + 1] = k end
+  table.sort(a)
+  return a
+end
+local function phrase(shape, rate, at)
+  local len = RATES[rate]
+  local x = (at % len) / len
+  if shape <= 4 then return CADENCES[shape][floor(x * 4) + 1] / 7 end
+  if shape == 5 then return x end
+  if shape == 6 then return x < 0.5 and x * 2 or 2 - x * 2 end
+  if shape == 7 then return math.sin(x * 6.2831853) end
+  return x < 0.5 and 0 or 1
+end
+local function chord(e, t, g, k, at)
+  local a = sorted_pool(e)
+  local n = #a
+  if n == 0 then return a end
+  local kit = KIT_TRACKS[t]
+  local ns = kit and 7 or #SCALES[SCALE].s
+  local har = g(26)
+  for i = 1, n do
+    local o, s = a[i] >> 4, a[i] & 15
+    a[i] = o * ns + min(s, ns - 1) + ((i % 2 == 0) and har or 0)
+  end
+  local v, style = g(33), g(34)
+  local av, dir = v < 0 and -v or v, v < 0 and -1 or 1
+  local mono = style > 3
+  local kind = (style - 1) % 3
+  local function invert(m)
+    for i = 1, m do
+      local j = (dir > 0) and (i - 1) % n + 1 or n - (i - 1) % n
+      a[j] = a[j] + ns * dir
+    end
+    table.sort(a)
+  end
+  if kind == 0 then
+    invert(av)
+    if mono then a = { a[k % n + 1] } end
+  elseif kind == 1 then
+    if mono then
+      local i = k % (n + av)
+      if dir < 0 then i = n + av - 1 - i end
+      a = { a[i % n + 1] + (i // n) * ns * dir }
+    else
+      invert(k % (av + 1))
+    end
+  else
+    local oct = min(av, 4)
+    if mono then
+      a = { a[k % n + 1] + (k // n % (oct + 1)) * ns * dir }
+    else
+      for i = 1, n do a[i] = a[i] + (k % (oct + 1)) * ns * dir end
+    end
+  end
+  local move = g(25) + round(g(35) * phrase(g(36), g(37), at))
+  for i = 1, #a do a[i] = a[i] + move end
+  return a
+end
+local function step_notes(e, m, t, at, emit)
+  local i, cyc = m.idx, m.cycle + 1
+  if eu_get(e, 6, cyc) == i + 1 then
+    m.pc, m.t0, m.rpos = 0, at, nil
+  end
+  m.rpos = (m.rpos or -1) + 1
+  local rp = m.rpos % 16
+  if rp == 0 and e.p[41] > 0 then
+    for j = 1, 16 do if random(15) <= e.p[41] then e.rnd[j] = random(-7, 7) end end
+  end
+  if not eu_step_on(e, i, cyc) then return end
+  local function g(id) return eu_get(e, id, cyc, i) end
+  local function r(id)
+    local amt = g(id)
+    if amt == 0 then return 0 end
+    return amt * e.rnd[(rp + id * 3) % 16 + 1] / 7
+  end
+  local k = m.pc
+  m.pc = k + 1
+  if random(16) > g(23) then return end
+  local half = DIV[g(4)]
+  local late = g(22)
+  local tm = g(21)
+  if (tm > 0 and i % 2 == 1) or (tm < 0 and i % 2 == 0) then
+    late = late + round((tm < 0 and -tm or tm) * half / 28)
+  end
+  local start = at + late
+  local tpl = g(19)
+  local acc
+  if tpl <= 4 then acc = (GROOVES[tpl]:byte(i % 16 + 1) - 48) / 4.5 - 1
+  else
+    local x = (i % 8) / 8
+    if tpl == 5 then acc = 1 - 2 * x
+    elseif tpl == 6 then acc = x < 0.5 and 1 - 4 * x or 4 * x - 3
+    elseif tpl == 7 then acc = math.cos(x * 6.2831853)
+    else acc = (i % 4 == 0) and 1 or -1 end
+  end
+  local vel = g(17) + g(18) * acc * 6 + r(42) * 6
+  local rv, rr, rp_ = round(r(46)), round(r(47)), round(r(48))
+  local notes = chord(e, t, function(id)
+    if id == 33 then return clamp(g(33) + rv, -7, 7) end
+    if id == 35 then return clamp(g(35) + rr, -7, 7) end
+    if id == 25 then return g(25) + rp_ end
+    return g(id)
+  end, k, at - m.t0)
+  local reps = REPS[clamp(g(9) + round(r(44)), 0, 15) + 1]
+  local gap = DIV[g(10)]
+  if g(45) ~= 0 then gap = max(2, round(gap * 2 ^ (r(45) / 4))) end
+  local sus = clamp(g(20) + r(43), 0.5, 16) / 8
+  local pace, ramp = 1 - g(11) * 0.07, g(12) * 5
+  local pos, w = start * 2, gap
+  drop_waiting(t)
+  for rep = 0, reps do
+    local v = floor(clamp(vel + ramp * rep, 1, 127))
+    local len = (reps > 0) and w or half
+    local gate = max(1, round(len * sus / 2))
+    for j = 1, min(6, #notes) do emit(t, floor(pos / 2), notes[j], v, gate) end
+    pos = pos + max(2, w)
+    w = w * pace
+  end
+end
+ENG.eu = {
+  get = eu,
+  wake = wake,
+  length = function(t)
+    local e, n = eu(t), 0
+    for c = 1, e.p[49] do n = n + eu_loop(e, c) * DIV[eu_get(e, 4, c)] // 2 end
+    return n
+  end,
+  run = function(t, at, emit)
+    local e, m = tracks[t].eu, tracks[t].rt
+    if not m.n then m.n, m.idx, m.cycle, m.pc, m.t0 = -1, -1, 0, 0, at end
+    local n = at * 2 // DIV[eu_get(e, 4, m.cycle + 1)]
+    if n == m.n then return end
+    m.n, m.idx = n, m.idx + 1
+    if m.idx >= eu_loop(e, m.cycle + 1) then
+      m.idx, m.cycle = 0, (m.cycle + 1) % e.p[49]
+    end
+    step_notes(e, m, t, at, emit)
+  end,
+}
+P_LOADED.euclid = true

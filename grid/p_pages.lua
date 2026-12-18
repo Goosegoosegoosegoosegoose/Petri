@@ -7,24 +7,27 @@
 --   rows 3-6   four faders, one setting each
 --   row 7      1-8 tabs (tap the open one again for its second half),
 --              10 TEMP (hold: changes are undone when you let go)
---              11 RE-ROLL  12 PRINT to the piano roll  13 CLEAR (tap twice)
+--              11 RE-ROLL (new random)  12 PRINT to the piano roll  13 CLEAR (tap twice)
 --              14 FOLLOW the chord track  16 engine ON / off
 --   row 8      the toolbar. Up / down nudge the last setting you touched.
 --
 -- A page is PAGES.xx = {
 --   eng   = number sent to the Tulip       spec = { id = { low, high, start, kind } }
---   tabs  = 8 x { c = color, layer, layer }   a layer is the id of its first
---           fader, or { draw(), key(x, y, z) } for rows 1-6 (full = true) or 3-6
+--   tabs  = 8 x { c = color, layer, layer ... }   a layer is the id of its
+--           first fader, or { draw(), key(x, y, z), nav(d) } for rows 3-6, or
+--           for rows 1-6 with full = true
 --   get(id), set(id, v)                    the value now shown / being changed
 --   top(), topkey(x, y, z), nav(dir)       rows 1-2, left / right keys
 --   pos()                                  the step that's playing, from 0, or nil
---   reroll(), state(put) }                 put(index 9-15 or 24-63, value) }
+--   reroll(), state(put)                   put(index 9-15 or 24-127, value)
+--   only if it has several engines: live() = the tab that plays, switch() }
 PAGES = {}
 gpage = nil                      -- the page on screen: "eu", "ox" or nil
 gtab, glayer = { eu = 1, ox = 1 }, 1
 gsel = nil                       -- the last setting touched
 gtemp = nil                      -- TEMP held: the settings to go back to
 local armed                      -- CLEAR tapped once
+local stale = true               -- something may be new for the Tulip
 
 function rgb(r, g, b, l) return (r << 24) | (g << 16) | (b << 8) | l end
 GC = { eu = rgb(60, 255, 150, 5), ox = rgb(255, 90, 30, 3), temp = rgb(255, 210, 0, 4),
@@ -45,7 +48,7 @@ function gen_open(p)             -- p = "eu", "ox" or nil (the piano roll)
 end
 function gen_pick_tab(i)
   if gtab[gpage] == i then
-    if gen_tab()[2] then glayer = 3 - glayer end
+    glayer = glayer % #gen_tab() + 1
   else gtab[gpage], glayer = i, 1 end
   gsel, armed = nil, nil
 end
@@ -110,7 +113,7 @@ function gen_set(id, v)
   if not d then return end
   gsel = id
   v = clamp(v, d[1], d[2])
-  if v ~= P.get(id) then P.set(id, v); changed() end
+  P.set(id, v); changed()
 end
 -- the Tulip's knobs: the 8 settings of the open tab
 function gen_knob(i, d)
@@ -162,7 +165,7 @@ function gen_key(x, y, z)
     return
   elseif x == 14 and follow_chord then
     tr.follow = not tr.follow or nil; changed()
-  elseif x == 16 then gen_switch(gpage) end
+  elseif x == 16 then if P.switch then P.switch() else gen_switch(gpage) end end
   armed = nil
 end
 
@@ -182,14 +185,16 @@ function gen_draw()
   local own = type(l) == "table"
   if not (own and l.full) then P.top() end
   if own then l.draw() else for i = 0, 3 do draw_fader(i + 3, l + i, tb.c) end end
+  local live = tracks[cur].eng == gpage and P.live and P.live()
   for i = 1, 8 do
     local t = P.tabs[i]
-    local c = dim(t.c, 0.2)
-    if t == tb then c = (glayer == 2 and pulse) and C.white or t.c end
+    local c = dim(t.c, i == live and 0.5 or 0.15)
+    if t == tb then c = (glayer > 1 and pulse) and C.white or t.c end
     led(i, 7, c)
   end
   local tr = tracks[cur]
   local eng = tr.eng
+  stale = true
   led(9, 7, C.off)
   led(10, 7, gtemp and C.white or dim(GC.temp, 0.5))
   led(11, 7, GC.roll)
@@ -204,14 +209,17 @@ end
 ---------------------------------------------------------------- to the Tulip
 -- Everything the Tulip's page shows, as numbers: index, value (0-127).
 --   0 tab  1 setting touched (1-8)  2 engine (0 roll, 1 Euclid, 2 OXI)
---   3 half of the tab (1-2)  4 pattern  5 queued pattern
+--   3 part of the tab (1-3)  4 pattern  5 queued pattern
 --   6 flags: 1 TEMP, 2 follows chords  7 muted
 --   16-23 the tab's 8 settings (64 added if it can go below 0)
---   9-15 and 24-63 belong to the page
+--   9-15 and 24-127 belong to the page and its open tab. A new tab means
+--   everything is sent again (both sides forget the old numbers).
 local sent = {}
-function gen_state_reset() sent = {} end
+function gen_state_reset() sent = {}; stale = true end
 function gen_state()             -- sends up to 3 changes; true if there were any
+  if not stale then return false end
   local P, n = page(), 0
+  if sent[0] ~= gtab[gpage] then sent = {} end
   local function put(i, v)
     if n < 3 and sent[i] ~= v then
       sent[i] = v
@@ -231,7 +239,8 @@ function gen_state()             -- sends up to 3 changes; true if there were an
     if d then put(15 + i, P.get(id) + (d[1] < 0 and 64 or 0)) end
   end
   P.state(put)
-  return n > 0
+  stale = n > 0
+  return stale
 end
 
 P_LOADED.pages = true

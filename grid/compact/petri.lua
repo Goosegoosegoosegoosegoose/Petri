@@ -36,12 +36,23 @@ for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
   end
   pcall(collectgarbage)
 end
+local function extra(part)
+  local ok, err = pcall(run, "p_" .. part .. ".lua")
+  if not ok and P_LOADED.gen then print("petri: no p_" .. part .. ".lua " .. tostring(err or "")) end
+  pcall(collectgarbage)
+  return ok and P_LOADED[part]
+end
+if extra("gen") and extra("pages") then
+  if extra("euclid") then extra("eupage") end
+  if extra("oxi") then extra("oxpage") end
+end
 if not pcall(run, "p_link.lua") or not P_LOADED.link then
   link_note, link_step = nil, nil
   print("petri: no p_link.lua, so no Tulip screen or knobs")
 end
 pcall(collectgarbage)
 load_pattern()
+if gen_load then gen_load() end
 clamp_view()
 grid_intensity(BRIGHTNESS)
 blinker = metro.init(function()

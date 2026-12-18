@@ -25,10 +25,15 @@ local function link_tick()
   end
   if stepped then
     stepped = false
-    if playing then midi_cc(117, gstep % tracks[cur].len, 16) end
+    if playing then
+      local s = gstep % tracks[cur].len
+      if gpage then s = PAGES[gpage].pos() or 127 end
+      midi_cc(117, s, 16)
+    end
     return
   end
   if playing and tick % 6 == 0 then return end
+  if gpage and gen_state() then return end
   if link_dirty or cur ~= dtrack then
     link_dirty = false
     dtrack, dkey, dcount, dumping = cur, nil, 0, true
@@ -52,6 +57,7 @@ local function hello(v)
   heard = get_time()
   if v == 1 or not link_on then
     resend_state()
+    if gen_state_reset then gen_state_reset() end
     link_dirty = true
   end
   midi_cc(50, LINK_VER, 16)
@@ -98,7 +104,11 @@ local function from_tulip(cc, v)
   if cc ~= 51 and not KNOB[cc] then return end
   if held and cc ~= 52 and not (cc == 51 and v == 1) then return end
   if cc == 51 then
-    if ACTION[v] then ACTION[v]() end
+    if ACTION[v] then ACTION[v]()
+    elseif v == 9 and gen_open then
+      gen_open((not gpage and PAGES.eu) and "eu" or (gpage ~= "ox" and PAGES.ox) and "ox" or nil)
+    elseif gpage and v > 10 and v < 19 then gen_pick_tab(v - 10) end
+  elseif gpage and not settings and not overview then gen_knob(cc - 51, v - 64)
   else
     KNOB[cc](v - 64)
   end

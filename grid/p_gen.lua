@@ -140,9 +140,10 @@ end
 -- Settings are written as small Lua tables. Start values aren't written.
 local function ser(v)
   if type(v) ~= "table" then return type(v) == "string" and '"' .. v .. '"' or tostring(v) end
-  local a = {}
+  local a, n = {}, #v
+  for i = 1, n do a[i] = ser(v[i]) end
   for k, x in pairs(v) do
-    if type(x) ~= "table" or next(x) ~= nil then
+    if not (math.type(k) == "integer" and k > 0 and k <= n) and (type(x) ~= "table" or next(x) ~= nil) then
       a[#a + 1] = (type(k) == "string" and k or "[" .. k .. "]") .. "=" .. ser(x)
     end
   end

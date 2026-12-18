@@ -1,0 +1,194 @@
+-- oxi_test.lua: checks the OXI page (p_oxpage.lua) and its engine (p_oxi.lua)
+-- with real key presses. Run like sim_test.lua, which its fake grid comes from.
+local f = io.open("tools/sim_test.lua"); local src = f:read("a"); f:close()
+src = src:sub(1, src:find("\n%-+ editing")) .. [[
+return press, down, up, color, rgb, check, function() return fails, checks end]]
+local press, down, up, color, rgb, check, result = load(src, "=fake")()
+
+local function notes(ticks)      -- plays and returns { tick, note, velocity, channel }
+  local log, offs = {}, 0
+  midi_note_on = function(n, v, ch) log[#log + 1] = { tick, n, v, ch } end
+  midi_note_off = function() offs = offs + 1 end
+  start(false)
+  for _ = 1, ticks do clock_tick() end
+  stop()
+  return log, offs
+end
+local function tabkey(i, part)
+  if gtab.ox ~= i then press(i, 7) end
+  while glayer ~= (part or 1) do press(i, 7) end
+end
+local function value(id) return PAGES.ox.get(id) end
+
+press(K_OXI, 8)
+check(gpage == "ox" and tracks[1].ox == nil and tracks[1].eng == nil, "the OXI key opens the page and changes nothing")
+check(color(1, 7) == rgb(PAGES.ox.tabs[1].c), "the open tab is bright")
+
+-- TRIGS on the piano roll
+set_note(1, 0, 14, 1, 100); set_note(1, 4, 14, 2, 100)
+press(5, 1)                          -- pick step 5
+press(4, 4)                          -- 4 repeats
+check(value(2) == 4 and tracks[1].ox.trg[4][2] == 4 and tracks[1].eng == nil, "trig repeats set on step 5, the roll still plays")
+check(color(5, 1) ~= rgb(TRACK_RGB[1]), "a step with a trig setting has its own color")
+local log, offs = notes(96)
+check(#log == 5 and log[2][1] == 24 and log[3][1] == 25 and offs == 5, "step 5 repeats 4 times (" .. #log .. " notes, " .. offs .. " ends)")
+press(1, 4); press(4, 5)             -- 1 repeat, condition 4 = first of every 2
+log = notes(192)
+check(#log == 3, "a 1-of-2 condition plays every other time (" .. #log .. ")")
+press(2, 5); check(#notes(192) == 3, "first time only")
+press(3, 5); check(#notes(192) == 3, "not the first time")
+press(1, 5); press(8, 3)
+check(value(1) == 8, "chance 8 of 16")
+local n = #notes(96 * 40)
+check(n > 45 and n < 75, "half the notes of that step play (" .. n .. " of 80)")
+press(16, 3); press(6, 6) ; press(13, 6)
+check(value(4) == 5, "velocity + 5")
+check(notes(48)[2][3] == 127, "which makes it louder")
+tabkey(1, 2); press(4, 3)
+check(value(5) == 3 and notes(48)[2][1] == 27, "late by 3 ticks")
+press(K_NAV_U, 8); check(value(5) == 4, "up nudges the last setting")
+tracks[1].ox = nil
+
+-- CHORD
+tabkey(2); down(3, 1); up(3, 1)
+check(tracks[1].eng == nil, "picking a chord doesn't switch the engine")
+press(8, 3)                          -- key 8 = degree 7
+check(value(9) == 7 and tracks[1].eng == "ox" and tracks[1].ox.mode == 2, "setting a chord's root makes CHORD play")
+log, offs = notes(96 * 4)
+check(#log == 12 and offs == 12, "4 chords of 3 notes (" .. #log .. ")")
+check(log[1][1] == 0 and log[4][1] == 96, "a bar each")
+press(2, 4); check(#notes(96 * 4) == 13, "chord 3 is now a 7th")
+press(9, 5); check(value(11) == 1, "inversion 1")
+tabkey(2, 2); press(3, 5); check(value(15) == 2, "strum 2")
+log = notes(90); check(log[2][1] == 2 and log[3][1] == 4, "strummed notes follow 2 ticks apart")
+
+-- FOLLOW: track 2's notes move to the chord
+press(2, 8)
+check(cur == 2 and gpage == "ox", "another track keeps the page open")
+press(14, 7); check(tracks[2].follow, "follow on")
+tabkey(4); press(1, 7 - 1); press(1, 6)
+check(tracks[2].eng == nil or tracks[2].ox.mode == 4, "stochastic")
+local x2 = ox(2); x2.mode = 4; tracks[2].eng = "ox"; x2.w = { [2] = 4 }
+log = notes(90)
+local bad = 0
+for _, e in ipairs(log) do if e[4] == 2 and e[1] > 0 then
+  local pc = e[2] % 12; if pc ~= 0 and pc ~= 3 and pc ~= 7 then bad = bad + 1 end end end
+check(bad == 0, "track 2 only plays notes of track 1's chord (" .. bad .. " others)")
+press(14, 7); tracks[1].mute = true
+
+-- STOCH
+check(gtab.ox == 4, "still on STOCH")
+x2.w = { 0, 0, 0, 0, 0, 0, 0 }
+press(3, 4); check(x2.w[3] == 3, "note 3 comes up 3 of 4")
+tabkey(4, 2); press(1, 3); press(1, 4)
+check(value(25) == 0 and value(26) == 0, "no changes")
+press(11, 7)
+local a, b = notes(400), notes(400)
+local same = #a == #b
+for i = 1, math.min(#a, #b) do same = same and a[i][1] == b[i][1] and a[i][2] == b[i][2] end
+check(same and #a > 4, "with changes at 0 the loop repeats exactly (" .. #a .. " notes)")
+for _, e in ipairs(a) do same = same and e[2] % 12 == 3 end
+check(same, "only the one note with a chance")
+
+-- MULTI, on the drum kit
+tracks[2].mute = true
+press(6, 8); tabkey(3)
+press(1, 6); press(5, 6); press(3, 4)
+check(tracks[6].ox.mode == 3 and tracks[6].ox.lb[1] == 17 and tracks[6].ox.lb[3] == 4, "taps set lane steps")
+log = notes(96)
+check(#log == 3 and log[1][2] == 36 and log[2][2] == 38, "lane 1 = kit voice A, lane 3 = C")
+tabkey(3, 2); press(3, 1); check(ox_lane3 == 3, "pick lane 3")
+press(4, 3); press(6, 4)
+check(value(18) == 4 and value(19) == 6, "lane 3: 4 steps of 1/32")
+check(#notes(96) == 2 + 8, "it runs at its own length and speed")
+tabkey(3, 3); press(3, 4); check(value(23) == 3, "Euclidean fill")
+press(11, 1); check(tracks[6].ox.ln[3].m, "lane 3 muted")
+check(#notes(96) == 2, "and silent")
+
+-- MATRIX
+tracks[6].mute = true
+press(3, 8); tabkey(5)
+press(1, 2); press(5, 6)
+check(tracks[3].ox.mode == 5 and tracks[3].ox.mv[1][1] == 1 and tracks[3].ox.mv[1][5] == 1, "trigs on")
+press(2, 1); press(5, 4); check(tracks[3].ox.mv[2][5] == 2, "note lane")
+press(5, 4); check(tracks[3].ox.mv[2][5] == 7, "tap again = 5 notes up")
+log = notes(96)
+check(#log == 2 and log[2][2] > log[1][2], "two notes, the second higher")
+tabkey(5, 2); press(3, 3); check(value(34) == 3, "note lane 3 steps long")
+press(1, 1); check(value(34) == 16, "the trig lane keeps its own")
+press(11, 7); check(next(tracks[3].ox.mv[1]) ~= nil, "re-roll")
+for d = 1, 4 do
+  ox_setsub(tracks[3].ox.ml, 2, 36, d)
+  for at = 0, 200 do local s = mx_step(tracks[3].ox, 2, at); if s < 1 or s > 3 then check(false, "direction " .. d .. " stays inside") end end
+end
+
+-- ARP and LFO on a piano roll
+press(1, 8)
+tracks[1].ox, tracks[1].eng, tracks[1].mute, tracks[3].mute, tracks[6].mute = nil, nil, nil, true, true
+tracks[1].notes = {}
+for _, d in ipairs({ 14, 16, 18 }) do set_note(1, 0, d, 16, 100) end
+if gpage ~= "ox" then press(K_OXI, 8) end
+tabkey(6); press(2, 3)
+check(value(41) == 1 and tracks[1].eng == nil, "arp up, the roll still plays")
+log, offs = notes(96)
+check(#log == 16 and offs == 16, "a held chord becomes 16ths (" .. #log .. "/" .. offs .. ")")
+check(log[1][2] < log[2][2] and log[2][2] < log[3][2] and log[4][2] == log[1][2], "going up")
+press(2, 5); log = notes(96); check(log[4][2] == log[1][2] + 12, "2 octaves")
+press(7, 3); check(#notes(12) == 12, "whole chord each time")
+press(1, 3); check(#notes(96) == 3, "arp off")
+tabkey(7); press(2, 3)
+local seen = {}
+midi_cc = function(c, v, ch) if c == 74 and ch == 1 then seen[v] = true end end
+notes(192); local k = 0 for _ in pairs(seen) do k = k + 1 end
+check(k > 10, "the LFO moves CC 74 (" .. k .. " values)")
+press(1, 3)
+
+-- patterns and song
+tabkey(8)
+press(1, 4); check(pats[1] and pat == 1, "pattern 1 saved")
+tracks[1].mute = nil
+tabkey(2); press(4, 3); tabkey(8); press(2, 4)
+press(1, 1); press(1, 5); press(1, 6); press(2, 1); press(2, 5); press(2, 6)
+check(song[1][1] == 1 and song[1][2] == 1 and song[2][1] == 2 and song[2][2] == 2, "two song slots")
+press(1, 2); check(song_on, "song on")
+notes(97); check(pat == 2, "bar 2 plays pattern 2")
+press(1, 2)
+press(1, 3); check(pat == 1 and tracks[1].eng == nil, "loading pattern 1 gives track 1 back to the roll")
+start(false); for _ = 1, 10 do clock_tick() end
+press(2, 3); check(pat == 1 and pat_next == 2, "while playing it waits for the bar")
+for _ = 1, 96 do clock_tick() end; check(pat == 2, "and then changes"); stop()
+
+-- tools
+tabkey(2)
+local before = value(9)
+down(10, 7); press(7, 3); check(value(9) ~= before, "TEMP: changed"); up(10, 7)
+check(value(9) == before, "and back when you let go")
+press(12, 7)
+local c = 0 for _ in pairs(tracks[1].notes) do c = c + 1 end
+check(gpage == nil and tracks[1].eng == nil and c >= 12, "PRINT writes the chords into the piano roll (" .. c .. " notes)")
+press(K_OXI, 8); press(13, 7); check(tracks[1].ox, "one tap on CLEAR does nothing"); press(13, 7)
+check(tracks[1].ox == nil, "two taps clear it")
+
+-- saving
+press(4, 8); tabkey(2); press(3, 1); press(5, 3)
+local s = gen_pack(4); save()
+tracks[4].ox, tracks[4].eng, pats, song = nil, nil, {}, {}
+gen_load()
+check(tracks[4].eng == "ox" and tracks[4].ox.cs[3][9] == 4 and pats[2] and song[2][2] == 2, "everything is saved and loaded")
+-- every key on every part of every tab, playing: no errors
+start(false)
+for t = 1, 8 do tracks[t].mute = false; press(t, 8); if gpage ~= "ox" then press(K_OXI, 8) end
+  if overview then press(1, 1); press(K_OXI, 8) end
+  for i = 1, 8 do for part = 1, #PAGES.ox.tabs[i] do
+    tabkey(i, part)
+    for y = 1, 6 do for x = 1, 16 do press(x, y); if x % 3 == 0 then clock_tick() end end end
+    for x = 10, 13 do press(x, 8) end
+    gen_knob(3, 1); gen_knob(6, -1)
+    midi_tx = function() end; for _ = 1, 60 do draw(); gen_state() end
+  end end end
+for _ = 1, 800 do clock_tick() end
+stop()
+check(true, "no errors")
+local fails, checks = result()
+print(checks .. " checks, " .. fails .. " failed")
+os.exit(fails == 0 and 0 or 1)

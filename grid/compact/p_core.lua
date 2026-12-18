@@ -342,23 +342,30 @@ local function do_step()
   end
   for t = 1, NT do
     local tr = tracks[t]
-    if not tr.mute then
+    if not tr.mute and not tr.eng then
       local notes = tr.notes
       local base = (gstep % tr.len) << 7
       for d = 0, 127 do
         local v = notes[base | d]
         if v then
           local n = note_for(t, d)
-          if n then play_note(n, v >> 8, t, gstep + (v & 255)) end
+          if n and not (gen_roll and gen_roll(t, n, v >> 8, v & 255)) then
+            play_note(n, v >> 8, t, gstep + (v & 255))
+          end
         end
       end
     end
   end
-  if link_step then link_step() end
-  draw()
 end
 function clock_tick()
-  if tick % 6 == 0 then do_step() end
+  local step = tick % 6 == 0
+  if next_bar and tick % 96 == 0 then next_bar() end
+  if step then do_step() end
+  if gen_tick then gen_tick() end
+  if step then
+    if link_step then link_step() end
+    draw()
+  end
   tick = tick + 1
 end
 clk = metro.init(function()
@@ -420,7 +427,7 @@ function resend_state() last_state = {} end
 function send_state()
   if not STATE_OUT then return end
   sent = 0
-  local page = settings and 1 or (overview and 2 or 0)
+  local page = settings and 1 or (overview and 2 or (gpage and 2 + PAGES[gpage].eng or 0))
   state_cc(100, SCALE); state_cc(101, ROOT); state_cc(102, cur)
   state_cc(103, page); state_cc(104, zoom_i)
   state_cc(105, BPM // 128); state_cc(106, BPM % 128)

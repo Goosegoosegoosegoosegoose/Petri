@@ -20,9 +20,14 @@ local function draw_toolbar()
     if t == cur and pulse then c = C.white end
     led(t, 8, c)
   end
-  led(9, 8, C.off)
+  for x, p in pairs({ [K_OXI] = "ox", [K_EUC] = "eu" }) do
+    local c = C.off
+    if PAGES and PAGES[p] then
+      c = (gpage == p) and GC[p] or dim(GC[p], tracks[cur].eng == p and 0.5 or 0.15)
+    end
+    led(x, 8, c)
+  end
   for x = K_NAV_L, K_NAV_U do led(x, 8, C.nav) end
-  led(14, 8, C.off)
   led(K_SET, 8, settings and C.set_on or C.set)
   local pc = dim(C.play, 0.35)
   if playing then
@@ -209,6 +214,7 @@ function draw()
         draw_cue(roll_buf, TRACK_RGB[cur])
         for x = 1, COLS do led(x, 1, roll_buf[kid(x, 1)]) end
       end
+    elseif gpage then gen_draw()
     else
       draw_roll()
     end

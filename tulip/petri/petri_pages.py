@@ -4,7 +4,9 @@
 #
 # A screen is a module with:
 #   TITLE, COLOR
-#   TABS    8 x (name, color, 8 setting names or None, first-half name, second-half name)
+#   TABS    8 x (name, color, 8 setting names (None = no such setting))
+#   here(tab, i, part)  optional: is setting i on the grid's faders now?
+#                      Without it: the first 4 in part 1, the others in part 2
 #   value(tab, i, v)   what setting i (0-7) shows for the number v
 #   bar(tab, i)        (lowest, highest) of setting i, for its level bar
 #   draw(p, gx, parts) the middle of the screen, y 136 to 404. parts = which
@@ -33,6 +35,8 @@ def mod(n):
 def take(i, v):
     """A number from the grid. Runs in the MIDI callback, so it's quick."""
     if gx.get(i) != v:
+        if i == 0:
+            gx.clear()
         gx[i] = v
         changed.add(i)
 
@@ -94,7 +98,7 @@ def box(p, m, i):
     c = p.col(t[1])
     v = G(16 + i)
     lo, hi = m.bar(tab, i)
-    here = t[3 if i < 4 else 4] and G(3, 1) == (1 if i < 4 else 2)
+    here = m.here(tab, i, G(3, 1)) if hasattr(m, "here") else G(3, 1) == (1 if i < 4 else 2)
     p.box(x + 4, y, 120, 8 if here else 2, c)
     if G(1) == i + 1:
         tulip.bg_rect(x + 2, y + 10, 124, 106, p.WHITE)

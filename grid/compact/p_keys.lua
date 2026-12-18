@@ -9,6 +9,9 @@ function select_track(t)
   cur = t; held = nil; cue = nil
   view_deg = tracks[cur].view
   clamp_view()
+  local e = tracks[t].eng
+  if e and PAGES and PAGES[e] and gpage ~= e then gen_open(e) end
+  gsel = nil
 end
 local function toolbar(x)
   local page = COLS * zoom()
@@ -20,6 +23,13 @@ local function toolbar(x)
       select_track(x)
       info()
     end
+  elseif x == K_EUC or x == K_OXI then
+    if gen_open then
+      local p = (x == K_EUC) and "eu" or "ox"
+      gen_open(gpage ~= p and p or nil)
+    end
+  elseif gpage and not settings and x >= K_NAV_L and x <= K_NAV_U then
+    gen_nav(x)
   elseif x == K_NAV_L or x == K_NAV_R then
     if not held then
       view_step = view_step + ((x == K_NAV_R) and 1 or -1) * page
@@ -118,6 +128,7 @@ event_grid = function(x, y, z)
     draw()
     return
   end
+  if gpage then gen_key(x, y, z); draw(); return end
   local tr = tracks[cur]
   local zm = zoom()
   local k = kid(x, y)

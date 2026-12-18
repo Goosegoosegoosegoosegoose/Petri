@@ -13,16 +13,16 @@
 --   tab 6 ARP     41 pattern  42 rate  43 octaves  44 gate
 --   tab 7 LFO     49 shape  50 rate  51 depth  52 CC number  53 center
 --   tab 8 SONG    57 slot  58 pattern  59 bars
-OP = {   -- low, high, start value
+OP = {   -- low, high, start value, kind (1 = note lengths)
   [1] = { 1, 16, 16 }, [2] = { 1, 8, 1 }, [3] = { 1, 14, 1 }, [4] = { -7, 7, 0 }, [5] = { 0, 5, 0 },
   [9] = { 0, 7, 1 }, [10] = { 1, 10, 1 }, [11] = { -3, 3, 0 }, [12] = { 1, 8, 1 },
-  [13] = { 1, 12, 1 }, [14] = { 1, 16, 4 }, [15] = { 0, 7, 0 }, [16] = { 1, 127, 95 },
-  [17] = { 1, 8, 1 }, [18] = { 1, 16, 16 }, [19] = { 1, 12, 5 }, [20] = { 1, 16, 16 },
+  [13] = { 1, 12, 1, 1 }, [14] = { 1, 16, 4 }, [15] = { 0, 7, 0 }, [16] = { 1, 127, 95 },
+  [17] = { 1, 8, 1 }, [18] = { 1, 16, 16 }, [19] = { 1, 12, 5, 1 }, [20] = { 1, 16, 16 },
   [21] = { 1, 8, 1 }, [22] = { 1, 127, 95 }, [23] = { 0, 16, 0 },
-  [25] = { 0, 15, 2 }, [26] = { 0, 15, 4 }, [27] = { 1, 4, 1 }, [28] = { 1, 12, 5 },
-  [29] = { 1, 12, 4 }, [30] = { 1, 16, 8 }, [31] = { 1, 16, 6 }, [32] = { 0, 15, 3 },
-  [33] = { 1, 8, 1 }, [34] = { 1, 16, 16 }, [35] = { 1, 12, 5 }, [36] = { 1, 4, 1 }, [37] = { 0, 16, 0 },
-  [41] = { 0, 6, 0 }, [42] = { 1, 12, 5 }, [43] = { 1, 4, 1 }, [44] = { 1, 16, 6 },
+  [25] = { 0, 15, 2 }, [26] = { 0, 15, 4 }, [27] = { 1, 4, 1 }, [28] = { 1, 12, 5, 1 },
+  [29] = { 1, 12, 4, 1 }, [30] = { 1, 16, 8 }, [31] = { 1, 16, 6 }, [32] = { 0, 15, 3 },
+  [33] = { 1, 8, 1 }, [34] = { 1, 16, 16 }, [35] = { 1, 12, 5, 1 }, [36] = { 1, 4, 1 }, [37] = { 0, 16, 0 },
+  [41] = { 0, 6, 0 }, [42] = { 1, 12, 5, 1 }, [43] = { 1, 4, 1 }, [44] = { 1, 16, 6 },
   [49] = { 0, 6, 0 }, [50] = { 1, 8, 5 }, [51] = { 1, 127, 63 }, [52] = { 1, 127, 74 }, [53] = { 1, 127, 63 },
   [57] = { 1, 16, 1 }, [58] = { 0, 16, 0 }, [59] = { 1, 16, 4 },
 }
@@ -47,12 +47,12 @@ local function wake(x)
   with_defaults(x.p, DEF)
   return x
 end
+function ox_new()
+  return wake({ mode = 4, w = { 4, 0, 2, 0, 3, 0, 1 }, cs = { {}, { [9] = 6 }, { [9] = 4 }, { [9] = 5 } } })
+end
 function ox(t)
   local tr = tracks[t or cur]
-  if not tr.ox then
-    tr.ox = wake({ mode = 4, w = { 4, 0, 2, 0, 3, 0, 1 },
-      cs = { {}, { [9] = 6 }, { [9] = 4 }, { [9] = 5 } } })
-  end
+  if not tr.ox then tr.ox = ox_new() end
   return tr.ox
 end
 -- a setting of one step, chord or lane
@@ -61,6 +61,11 @@ function ox_sub(tbl, i, id)
   local v = s and s[id]
   if v == nil then return DEF[id] end
   return v
+end
+function ox_setsub(tbl, i, id, v)
+  local s = tbl[i] or {}
+  s[id] = v ~= DEF[id] and v or nil
+  tbl[i] = next(s) and s or nil
 end
 
 ---------------------------------------------------------------- chords
@@ -75,7 +80,7 @@ function follow_chord(t, deg)
   end
   return deg
 end
-local function play_chord(t, x, i, at, ticks, emit)
+function ox_chord(t, x, i, at, ticks, emit)
   local root = ox_sub(x.cs, i, 9)
   if root == 0 then return end
   local ns = KIT_TRACKS[t] and 7 or #SCALES[SCALE].s
@@ -115,20 +120,25 @@ local function pick_div(x)
 end
 -- one event: length index | (scale step + 1) << 4, 0 for a rest
 local function event(x) return pick_div(x) | ((random(15) > x.p[32]) and (pick_note(x) + 1) << 4 or 0) end
-function ox_reroll(t)
-  local x = ox(t)
-  if x.mode == 5 then
-    local l = ox_lane5
-    local r, v = MX[l], {}
-    for s = 1, 16 do v[s] = random(r[1], r[2]) end
-    x.mv[l] = v
-  else
-    for i = 1, 16 do x.buf[i] = event(x) end
-  end
-end
+function ox_event(x, i) x.buf[i] = event(x) end
 
 ---------------------------------------------------------------- matrix
-ox_lane5 = 1
+ox_lane5, ox_lane3 = 1, 1      -- the matrix / drum lane being edited
+-- RE-ROLL on a tab: new random chords, drum lane, notes or matrix lane
+function ox_reroll(x, tab)
+  if tab == 2 then
+    for i = 1, x.p[14] do x.cs[i] = { [9] = random(7), [10] = random(3) } end
+  elseif tab == 3 then
+    local b = 0
+    for s = 0, 15 do if random(16) <= (s % 4 == 0 and 8 or 4) then b = b | 1 << s end end
+    x.lb[ox_lane3] = b
+  elseif tab == 4 then for i = 1, 16 do ox_event(x, i) end
+  elseif tab == 5 then
+    local r, v = MX[ox_lane5], {}
+    for s = 1, 16 do v[s] = random(r[1], r[2]) end
+    x.mv[ox_lane5] = v
+  end
+end
 -- the value of matrix lane l at this tick
 function mx_step(x, l, at)
   local len, dir = ox_sub(x.ml, l, 34), ox_sub(x.ml, l, 36)
@@ -157,7 +167,7 @@ local RUN = {
     m.i = (m.i or 0) % x.p[14] + 1
     local ticks = max(1, DIV[x.p[13]] * ox_sub(x.cs, m.i, 12) // 2)
     m.due = at + ticks
-    play_chord(t, x, m.i, at, ticks, emit)
+    ox_chord(t, x, m.i, at, ticks, emit)
   end,
   [3] = function(t, x, m, at, emit)
     for l = 1, 8 do
@@ -165,7 +175,7 @@ local RUN = {
       if fresh(at, half) then
         local len = ox_sub(x.ln, l, 18)
         local s = at * 2 // half % len
-        if lane_on(x, l, s) and random(16) <= ox_sub(x.ln, l, 20) then
+        if lane_on(x, l, s) and not (x.ln[l] and x.ln[l].m) and random(16) <= ox_sub(x.ln, l, 20) then
           local r = ox_sub(x.ln, l, 21)
           for k = 0, r - 1 do
             emit(t, at + k * half // (2 * r), gen_deg(t, 2, l - 1), ox_sub(x.ln, l, 22), max(1, half // (4 * r)))
@@ -178,7 +188,7 @@ local RUN = {
     if at < (m.due or 0) then return end
     m.i = (m.i or 0) % x.p[30] + 1
     local e = x.buf[m.i]
-    if not e then e = event(x) end
+    if not e then ox_event(x, m.i); e = x.buf[m.i] end
     if random(15) <= x.p[25] then e = (e & ~15) | pick_div(x)
       if random(15) <= x.p[32] then e = e & 15 elseif e < 16 then e = e | (pick_note(x) + 1) << 4 end
     end
@@ -268,7 +278,7 @@ end
 -- plays them one at a time.
 local held_n = {}       -- channel -> { note | velocity << 7 | end tick << 14 }
 local arp_i = {}
-function arp_clear(ch) if ch then held_n[ch] = nil else held_n = {} end end
+function arp_clear(ch) if ch then held_n[ch], arp_i[ch] = nil, nil else held_n, arp_i = {}, {} end end
 function arp_take(ch, n, v, gate)
   local x = tracks[ch] and tracks[ch].ox
   if not x or x.p[41] == 0 then return false end
@@ -308,7 +318,7 @@ end
 local LFO = { 1536, 768, 384, 192, 96, 48, 24, 12 }   -- ticks for one round: 4 bars ... 1/8
 local cc_last, hold = {}, {}
 GEN_TICK[#GEN_TICK + 1] = function()
-  local t = tick % 6 + 1           -- one or two tracks per tick, to spread the messages
+  local t = tick % 3 + 1           -- two or three tracks per tick, to spread the messages
   while t <= NT do
     local x = tracks[t].ox
     if x and x.p[49] > 0 then
@@ -326,7 +336,7 @@ GEN_TICK[#GEN_TICK + 1] = function()
       local v = clamp(round(x.p[53] + y * x.p[51]), 0, 127)
       if cc_last[t] ~= v then cc_last[t] = v; midi_cc(x.p[52], v, t) end
     end
-    t = t + 6
+    t = t + 3
   end
 end
 
