@@ -18,8 +18,18 @@ function round(x) return floor(x + 0.5) end
 function euclid(steps, pulses, rotate, i)
   return ((i - rotate) % steps) * pulses % steps < pulses
 end
+-- A setting's lowest, highest and start value and its kind, as one number
+-- (a table for each would take about 5 KB of the grid's memory)
+function sp(lo, hi, def, kind) return (lo + 8) | hi << 5 | (def + 8) << 12 | (kind or 0) << 20 end
+function sp_of(n) return (n & 31) - 8, n >> 5 & 127, (n >> 12 & 255) - 8, n >> 20 end
 -- a settings table that falls back to the start values in def
-function with_defaults(p, def) return setmetatable(p or {}, { __index = def }) end
+function with_defaults(p, specs)
+  return setmetatable(p or {}, { __index = function(_, id) return sp_def(specs, id) end })
+end
+function sp_def(specs, id)
+  local n = specs[id]
+  return n and (n >> 12 & 255) - 8
+end
 -- the scale step for note i of octave o (kit tracks: their rows)
 function gen_deg(t, o, i)
   if KIT_TRACKS[t] then return o * 7 + i end
@@ -168,7 +178,9 @@ end
 
 ---------------------------------------------------------------- patterns, song
 -- 16 patterns: the generator settings of all 8 tracks. Piano rolls stay put.
-pats, pat, pat_next = {}, nil, nil   -- slot -> list of texts; playing; queued
+-- Each is a file of its own, to save memory: pats[slot] is true, or the texts
+-- themselves until they're saved.
+pats, pat, pat_next = {}, nil, nil   -- slot -> see above; playing; queued
 chain = {}                           -- patterns to play in turn, a bar each
 song, song_on = {}, false            -- slot -> { pattern, bars }
 local chain_i, song_i, song_left = 0, 0, 0
@@ -179,15 +191,45 @@ function pat_store(slot)
   pats[slot], pat = a, slot
   changed()
 end
+local ready_slot, ready              -- the next pattern, read ahead of time
+local function get_ready(slot)
+  if slot == ready_slot or pats[slot] ~= true then return end
+  local s, a = fs_read_file("petri_p" .. slot .. ".txt"), {}
+  for line in (s or ""):gmatch("[^\n\0]+") do
+    if #a < NT then a[#a + 1] = line end
+  end
+  ready_slot, ready = slot, a
+end
 function pat_recall(slot)
   if not pats[slot] then return end
+  get_ready(slot)
+  local a = pats[slot] == true and ready or pats[slot]
+  if #a < NT then ps("couldn't read pattern %d", slot); return end
   for t = 1, NT do
     note_off_all(t)
-    gen_unpack(t, pats[slot][t])
+    gen_unpack(t, a[t])
     gen_reset(t)
   end
-  pat = slot
+  pat, ready_slot, ready = slot, nil, nil
 end
+-- half a bar early: read the pattern the next bar needs
+local function look_ahead()
+  if pat_next then get_ready(pat_next)
+  elseif song_on then
+    if song_left > 0 then return end
+    for i = 1, 16 do
+      local s = song[(song_i + i - 1) % 16 + 1]
+      if s and pats[s[1]] then
+        if s[1] ~= pat then get_ready(s[1]) end
+        return
+      end
+    end
+  elseif #chain > 1 then
+    local n = chain[chain_i % #chain + 1]
+    if n ~= pat then get_ready(n) end
+  end
+end
+GEN_TICK[1] = function() if tick % 96 == 48 then look_ahead() end end
 function pat_pick(slot)      -- now when stopped, on the next bar when playing
   if not pats[slot] then return end
   if playing then pat_next = slot else pat_recall(slot); changed() end
@@ -222,30 +264,30 @@ function save()
   roll_save()
   local a = { "1" }
   for t = 1, NT do a[#a + 1] = gen_pack(t) end
-  a[#a + 1] = ser({ song = song, chain = chain })
+  local used = {}
   for s = 1, 16 do
-    if pats[s] then
-      a[#a + 1] = "P" .. s
-      for t = 1, NT do a[#a + 1] = pats[s][t] end
+    if type(pats[s]) == "table" then
+      fs_write_file("petri_p" .. s .. ".txt", table.concat(pats[s], "\n") .. "\n")
+      pats[s] = true
+      if ready_slot == s then ready_slot = nil end
     end
+    if pats[s] then used[#used + 1] = s end
   end
-  a[#a + 1] = "END\n"
+  a[#a + 1] = ser({ song = song, chain = chain, pats = used })
+  a[#a + 1] = ""
   fs_write_file(FILE, table.concat(a, "\n"))
 end
 function gen_load()
   local s = fs_read_file(FILE)
   if not s then return end
-  local n, slot = 0, nil
+  local n = 0
   for line in s:gmatch("[^\n\0]+") do
-    local p = line:match("^P(%d+)$")
-    if line == "END" then return
-    elseif p then slot = {}; pats[tonumber(p)] = slot
-    elseif slot then slot[#slot + 1] = line
-    elseif n == NT + 1 then
+    if n > NT then
       local d = des(line) or {}
       song, chain = d.song or {}, d.chain or {}
-    elseif n > 0 then gen_unpack(n, line)
-    end
+      for _, p in ipairs(d.pats or {}) do pats[p] = true end
+      return
+    elseif n > 0 then gen_unpack(n, line) end
     n = n + 1
   end
 end

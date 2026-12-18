@@ -175,6 +175,20 @@ local s = gen_pack(4); save()
 tracks[4].tax, tracks[4].eng, pats, song = nil, nil, {}, {}
 gen_load()
 check(tracks[4].eng == "tax" and tracks[4].tax.cs[3][9] == 4 and pats[2] and song[2][2] == 2, "everything is saved and loaded")
+-- patterns live in files: loading one reads it back, also on the bar while playing
+check(pats[1] == true and FILES["petri_p1.txt"], "a saved pattern is a file, not memory")
+tracks[4].eng = "tax"; pat_store(3); local want = gen_pack(4); save()
+pat_recall(1); check(gen_pack(4) ~= want, "pattern 1 is different")
+start(false); for _ = 1, 10 do clock_tick() end
+pat_pick(3); local reads = 0
+local read = fs_read_file
+fs_read_file = function(f) reads = reads + 1; if tick % 96 == 0 then reads = 99 end; return read(f) end
+for _ = 1, 96 do clock_tick() end
+check(gen_pack(4) == want and pat == 3 and reads == 1, "pattern 3 comes back, read half a bar early (" .. reads .. ")")
+stop(); fs_read_file = read
+FILES["petri_p2.txt"] = nil; local was = pat
+fs_read_file = function(f) return f ~= "petri_p2.txt" and read(f) or nil end
+pat_recall(2); check(pat == was, "a missing pattern file changes nothing"); fs_read_file = read
 midi_note_on, midi_note_off = function() end, function() end   -- (don't keep a log)
 pcall(collectgarbage, "generational")   -- Lua 5.4 is very slow the other way
 -- every key on every part of every tab, playing: no errors

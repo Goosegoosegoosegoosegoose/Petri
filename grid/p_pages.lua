@@ -12,7 +12,7 @@
 --   row 8      the toolbar. Up / down nudge the last setting you touched.
 --
 -- A page is PAGES.xx = {
---   eng   = number sent to the Tulip       spec = { id = { low, high, start, kind } }
+--   eng   = number sent to the Tulip       spec = { id = sp(low, high, start, kind) }
 --   tabs  = 8 x { c = color, layer, layer ... }   a layer is the id of its
 --           first fader, or { draw(), key(x, y, z), nav(d) } for rows 3-6, or
 --           for rows 1-6 with full = true
@@ -60,7 +60,7 @@ end
 -- below zero (key 8 = 0), velocity (8 a key), 1 = divisions (keys 1-7, then
 -- triplets on 11-15), 2 = two groups (from key 1 and from key 9)
 local function key_value(d, x, v)
-  local lo, hi, kind = d[1], d[2], d[4]
+  local lo, hi, _, kind = sp_of(d)
   local n
   if kind == 1 then n = (x <= 7) and x or (x >= 11 and x <= 15 and x - 3) or nil
   elseif kind == 2 then
@@ -77,14 +77,14 @@ local function key_value(d, x, v)
   if n and n >= lo and n <= hi then return n end
 end
 local function value_key(d, v)
-  local hi, kind = d[2], d[4]
+  local lo, hi, _, kind = sp_of(d)
   if kind == 1 then return v <= 7 and v or v + 3
   elseif kind == 2 then
     local h = (hi + 1) // 2
     return v <= h and v or v - h + 8
-  elseif d[1] < 0 then return v + 8
+  elseif lo < 0 then return v + 8
   elseif hi == 127 then return (v + 7) // 8
-  elseif d[1] == 0 and hi < 16 then return v + 1 end
+  elseif lo == 0 and hi < 16 then return v + 1 end
   return v > 0 and (v - 1) % 16 + 1 or 0
 end
 
@@ -92,14 +92,15 @@ local function draw_fader(y, id, c)
   local P = page()
   local d = P.spec[id]
   if not d then for x = 1, 16 do led(x, y, C.off) end return end
+  local lo, hi, _, kind = sp_of(d)
   local v = P.get(id)
   local k = value_key(d, v)
-  local bank = (not d[4] and d[2] > 16 and d[2] < 127) and (v - 1) // 16 or 0
+  local bank = (kind == 0 and hi > 16 and hi < 127) and (v - 1) // 16 or 0
   for x = 1, 16 do
     local q = C.off
     if x == k then q = (gsel == id and pulse) and C.white or c
-    elseif d[4] then if key_value(d, x, 0) then q = dim(c, 0.12) end
-    elseif d[1] < 0 then
+    elseif kind > 0 then if key_value(d, x, 0) then q = dim(c, 0.12) end
+    elseif lo < 0 then
       if (x >= 8 and x < k) or (x <= 8 and x > k) then q = dim(c, 0.35)
       elseif key_value(d, x, 0) then q = dim(c, 0.06) end
     elseif x < k then q = dim(c, 0.3)
@@ -114,7 +115,8 @@ function gen_set(id, v)
   local d = P.spec[id]
   if not d then return end
   gsel = id
-  v = clamp(v, d[1], d[2])
+  local lo, hi = sp_of(d)
+  v = clamp(v, lo, hi)
   P.set(id, v); changed()
 end
 -- the Tulip's knobs: the 8 settings of the open tab
@@ -259,7 +261,7 @@ function gen_state()             -- sends a few changes; true if there were any
   for i = 1, 8 do
     local id = (tab - 1) * 8 + i
     local d = P.spec[id]
-    if d then put(15 + i, P.get(id) + (d[1] < 0 and 64 or 0)) end
+    if d then put(15 + i, P.get(id) + ((d & 31) < 8 and 64 or 0)) end
   end
   P.state(put)
   stale = n > 0

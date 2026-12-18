@@ -14,17 +14,17 @@
 --   tab 7 LFO     49 shape  50 rate  51 depth  52 CC number  53 center
 --   tab 8 SONG    57 slot  58 pattern  59 bars
 OP = {   -- low, high, start value, kind (1 = note lengths)
-  [1] = { 1, 16, 16 }, [2] = { 1, 8, 1 }, [3] = { 1, 14, 1 }, [4] = { -7, 7, 0 }, [5] = { 0, 5, 0 },
-  [9] = { 0, 7, 1 }, [10] = { 1, 10, 1 }, [11] = { -3, 3, 0 }, [12] = { 1, 8, 1 },
-  [13] = { 1, 12, 1, 1 }, [14] = { 1, 16, 4 }, [15] = { 0, 7, 0 }, [16] = { 1, 127, 95 },
-  [17] = { 1, 8, 1 }, [18] = { 1, 16, 16 }, [19] = { 1, 12, 5, 1 }, [20] = { 1, 16, 16 },
-  [21] = { 1, 8, 1 }, [22] = { 1, 127, 95 }, [23] = { 0, 16, 0 },
-  [25] = { 0, 15, 2 }, [26] = { 0, 15, 4 }, [27] = { 1, 4, 1 }, [28] = { 1, 12, 5, 1 },
-  [29] = { 1, 12, 4, 1 }, [30] = { 1, 16, 8 }, [31] = { 1, 16, 6 }, [32] = { 0, 15, 3 },
-  [33] = { 1, 8, 1 }, [34] = { 1, 16, 16 }, [35] = { 1, 12, 5, 1 }, [36] = { 1, 4, 1 }, [37] = { 0, 16, 0 },
-  [41] = { 0, 6, 0 }, [42] = { 1, 12, 5, 1 }, [43] = { 1, 4, 1 }, [44] = { 1, 16, 6 },
-  [49] = { 0, 6, 0 }, [50] = { 1, 8, 5 }, [51] = { 1, 127, 63 }, [52] = { 1, 127, 74 }, [53] = { 1, 127, 63 },
-  [57] = { 1, 16, 1 }, [58] = { 0, 16, 0 }, [59] = { 1, 16, 4 },
+  [1] = sp(1, 16, 16), [2] = sp(1, 8, 1), [3] = sp(1, 14, 1), [4] = sp(-7, 7, 0), [5] = sp(0, 5, 0),
+  [9] = sp(0, 7, 1), [10] = sp(1, 10, 1), [11] = sp(-3, 3, 0), [12] = sp(1, 8, 1),
+  [13] = sp(1, 12, 1, 1), [14] = sp(1, 16, 4), [15] = sp(0, 7, 0), [16] = sp(1, 127, 95),
+  [17] = sp(1, 8, 1), [18] = sp(1, 16, 16), [19] = sp(1, 12, 5, 1), [20] = sp(1, 16, 16),
+  [21] = sp(1, 8, 1), [22] = sp(1, 127, 95), [23] = sp(0, 16, 0),
+  [25] = sp(0, 15, 2), [26] = sp(0, 15, 4), [27] = sp(1, 4, 1), [28] = sp(1, 12, 5, 1),
+  [29] = sp(1, 12, 4, 1), [30] = sp(1, 16, 8), [31] = sp(1, 16, 6), [32] = sp(0, 15, 3),
+  [33] = sp(1, 8, 1), [34] = sp(1, 16, 16), [35] = sp(1, 12, 5, 1), [36] = sp(1, 4, 1), [37] = sp(0, 16, 0),
+  [41] = sp(0, 6, 0), [42] = sp(1, 12, 5, 1), [43] = sp(1, 4, 1), [44] = sp(1, 16, 6),
+  [49] = sp(0, 6, 0), [50] = sp(1, 8, 5), [51] = sp(1, 127, 63), [52] = sp(1, 127, 74), [53] = sp(1, 127, 63),
+  [57] = sp(1, 16, 1), [58] = sp(0, 16, 0), [59] = sp(1, 16, 4),
 }
 -- chords as scale steps above the root: triad, 7th, 9th, sus2, sus4, 6th,
 -- power, add9, octave, root only
@@ -34,8 +34,6 @@ local CHORDS = { { 0, 2, 4 }, { 0, 2, 4, 6 }, { 0, 2, 4, 6, 8 }, { 0, 1, 4 }, { 
 MX = { { 0, 1, 0 }, { 0, 14, 0 }, { 0, 4, 0 }, { 1, 5, 4 }, { 0, 4, 2 }, { 1, 5, 3 }, { 1, 5, 5 }, { 1, 5, 1 } }
 
 local floor, min, max, random = math.floor, math.min, math.max, math.random
-local DEF = {}
-for id, d in pairs(OP) do DEF[id] = d[3] end
 
 -- x.mode  2 chord, 3 multi, 4 stochastic, 5 matrix (= its tab)
 -- x.p     track settings      x.trg  roll step -> settings
@@ -44,7 +42,7 @@ for id, d in pairs(OP) do DEF[id] = d[3] end
 -- x.ml    matrix lane -> settings    x.mv   lane -> step -> value
 local function wake(x)
   for _, k in ipairs({ "p", "trg", "cs", "ln", "lb", "w", "buf", "ml", "mv" }) do x[k] = x[k] or {} end
-  with_defaults(x.p, DEF)
+  with_defaults(x.p, OP)
   return x
 end
 function tax_new()
@@ -59,12 +57,12 @@ end
 function tax_sub(tbl, i, id)
   local s = tbl[i]
   local v = s and s[id]
-  if v == nil then return DEF[id] end
+  if v == nil then return sp_def(OP, id) end
   return v
 end
 function tax_setsub(tbl, i, id, v)
   local s = tbl[i] or {}
-  s[id] = v ~= DEF[id] and v or nil
+  s[id] = v ~= sp_def(OP, id) and v or nil
   tbl[i] = next(s) and s or nil
 end
 

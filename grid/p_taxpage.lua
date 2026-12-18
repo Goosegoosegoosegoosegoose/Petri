@@ -244,7 +244,7 @@ PAGES.tax = {
   get = function(id)
     if id == 17 then return tax_lane3 elseif id == 33 then return tax_lane5
     elseif id == 57 then return slot
-    elseif id > 57 then return song[slot] and song[slot][id - 57] or OP[id][3] end
+    elseif id > 57 then return song[slot] and song[slot][id - 57] or sp_def(OP, id) end
     local tbl, i = place(X(), id)
     if tbl then return tax_sub(tbl, i, id) end
     return X().p[id]

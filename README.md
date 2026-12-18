@@ -68,5 +68,5 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - [ ] Test the Tulip screen on hardware (built: labels, scale/root, BPM, clip)
 - [ ] Test the Tulip knobs on hardware (built: M5Stack 8-Encoder + PaHub)
 - [x] EUC and Taxis pages built (simulator and browser only)
-- [ ] Measure their memory on the grid
+- [ ] Measure their memory on the grid (estimate: 175-185 KB of 228 with both pages)
 - [ ] Response mode
