@@ -89,7 +89,7 @@ def value(tab, i, v):
     if k in (22, 36, 57, 4, 14) and v == 0:
         return "none" if k == 57 else "off"
     if k in (4, 14):
-        return "%d ticks" % v
+        return "%d tick%s" % (v, "" if v == 1 else "s")
     if bar(tab, i)[0] < 0:
         return "%+d" % v if v else "0"
     return str(v)

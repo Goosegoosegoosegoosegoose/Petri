@@ -16,6 +16,7 @@ function select_track(t)
   -- a track an engine plays opens on that engine's page
   local e = tracks[t].eng
   if e and PAGES and PAGES[e] and gpage ~= e then gen_open(e) end
+  if e == "ox" and gpage == e then PAGES.ox.show_mode() end
   gsel = nil
 end
 

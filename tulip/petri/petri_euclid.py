@@ -88,7 +88,7 @@ def value(tab, i, v):
     if k == 5:
         return "step %d" % v
     if k == 21:
-        return "%d ticks" % v
+        return "%d tick%s" % (v, "" if v == 1 else "s")
     if k == 19:
         return "%d %%" % (v * 100 // 8)
     if k == 22:

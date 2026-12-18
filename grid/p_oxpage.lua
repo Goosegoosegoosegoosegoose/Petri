@@ -297,6 +297,8 @@ PAGES.ox = {
     elseif t == 8 then slot = clamp(slot + d, 1, 16)
     else view = clamp(view + d * 32, 0, (tracks[cur].len - 1) // 32 * 32) end
   end,
+  -- picking an OXI track opens the tab of the mode that plays it
+  show_mode = function() if tab() < 6 then gtab.ox, glayer = X().mode, 1 end end,
   live = function() return X().mode end,
   switch = function()
     local t = tab()

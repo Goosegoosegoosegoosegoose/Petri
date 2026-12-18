@@ -180,8 +180,9 @@ function gen_state()
   if not stale then return false end
   local P, n = page(), 0
   if sent[0] ~= gtab[gpage] and not P.keep then sent = {} end
+  local most = playing and 3 or 8
   local function put(i, v)
-    if n < 3 and sent[i] ~= v then
+    if n < most and sent[i] ~= v then
       sent[i] = v
       midi_tx(0xAD, i, v & 127)
       n = n + 1

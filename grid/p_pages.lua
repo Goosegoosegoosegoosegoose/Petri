@@ -230,12 +230,13 @@ end
 --   pages that keep the same numbers on every tab (keep = true).
 local sent = {}
 function gen_state_reset() sent = {}; stale = true end
-function gen_state()             -- sends up to 3 changes; true if there were any
+function gen_state()             -- sends a few changes; true if there were any
   if not stale then return false end
   local P, n = page(), 0
   if sent[0] ~= gtab[gpage] and not P.keep then sent = {} end
+  local most = playing and 3 or 8     -- the grid's MIDI queue holds 16
   local function put(i, v)
-    if n < 3 and sent[i] ~= v then
+    if n < most and sent[i] ~= v then
       sent[i] = v
       midi_tx(0xAD, i, v & 127)
       n = n + 1

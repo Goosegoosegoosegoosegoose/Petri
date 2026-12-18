@@ -11,6 +11,7 @@ function select_track(t)
   clamp_view()
   local e = tracks[t].eng
   if e and PAGES and PAGES[e] and gpage ~= e then gen_open(e) end
+  if e == "ox" and gpage == e then PAGES.ox.show_mode() end
   gsel = nil
 end
 local function toolbar(x)

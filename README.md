@@ -28,7 +28,9 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 ## Files
 
 - `grid/petri.lua` + `grid/p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua`, `p_link.lua` (the Tulip link) – the sequencer, in six files: 8 tracks, piano roll, settings page (tap SET), overview page, copy/paste/double/clear, undo/redo, tempo keys and tap tempo, color zones, own clock or external MIDI clock, auto-save. Per-key RGB with the RGB firmware, the 16-level palette otherwise. Sends its state as CCs 100–108 on channel 16 for the Tulip screen. Settings and colors are in `p_conf.lua`.
-- `grid/compact/` – the same five files with comments stripped: **upload these to the Grid** (petri.lua last), then `first("petri.lua")`. Upload with nothing running: `first("idle.lua")` and replug first (`grid/idle.lua`), or the upload runs out of memory. Rebuild with `for f in petri p_conf p_core p_draw p_keys; do python3 tools/strip_lua.py grid/$f.lua grid/compact/$f.lua; done`
+- `grid/p_gen.lua` + `p_pages.lua` (shared), `p_euclid.lua` + `p_eupage.lua` (EUC page, after the Torso T-1), `p_oxi.lua` + `p_oxpage.lua` (OXI page, after the OXI One) – optional. Petri works without them. New, not tested on the grid: memory is the open question, so try one page at a time
+- `web/` – Petri in a browser: the real Lua and Python code with stand-in sounds. `python3 web/build.py` after changing code, then serve the folder
+- `grid/compact/` – the same files with comments stripped: **upload these to the Grid** (petri.lua last), then `first("petri.lua")`. Upload with nothing running: `first("idle.lua")` and replug first (`grid/idle.lua`), or the upload runs out of memory. Rebuild with `for f in petri p_conf p_core p_draw p_keys p_link p_gen p_pages p_euclid p_eupage p_oxi p_oxpage; do python3 tools/strip_lua.py grid/$f.lua grid/compact/$f.lua; done`
 - `tools/sim_test.lua` – runs Petri on desktop Lua 5.4 against a fake grid and checks the gestures: `lua5.4 tools/sim_test.lua` (add `compact` to test the compact files)
 - `grid/loopygrid.lua` – the grid as a Loopy Pro controller (clips, mutes, stops, transport) with colored feedback
 - `grid/petri_boot.lua` – 16×8 Petri boot animation for iii
@@ -39,7 +41,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - `firmware/` – FREEPOET Grid firmware with `grid_led_rgb(x,y,r,g,b)` (patch + .uf2 + install notes)
 - `docs/Petri - Full Build Guide.pdf` – **the full build:** Grid + Tulip (USB power, no battery: the Tulip's switch is bridged, so it's always on when plugged in), then the knobs (PaHub + 8-Encoder), then CV, with a test at every stage
 - `docs/Petri Features.md` – feature list, from next up to someday
-- `docs/Euclid Mode.md` – Euclid mode design (T-1 style)
+- `docs/Euclid Mode.md`, `docs/OXI Mode.md` – every key of the EUC and OXI pages
 - `docs/Response Mode.md` – Response mode design (call and response)
 - `docs/Petri Key Map.md` – every key on every page
 - `docs/Petri Test Plan.md` – hardware test checklist for the latest batch
@@ -65,5 +67,6 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - [ ] First Tulip CV test (Alecto, Gentle Wham)
 - [ ] Test the Tulip screen on hardware (built: labels, scale/root, BPM, clip)
 - [ ] Test the Tulip knobs on hardware (built: M5Stack 8-Encoder + PaHub)
-- [ ] Euclid mode
+- [x] EUC and OXI pages built (simulator and browser only)
+- [ ] Measure their memory on the grid
 - [ ] Response mode
