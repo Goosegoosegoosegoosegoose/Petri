@@ -22,7 +22,7 @@ def tab(i, part=1):
     while g.glayer != part: press(i, 7)
 for s, n in ((0, 14), (4, 16), (6, 18), (12, 16), (18, 15)): g.set_note(1, s, n, 2, 100)
 g.tracks[1].len = 32
-press(9, 8); run(1)
+press(11, 8); run(1)
 check(petri.S(103) == 4, "the Taxis key opens the Taxis screen")
 check([i for i in range(32) if tax.on(gx, 24, i)] == [0, 4, 6, 12, 18], "Biblion's steps arrive")
 press(5, 1); press(4, 4); press(6, 5); run(1)
@@ -65,10 +65,10 @@ for t in range(8):                     # every value of every setting fits
     print("tab %d: full redraw %d drawing calls" % (t + 1, draws[0]))
 tab(5); run(1); g.start(False); draws[0] = 0; run(1); print("one second of MATRIX playing: %d drawing calls" % draws[0]); g.stop()
 press(14, 7); run(1); check(petri.S(103) == 0 and petri.S(119) >> 4 & 3 == 0, "BIB key on the grid"); shot("eng0")
-press(9, 8); run(1); tap(700, 50); run(1); check(g.tracks[g.cur].eng == "tax", "MAKE ACTIVE on the Tulip"); shot("eng1")
+press(11, 8); run(1); tap(700, 62); run(1); check(g.tracks[g.cur].eng == "tax", "MAKE ACTIVE on the Tulip"); shot("eng1")
 press(9, 8); run(1); check(petri.S(119) >> 4 & 3 == 2, "the Tulip knows the engine on Biblion"); shot("eng2")
 tap(300, 80); run(1); check(g.tracks[g.cur].eng is None, "tap for Biblion")
-press(15, 8); run(1); shot("eng3"); press(15, 8); press(9, 8); run(1)
+press(9, 8); run(1); shot("eng3"); press(9, 8); press(11, 8); run(1)
 check(not wide, "text that's too wide: %s" % wide[:6])
 press(9, 8); run(1); check(petri.S(103) == 0 and same(), "back to Biblion")
 E.count[0] = 7

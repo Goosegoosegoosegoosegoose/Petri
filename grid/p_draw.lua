@@ -27,11 +27,11 @@ local function draw_toolbar()
     if t == cur and pulse then c = C.white end
     led(t, 8, c)
   end
-  for x, p in pairs({ [K_TAX] = "tax", [K_EUC] = "eu" }) do
-    local c = C.off
-    if PAGES and PAGES[p] then   -- bright = open, medium = it plays this track
-      c = (gpage == p) and GC[p] or dim(GC[p], tracks[cur].eng == p and 0.5 or 0.15)
-    end
+  for x = K_BIB, K_TAX do      -- bright = open, medium = it plays this track
+    local p = page_of(x)
+    local c = not p and C.bib or PAGES and PAGES[p] and GC[p] or C.off
+    if gpage ~= p then c = dim(c, tracks[cur].eng == p and 0.5 or 0.15)
+    elseif settings then c = pulse and C.set_on or C.set end
     led(x, 8, c)
   end
   -- arrows: dim when they can't do anything
@@ -43,7 +43,6 @@ local function draw_toolbar()
     elseif x == K_NAV_R then ok = view_step + page < tracks[cur].len end
     led(x, 8, ok and C.nav or dim(C.nav, 0.15))
   end
-  led(K_SET, 8, settings and C.set_on or C.set)
   local pc = dim(C.play, 0.35)
   if playing then
     pc = (gstep >= 0 and gstep % 4 == 0) and C.white or C.play

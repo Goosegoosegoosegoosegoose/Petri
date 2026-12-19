@@ -4,7 +4,7 @@ The grid's Lua runs inside Python (pip install lupa pillow), the Tulip's
 screen is a picture, and the MIDI between them is real. Run from the repo root:
     python3 tools/tulip_test.py [folder for screenshots]
 """
-import os, sys, types, importlib
+import math, os, sys, types, importlib
 from PIL import Image, ImageDraw, ImageFont
 from lupa.lua55 import LuaRuntime
 
@@ -202,7 +202,7 @@ run(0.2)
 check(len(petri.notes) == 5 and same(), "single edits show up")
 press(3, 5); run(0.1)
 check(len(petri.notes) == 4 and same(), "a removed note disappears")
-g.event_grid(1, 7, 1); press(4, 7); press(13, 8); g.event_grid(1, 7, 0); run(0.1)
+g.event_grid(1, 7, 1); press(4, 7); press(15, 8); g.event_grid(1, 7, 0); run(0.1)
 check(same() and petri.notes[(0 << 7) | 14] == (4, 112), "length and velocity changes arrive")
 
 # a full clip, and a track change
@@ -252,7 +252,7 @@ turn(6, -9); push(6); turn(6, 1); push(7); run(2)
 check(g.get_note(3, 16, 14) is not None and same(), "push: copy bar, paste bar")
 check(petri.S(119) & 8, "bar copied flag")
 push(5); check(petri.S(103) == 1, "push: SET page"); shot("2_set"); push(5)
-tap(800, 46); run(1); check(g.playing and petri.S(108) == 1, "tapping the play sign: play")
+tap(820, 70); run(1); check(g.playing and petri.S(108) == 1, "tapping the play sign: play")
 g.event_grid(1, 1, 1); turn(4, 1); check(g.cur == 3, "knobs wait while a note is held on the grid")
 g.event_grid(1, 1, 0)
 
@@ -261,7 +261,7 @@ run(0.5)
 check(petri.step == g.gstep % 128 and abs(petri.drawn_step - petri.step) <= 1, "playhead follows")
 shot("3_playing")
 check(jack and all(m[0] & 15 == 2 for m in jack) and all(m[1] for m in jack), "track 3 goes out the MIDI jack on channel 3, without leftovers")
-tap(800, 46); check(not g.playing, "again: stop")
+tap(820, 70); check(not g.playing, "again: stop")
 check(petri_cv.found == {0, 1, 2, 3}, "4 DACs found")
 L.execute('for t = 1, 8 do tracks[t].notes = {} end; tracks[7].notes[14] = 4 | (100 << 8); tracks[6].notes[14] = 1 | (100 << 8); link_dirty = true')
 g.start(False); run(0.03)
@@ -301,10 +301,8 @@ check(img.getpixel((5, 5)) == (0, 0, 0), "no picture when coming back from anoth
 import petri_pages
 check("tulip/petri" not in sys.path, "the stand-in Tulip left Petri's folder")
 check(all(petri_pages.mod(n) for n in (3, 4, 5)), "and the EUC, Taxis and Response screens are loaded")
-for key, page in ((14, 3), (9, 4)):
-    if g.gpage: press(14 if g.gpage == "eu" else 9, 8)
-    if g.settings: press(15, 8)
-    if g.overview: press(1, 1)
+if g.overview: press(1, 1)
+for key, page in ((10, 3), (11, 4)):
     press(key, 8); run(1)
     check(petri.S(103) == page and img.getpixel((10, 433)) != (0, 0, 0), "page %d draws its boxes" % page)
     shot("page_%d" % page)
@@ -314,7 +312,7 @@ check(petri.S(103) == 0, "back on Biblion")
 # the touch screen
 def frame(i, push): return img.getpixel((i * 128 + 4, 432 + (130 if push else 60))) == rgb(255)
 # the clip: tap it, and the grid goes there
-L.execute("settings, overview, gpage = false, false, false; tracks[cur].len = 64; zoom_i = 1; view_step, view_deg = 0, 14; link_dirty = true; draw()"); run(1)
+L.execute("settings, overview, gpage = false, false, nil; tracks[cur].len = 64; zoom_i = 1; view_step, view_deg = 0, 14; link_dirty = true; draw()"); run(1)
 def at(s, deg): return petri.RX + s * (896 // petri.clip_len()) + 3, petri.RY + (20 - (deg - petri.roll_rows())) * 14 + 7
 def view(): return g.view_step, g.view_deg
 check(view() == (0, 14), "starts at bar 1")
@@ -347,9 +345,18 @@ petri.st[60] = petri.st[61] = 0
 tap(3 * 128 + 100, 480); check(petri.pop[0] == "PATTERN" and "none" in petri.pop[1], "PATTERN says there are none")
 tap(6 * 128 + 60, 570); check(petri.pop[0] == "COPY BAR" and petri.S(119) & 8, "COPY BAR says so")
 tap(5 * 128 + 60, 570); run(0.3); check(petri.S(103) == 1, "SET page"); tap(5 * 128 + 60, 570); run(0.3)
-press(14, 8); run(1); b = petri_pages.gx.get(16); tap(100, 480); run(0.4)
+press(10, 8); run(1); b = petri_pages.gx.get(16); tap(100, 480); run(0.4)
 check(petri_pages.gx.get(16) == b + 1 and not frame(0, 0), "a tap on an EUC box: the value changes and the frame goes"); shot("tap_euc")
-press(14, 8); run(0.5)
+for k in (0, 2, 1, 0, 1, 2, 0):
+    tap(640 + 88 * k + 40, 24); run(0.5)
+    check(petri.S(103) == (0, 3, 4)[k] and g.gpage == (None, "eu", "tax")[k], "page key %d on the Tulip" % k)
+shot("pages_bib"); tap(680, 24); run(0.5); check(petri.S(103) == 1, "the open one again: SET"); shot("pages_set")
+tap(640 + 88 + 40, 24); run(0.5); check(petri.S(103) == 3, "from SET to EUC"); shot("pages_euc")
+def circle(): return len([1 for s in range(17) if img.getpixel((int(138 + 112 * math.sin(6.2831853 * s / 17)), int(270 - 112 * math.cos(6.2831853 * s / 17)) + 12)) != (0, 0, 0)])
+check(circle() == 17, "back on EUC after Taxis: the circle is there (%d of 17)" % circle())
+tap(700, 62); run(0.5); check(g.tracks[g.cur].eng == "eu", "MAKE ACTIVE is still there"); L.execute("set_engine(nil); draw()")
+tap(680, 24); run(0.5); press(g.cur, 8); run(0.5); check(petri.S(103) == 2, "overview"); tap(640 + 176 + 40, 24); run(0.5)
+check(petri.S(103) == 4, "from the overview to Taxis"); tap(680, 24); run(0.5)
 scr.deactivate_callback(scr); scr.quit_callback(scr); run(0.5)
 check(not M.MIDI_CALLBACKS and not M.MIDI_PORT_CALLBACKS and not deferred, "quit stops everything")
 check(116 in M.GLOBAL_MIDI_CC_BINDINGS, "and gives the Tulip its own controls back")

@@ -21,6 +21,13 @@ function select_track(t)
 end
 
 ---------------------------------------------------------------- toolbar
+-- the page a key opens: nil = Biblion. Response takes the last key if Taxis
+-- isn't loaded
+function page_of(x)
+  if x == K_EUC then return "eu"
+  elseif x == K_TAX then return PAGES and PAGES.rsp and not PAGES.tax and "rsp" or "tax" end
+end
+
 local function toolbar(x)
   local page = COLS * zoom()
   if x <= NT then
@@ -31,11 +38,13 @@ local function toolbar(x)
       select_track(x)
       info()
     end
-  elseif x == K_EUC or x == K_TAX then
-    if gen_open then
-      local p = (x == K_EUC) and "eu" or "tax"
-      gen_open(gpage ~= p and p or nil)
-    end
+  elseif x >= K_BIB and x <= K_TAX then
+    local p = page_of(x)
+    clear_armed = nil
+    if gpage == p then                   -- the page you're on: SET, and back
+      settings = not settings
+      held = nil
+    elseif gen_open then gen_open(p) end
   elseif gpage and not settings and x >= K_NAV_L and x <= K_NAV_U then
     gen_nav(x)
   elseif x == K_NAV_L or x == K_NAV_R then
@@ -59,9 +68,6 @@ local function toolbar(x)
       clamp_view()
       show_cue("oct")
     end
-  elseif x == K_SET then
-    settings = not settings
-    held = nil; clear_armed = nil
   elseif x == K_PLAY then
     if playing then stop() else start(false) end
   end

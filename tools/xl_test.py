@@ -56,7 +56,7 @@ check(g.cur == 8 and not list(g.mix.keys()) and not g.playing, "other controls d
 xl.TOGGLE = True; cc(45, 127); check(g.tracks[1].mute, "Toggle buttons: on"); cc(45, 0); check(not g.tracks[1].mute, "off"); xl.TOGGLE = False
 
 # bottom knobs in a Custom Mode (relative): the boxes on the screen
-press(1, 8); press(14, 8); run(0.5); check(g.gpage == "eu", "the EUC page")
+press(1, 8); press(10, 8); run(0.5); check(g.gpage == "eu", "the EUC page")
 v = g.eu(1).p[2]
 for _ in range(4): cc(54, 65)
 check(g.eu(1).p[2] == v + 1, "4 steps = 1 pulse")
@@ -69,7 +69,7 @@ now[0] += 1; cc(53, 60, wait=0.04); cc(53, 60, wait=0.04); cc(53, 60, wait=0.04)
 check(v - 14 <= g.eu(1).p[17] <= v - 8, "velocity, fast: %d -> %d" % (v, g.eu(1).p[17]))
 run(0.3); shot("xl4_euc")
 now[0] += 1; button(106); button(106); check(g.gtab.eu == 1, "Page up")
-press(14, 8); run(0.3); check(g.gpage is None, "Biblion")
+press(9, 8); run(0.3); check(g.gpage is None, "Biblion")
 now[0] += 1; b = g.BPM; cc(53, 68); check(g.BPM == b + 1, "on Biblion the same knob is box 1, tempo")
 
 # the jack and the grid don't get mixed up (both use channel 16)

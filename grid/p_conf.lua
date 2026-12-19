@@ -57,8 +57,9 @@ C = {
   band    = rgb(34, 34, 34, 1),   -- root-note rows
   band5   = rgb(12, 12, 12, 1),   -- 5th rows
   nav     = rgb(70, 100, 170, 13),   -- navigation keys (steel blue)
-  set     = rgb(230, 150, 40, 11),   -- SET key (amber)
-  set_on  = rgb(255, 210, 120, 15),   -- SET while the settings page is open
+  set     = rgb(230, 150, 40, 11),   -- while the SET page is open, your page's key
+  set_on  = rgb(255, 210, 120, 15),   -- blinks between these two (amber)
+  bib     = rgb(230, 230, 230, 15),   -- Biblion's key
   play    = rgb(0, 200, 0, 12),   -- play key
   scale   = rgb(60, 0, 110, 8),   -- scale choices
   scale_on= rgb(190, 90, 255, 14),   -- current scale
@@ -84,9 +85,9 @@ OV_STEPS = 8   -- overview page: steps per key (16 keys x 8 = 128 steps)
 OV_REVERSE = true  -- overview page: track 8 on top, track 1 on the bottom
 
 -- toolbar keys (row 8)
-K_NAV_L, K_NAV_R, K_NAV_D, K_NAV_U = 10, 11, 12, 13
-K_SET, K_PLAY = 15, 16
-K_TAX, K_EUC = 9, 14   -- the engine pages (p_pages.lua)
+K_BIB, K_EUC, K_TAX = 9, 10, 11   -- the pages. The one you're on again = SET
+K_NAV_L, K_NAV_R, K_NAV_D, K_NAV_U = 12, 13, 14, 15
+K_PLAY = 16
 K_ENGINE = 14          -- row 7, also on the SET page: Biblion, EUC, Taxis
 K_RSP = 13             -- row 7, only on the SET page: Response
 CUE_TIME = 1.2   -- seconds the bar map / octave meter stays up after a nav key
@@ -95,8 +96,7 @@ CUE_TIME = 1.2   -- seconds the bar map / octave meter stays up after a nav key
 K_OCT_D, K_OCT_U = 1, 2
 TEMPO_KEYS = { [5] = -5, [6] = -1, [7] = 1, [8] = 5 }
 K_TAP = 10
--- settings page, row 6: clip (1-3), undo (6-7), bar (10-11, right above
--- the left / right keys), clear (16)
+-- settings page, row 6: clip (1-3), undo (6-7), bar (10-11), clear (16)
 K_COPY, K_PASTE, K_DOUBLE = 1, 2, 3
 K_UNDO, K_REDO = 6, 7
 K_BCOPY, K_BPASTE = 10, 11

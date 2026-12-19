@@ -97,7 +97,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 36px}
 </style>
 <p>This runs the same code as the real grid and Tulip. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same, the arrow keys press the grid's arrows and P plays. An arrow that's dim has nothing to do right now.</p>
-<p><strong>Four engines</strong> can play a track, one at a time: Biblion (you write the notes), EUC (it spreads them evenly), Taxis (chords, drums, random notes) and Response (it answers you). Press SET in row 8, then pick one with the last four pads in row 7.</p>
+<p><strong>Four engines</strong> can play a track, one at a time: Biblion (you write the notes), EUC (it spreads them evenly), Taxis (chords, drums, random notes) and Response (it answers you). In row 8, BIB, EUC and TAX open their pages. Press the bright one again for the SET page, then pick an engine with the last four pads in row 7.</p>
 <div class="cols">
 <div>
 <h3>Response: play with Petri</h3>
@@ -159,7 +159,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 <tr><td>1 and 2</td><td>What's playing: steps, chords or lanes</td></tr>
 <tr><td>3 to 6</td><td>Four settings, one per row. The bright key is the value</td></tr>
 <tr><td>7</td><td>Keys 1 to 8 open a tab. Press the open tab again for its other settings. Key 9: follow the chords (FOL). Keys 10 to 13: try it while held (TMP), new random (RND), print to Biblion (PRT), clear, twice (CLR). Keys 14 to 16 choose the track's engine: Biblion (BIB), EUC or Taxis (TAX)</td></tr>
-<tr><td>8</td><td>Tracks, TAX (Taxis), arrows, EUC, SET, play. Up and down change the last setting by 1</td></tr>
+<tr><td>8</td><td>Tracks, pages (BIB = Biblion, EUC, TAX = Taxis), arrows, play. Press the bright page key again for the SET page. Up and down change the last setting by 1</td></tr>
 </tbody></table>
 <div class="cols">
 <div><h3>EUC tabs</h3><table class="map"><tbody id="eumap"></tbody></table></div>
@@ -205,7 +205,7 @@ for (let y = 1; y <= 8; y++) for (let x = 1; x <= 16; x++) {
   gridEl.append(b); pads[y * 100 + x] = b;
 }
 const label = (x, y, s) => { const t = pads[y * 100 + x].firstChild; if (t.textContent !== s) t.textContent = s; };
-const BAR8 = {9:"TAX",10:"◀",11:"▶",12:"▼",13:"▲",14:"EUC",15:"SET",16:"▶❚❚"};
+const BAR8 = {9:"BIB",10:"EUC",11:"TAX",12:"◀",13:"▶",14:"▼",15:"▲",16:"▶❚❚"};
 for (let x = 1; x <= 16; x++) label(x, 8, BAR8[x] || String(x));
 const TOOLS = {10:"TMP",11:"RND",12:"PRT",13:"CLR",9:"FOL",14:"BIB",15:"EUC",16:"TAX"};
 let labelPage = null;

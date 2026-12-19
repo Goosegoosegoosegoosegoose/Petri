@@ -160,9 +160,11 @@ def paint(p, gx, s):
 def steps(p, gx, every):
     global shown, middle
     n = gx.get(9, 0)
-    if n < 1:
+    if every:
+        shown = 0                      # nothing is on the screen now
+    if n < 1:                          # the numbers are still on their way
         return
-    if every or shown != n:
+    if shown != n:
         shown = n
         old.clear()
         middle = None

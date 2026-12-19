@@ -55,7 +55,7 @@ local function wait(s) now = now + s; blinker.f() end
 
 ---------------------------------------------------------------- opening, looking
 check(P_LOADED.eupage, "the page loads")
-press(14, 8)
+press(K_EUC, 8)
 check(gpage == "eu", "key 14 opens the page")
 for i = 1, 8 do press(i, 7); press(i, 7); draw() end
 check(tracks[1].eng == nil, "looking around doesn't switch the engine on")
@@ -82,16 +82,16 @@ check(eu(1).p[4] == 4, "division 1/8")
 check(at(play(192)) == "0 48 96 144", "1/8 is half as fast")
 press(13, 6); check(eu(1).p[4] == 10, "triplets on keys 11-15")
 press(9, 6); check(eu(1).p[4] == 10, "the gap between does nothing")
-press(5, 6); press(13, 8); check(eu(1).p[4] == 6, "up nudges the last setting")
-press(12, 8); check(eu(1).p[4] == 5, "down brings it back")
+press(5, 6); press(K_NAV_U, 8); check(eu(1).p[4] == 6, "up nudges the last setting")
+press(K_NAV_D, 8); check(eu(1).p[4] == 5, "down brings it back")
 press(1, 7); check(glayer == 2, "tab again = second half")
 press(12, 3); check(eu_loop(eu(1), 1) == 12, "length cuts the loop")
 check(at(play(96)) == "0 24 48 72", "12-step loop")
 press(12, 3); check(eu(1).p[5] == 0, "length off again")
 press(1, 7)
 press(16, 3); press(16, 3); check(eu(1).p[1] == 48, "48 steps")
-press(11, 8); check(lit(1, 2) == 0 and lit(1, 1) ~= 0, "right shows steps 33-48")
-press(10, 8); check(lit(1, 2) ~= 0, "left goes back")
+press(K_NAV_R, 8); check(lit(1, 2) == 0 and lit(1, 1) ~= 0, "right shows steps 33-48")
+press(K_NAV_L, 8); check(lit(1, 2) ~= 0, "left goes back")
 eu(1).p[1] = 16
 
 ---------------------------------------------------------------- steps
@@ -108,7 +108,7 @@ down(5, 1); press(13, 7); up(5, 1)
 check(not eu(1).lock[4] and tracks[1].eu, "hold a step + CLEAR takes its settings away")
 down(5, 1); now = now + 1; up(5, 1)
 check(not eu(1).ov[4], "a long hold without a change does nothing")
-down(5, 1); press(15, 8); up(5, 1); now = now + 5; press(15, 8); press(5, 1)
+down(5, 1); press(K_EUC, 8); check(settings, "the EUC key again: SET"); up(5, 1); now = now + 5; press(K_EUC, 8); check(not settings and gpage == "eu", "and back"); press(5, 1)
 check(eu(1).ov[4] == 2, "leaving the page with a step held is harmless")
 press(5, 1)
 
@@ -134,8 +134,8 @@ press(4, 7)
 check(lit(1, 5) == col(rgb(170, 40, 255, 8)), "the start note is lit in the pool")
 press(3, 5); press(5, 5)
 check(notes(play(6)) == "48 51 55", "three pool notes = a chord: " .. notes(log))
-press(13, 8); check(lit(1, 6) ~= 0 and lit(1, 6) == col(rgb(170, 40, 255, 8)), "up shows the octave above")
-press(12, 8)
+press(K_NAV_U, 8); check(lit(1, 6) ~= 0 and lit(1, 6) == col(rgb(170, 40, 255, 8)), "up shows the octave above")
+press(K_NAV_D, 8)
 press(10, 5); check(#play(6) == 3, "keys past the scale do nothing")
 press(4, 7); press(10, 3); check(notes(play(6)) == "51 55 58", "transpose 2 scale steps")
 press(8, 3); press(1, 5); check(SCALE == 1, "scale"); press(2, 5)
@@ -193,17 +193,17 @@ check(eu(1).p[2] == 4 and eu(1).pool[34] and tracks[1].eng == "eu", "settings su
 eu(1).p = { }; FILES["petri_gen.txt"] = nil; save(); gen_load()
 check(eu(1).p[1] == 16, "all start values survive too")
 press(2, 8); check(gpage == "eu" and tracks[2].eng == nil, "the page stays for the next track")
-press(14, 8); check(gpage == nil, "key 14 closes it")
+press(K_BIB, 8); check(gpage == nil, "key 9: Biblion")
 press(1, 8); check(gpage == "eu", "a Euclid track opens on its page")
-start(false); ticks(9); press(14, 7); press(K_EUC, 8); press(15, 7); log = {}; ticks(87)
+start(false); ticks(9); press(14, 7); check(gpage == nil, "BIB key"); press(K_EUC, 8); press(15, 7); log = {}; ticks(87)
 check(at(log) == "24 24 24 48 48 48 72 72 72", "switched on mid-bar it stays in time: " .. at(log)); stop()
-press(6, 8); press(14, 8); if gpage ~= "eu" then press(14, 8) end
+press(6, 8); press(K_BIB, 8); press(K_EUC, 8)
 press(4, 7); press(4, 7); press(4, 7)
 press(2, 5); press(1, 5); tracks[1].mute = true; check(notes(play(6)) == "37", "a kit track picks kit notes: " .. notes(log))
 tracks[1].mute = false
 press(1, 8); press(12, 7)
 check(tracks[1].eng == nil and gpage == nil and next(tracks[1].notes), "print gives Biblion")
-press(14, 8); press(1, 7)
+press(K_EUC, 8); press(1, 7)
 press(5, 4); wipe(); check(tracks[1].eu == nil or eu(1).p[2] == 4, "CLEAR twice starts the page over")
 check(tracks[1].eng == nil, "and the track is back on Biblion")
 
@@ -228,7 +228,7 @@ link(); check(sent[34] == 2, "forced step: " .. tostring(sent[34]))
 ---------------------------------------------------------------- everything at once
 math.randomseed(7)
 for t = 1, 8 do
-  press(t, 8); if gpage ~= "eu" then press(14, 8) end
+  press(t, 8); if gpage ~= "eu" then press(K_EUC, 8) end
   overview = false
   for _ = 1, 400 do
     local x, y = math.random(16), math.random(7)

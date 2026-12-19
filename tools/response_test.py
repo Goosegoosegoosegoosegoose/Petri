@@ -94,13 +94,13 @@ def ended(): return [(int(x[1]), int(x[2]), int(x[4])) for x in g.NL.values() if
 def forget(): L.execute("NL = {}")
 def pad(x, y, sec=0.1): g.event_grid(x, y, 1); run(sec); g.event_grid(x, y, 0)
 def setting(i, v): L.execute("tracks[cur].rsp.p[%d] = %d; changed()" % (i, v)); run(0.3)
-pad(15, 8); pad(13, 7); check(g.tracks[1].eng == "rsp" and g.settings, "SET, then RSP")
+pad(9, 8); pad(13, 7); check(g.tracks[1].eng == "rsp" and g.settings, "SET, then RSP")
 check(petri.S(119) >> 4 == 7, "the Tulip knows, and that Response is loaded"); run(0.5); shot("r0_set")
-pad(15, 8); run(0.6); check(g.gpage == "rsp" and petri.S(103) == 5 and pages.page == 5, "its page opens")
+pad(13, 7); run(0.6); check(not g.settings and g.gpage == "rsp" and petri.S(103) == 5 and pages.page == 5, "its page opens")
 check(R.track == 1 and R.engine.s == A.DEFAULTS, "every setting arrived: %s" % R.engine.s); shot("r1_stopped")
 check(pages.gx.get(17) == 8 and pages.gx.get(18) == 64 and pages.gx.get(2) == 3, "the boxes are filled in after SET: %s" % pages.gx)
-pad(15, 8); pad(15, 7); pad(15, 8); run(0.8); check(petri.S(103) == 3 and pages.gx.get(16) == 16 and pages.gx.get(2) == 1, "on EUC too")
-pad(15, 8); pad(13, 7); pad(15, 8); run(0.8)
+pad(9, 8); pad(9, 8); pad(15, 7); pad(15, 7); run(0.8); check(petri.S(103) == 3 and pages.gx.get(16) == 16 and pages.gx.get(2) == 1, "on EUC too")
+pad(9, 8); pad(9, 8); pad(13, 7); pad(13, 7); run(0.8)
 pad(5, 4); check(heard(1)[-1][1] == 64 - 0 or True, "you hear yourself when stopped"); forget()
 setting(7, 0); check(R.engine.s[A.VARIATION] == 0, "a setting goes to the Tulip"); setting(3, -2); check(R.engine.s[A.INTERVAL] == -2, "below zero too"); setting(3, 0)
 
@@ -178,7 +178,7 @@ petri.turn_box(2, 3); run(0.5); check(R.engine.s[A.INTERVAL] == 3, "box 3: inter
 petri.turn(54, 1); run(0.3); check(g.gtab.rsp == 2, "left / right: the tab"); petri.turn(54, 5); run(0.3); check(g.gtab.rsp == 2, "only two"); petri.turn(54, -1); run(0.3)
 petri.turn(58, -3); run(0.4); check(g.gpage is None, "page knob back to Biblion"); petri.turn(58, 3); run(0.5); check(g.gpage == "rsp", "and to Response")
 pad(1, 7); pad(1, 7); run(0.3); check(g.glayer == 3, "PLAY again: its settings on the grid"); pad(9, 6); check(g.tracks[1].rsp.p[8] == 1, "a fader: register"); shot("r9_faders"); L.execute("tracks[1].rsp.p[8] = 0; changed()"); pad(1, 7)
-o = g.tracks[1].rsp.p[15]; pad(13, 8); check(g.tracks[1].rsp.p[15] == o + 1, "up: the keyboard an octave higher"); pad(12, 8)
+o = g.tracks[1].rsp.p[15]; pad(15, 8); check(g.tracks[1].rsp.p[15] == o + 1, "up: the keyboard an octave higher"); pad(14, 8)
 
 # print, undo, saving
 to_bar(); forget(); setting(3, 0)

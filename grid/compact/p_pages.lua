@@ -8,7 +8,7 @@ local armed
 local stale = true
 function rgb(r, g, b, l) return (r << 24) | (g << 16) | (b << 8) | l end
 GC = { eu = rgb(60, 255, 150, 5), tax = rgb(255, 90, 30, 3), temp = rgb(255, 210, 0, 4),
-       roll = rgb(255, 60, 110, 9), follow = rgb(160, 90, 255, 8), piano = rgb(230, 230, 230, 15) }
+       roll = rgb(255, 60, 110, 9), follow = rgb(160, 90, 255, 8), piano = C.bib }
 local function page() return PAGES[gpage] end
 function gen_tab() return page().tabs[gtab[gpage]] end
 local function layer()
@@ -167,6 +167,7 @@ local ENGINES = { [K_RSP] = "rsp", [K_ENGINE + 1] = "eu", [K_ENGINE + 2] = "tax"
 function engine_key(x)
   local p, on_set = ENGINES[x], settings
   if p and not PAGES[p] then return end
+  if on_set and gpage == p and tracks[cur].eng == p then settings = false; return end
   if p and p == gpage and not on_set and PAGES[p].switch then PAGES[p].switch()
   else set_engine(p) end
   if p ~= gpage then

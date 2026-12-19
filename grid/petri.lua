@@ -30,17 +30,19 @@
 --   row 8      toolbar:
 --     1-8      TRACKS, each in its own color (= the color of its notes).
 --              Tap the selected track again for the OVERVIEW page.
---     9        Taxis page, orange ("docs/Taxis Mode.md" has its keys)
---     10-13    NAVIGATION, steel blue: left, right, down, up
+--     9-11     PAGES: Biblion (white), EUC (mint, "docs/Euclid Mode.md"),
+--              Taxis (orange, "docs/Taxis Mode.md"). Bright = open. Press the
+--              bright one again for the SETTINGS page: it blinks amber while
+--              that's open, and takes you back.
+--     12-15    NAVIGATION, steel blue: left, right, down, up
 --              After left / right (or an overview jump) row 1 shows a bar
 --              map for a moment: one block per page, the one on screen is
 --              bright. After down / up column 16 shows an octave meter:
 --              lit keys from the bottom = the bottom row's octave (1-7).
---     14       EUC page, mint ("docs/Euclid Mode.md")
---     15       SET, amber: tap to open / close the settings page
 --     16       PLAY, green: play / stop, flashes white on the beat
 --
--- SETTINGS PAGE (tap SET; the toolbar stays the same)
+-- SETTINGS PAGE, also called SET (press the bright page key; the toolbar
+-- stays the same)
 --   row 1      SCALE, purple: major, minor, dorian, mixolydian, pentatonic,
 --              chromatic. The current one is bright.
 --   rows 2-3   ROOT, laid out like a piano: row 3 = C D E F G A B (white keys),
@@ -53,8 +55,7 @@
 --   row 6      CLIP, peach: key 1 copy, 2 paste, 3 double (copies the
 --              clip onto its end, twice as long)
 --              UNDO, periwinkle: key 6 undo, 7 redo
---              BAR, peach, right above the left / right keys: key 10 copies
---              the bar on screen, key 11 pastes it into the bar on screen
+--              BAR, peach: key 10 copies the bar on screen, key 11 pastes it into the bar on screen
 --              (2 or 4 bars when zoomed out). Row 1 shows which bar.
 --              CLEAR, red: key 16, tap twice to clear the track
 --   row 7      MUTES: keys 1-8, track color = playing, dark = muted

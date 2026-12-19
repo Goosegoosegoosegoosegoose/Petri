@@ -201,12 +201,13 @@ press(16, 7); check(tracks[5].eng == "tax" and gpage == "tax" and gtab.tax == tr
 press(3, 7); if gtab.tax ~= 3 then press(3, 7) end
 press(16, 7); check(tracks[5].tax.mode == 3, "TAX key on a tab: that machine plays")
 press(14, 7); check(tracks[5].eng == nil and gpage == nil and get_note(5, 0, 14), "BIB key: back to Biblion, notes still there")
-press(K_SET, 8); press(15, 7); check(tracks[5].eng == "eu" and settings, "the SET page has the same keys and stays open")
+press(K_BIB, 8); press(15, 7); check(tracks[5].eng == "eu" and settings, "the SET page has the same keys and stays open")
 check(color(15, 7) == rgb(GC.eu), "lit on the SET page")
-press(K_SET, 8); check(gpage == "eu", "closing it shows that engine's page")
-press(K_EUC, 8); check(gpage == nil and tracks[5].eng == "eu", "closing EUC only changes the view")
+check(page_of(K_TAX) == "tax" and color(K_EUC, 8) == rgb(C.set) or color(K_EUC, 8) == rgb(C.set_on), "now EUC's page key closes SET")
+press(K_EUC, 8); check(gpage == "eu" and not settings, "closing it shows that engine's page")
+press(K_BIB, 8); check(gpage == nil and tracks[5].eng == "eu", "leaving EUC only changes the view")
 check(color(1, 7) == rgb(dim(TRACK_RGB[5], 0.3)), "roll notes are faint while another engine plays")
-press(K_SET, 8); press(14, 7); press(K_SET, 8); check(tracks[5].eng == nil and gpage == nil, "and back to Biblion from SET")
+press(K_BIB, 8); press(14, 7); check(settings, "still SET"); press(14, 7); check(not settings, "the engine in use again closes SET"); check(tracks[5].eng == nil and gpage == nil, "and back to Biblion from SET")
 
 midi_note_on, midi_note_off = function() end, function() end   -- (don't keep a log)
 pcall(collectgarbage, "generational")   -- Lua 5.4 is very slow the other way

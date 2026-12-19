@@ -62,13 +62,13 @@ def bits(first, count):
     return [bool(G(first + i // 7) >> (i % 7) & 1) for i in range(count)]
 
 def head(p, m):
-    """Title on the right of the normal header: engine, pattern, flags."""
-    gfx.wipe(640, 0, 260, 92)
+    """The right of the normal header: the pages, engine, pattern, flags."""
+    gfx.wipe(640, 0, 264, 92)
+    p.page_keys()
     on = G(2) == page - 2              # the button: tap it to use this engine
-    p.text(m.TITLE, 644, 34, p.col(m.COLOR), p.BIG)
     c = p.col(m.COLOR)
-    gfx.bg_rect(644, 42, 200, 24, c, 1 if on else 0)
-    gfx.bg_str("ACTIVE ENGINE" if on else "MAKE ACTIVE", 644, 42,
+    gfx.bg_rect(644, 50, 200, 24, c, 1 if on else 0)
+    gfx.bg_str("ACTIVE ENGINE" if on else "MAKE ACTIVE", 644, 50,
                p.ink(m.COLOR) if on else p.WHITE, p.SMALL, 200, 24)
     s = "pattern %d" % G(4) if G(4) else ""
     if G(5):
@@ -77,7 +77,7 @@ def head(p, m):
         s += "  follows chords"
     if G(6) & 1:
         s = "TEMP: let go to undo"
-    p.text(s, 644, 86, p.GREY, p.SMALL)
+    p.text(s, 644, 90, p.GREY, p.SMALL)
 
 def tabs(p, m):
     """The tab keys, in the same order and colors as row 7 of the grid."""

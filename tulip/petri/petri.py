@@ -111,7 +111,7 @@ last_look = 0       # when we last looked for missing knobs
 last_tick = 0
 gen = 0             # which run of tick() is the live one
 turned = {}         # knob turns not sent yet: message: clicks
-pushed = []         # pushes not sent yet (the values of message 51)
+pushed = []         # pushes not sent yet (values of message 51, or (message, value))
 lit = [None] * 8    # the knob lights' colors
 pop = None          # shown over the header for a moment: title, value, part, color
 pop_end = 0
@@ -270,6 +270,7 @@ def from_grid(m):
 RX, RY, RH, ROWS = 64, 104, 14, 21     # the clip: left, top, row height, rows
 RW = 896
 KY, KW = 432, 128                      # the knob boxes: top, width
+PX, PW, PH = 640, 88, 44               # the page keys at the top: left, width, height
 
 def ink(rgb):
     """Black or white, whichever reads better on this color."""
@@ -315,13 +316,32 @@ def draw_head():
         draw_key()
     if S(103) > 2:                     # EUC and Taxis use the rest themselves
         return
-    name, what = (("BIBLION", "piano roll"), ("SET", "settings"), ("TRACKS", "overview"))[S(103)]
-    text(name, 640, 44, WHITE, BIG)
-    text(what, 640, 74, WHITE, MID)
+    page_keys()
+    text(("piano roll", "SET: settings", "all tracks")[S(103)], 644, 76, WHITE, MID)
     if S(108):                         # a button: tap it to play or stop
-        gfx.bg_triangle(790, 22, 790, 70, 832, 46, GREEN, 1)
+        gfx.bg_triangle(804, 50, 804, 90, 842, 70, GREEN, 1)
     else:
-        box(790, 26, 40, 40, LINE)
+        box(804, 52, 36, 36, LINE)
+
+def page_keys():
+    """BIBLION, EUCLID, TAXIS side by side: tap one to go there. Like keys 9-11 on
+    the grid: the bright one is open, and tapping it again opens SET."""
+    last = 3 if S(103) == 5 else 2     # Response isn't in the row: shown while it's open
+    for i, e in enumerate((0, 1, last)):
+        x, c, on = PX + i * PW, ENGINE_RGB[e], S(103) == (0, 3, 4, 5)[e]
+        gfx.bg_rect(x, 4, PW - 4, PH - 4, col(c), 1 if on else 0)
+        if not on:
+            gfx.bg_rect(x + 1, 5, PW - 6, PH - 6, col(c))
+        gfx.bg_str(ENGINES[e].upper(), x, 4, ink(c) if on else WHITE, SMALL, PW - 4, PH - 4)
+
+def open_page(i):
+    """Page key i (0-2) was tapped."""
+    if S(103) == (0, 3, 5 if S(103) == 5 else 4)[i]:
+        pushed.append(8)               # the open one: SET
+        return
+    pushed.append((58, 64 - 9))        # all the way back to Biblion, then ahead
+    if i:
+        pushed.append((58, 64 + i))
 
 def draw_key():
     t = track()
@@ -637,7 +657,8 @@ def send_turns():
         return
     sent = 0
     while pushed and sent < 3:
-        to_grid(51, pushed.pop(0))
+        p = pushed.pop(0)              # a push, or (message, value)
+        to_grid(*(p if isinstance(p, tuple) else (51, p)))
         sent += 1
     for cc in list(turned):
         if sent < 3:
@@ -749,11 +770,14 @@ def touch(up):
     if linked and y < 92 and x < 230:  # the TRACK box: Biblion, EUC, Taxis
         pushed.append(9)
         return
+    if linked and y < PH + 2 and PX <= x < PX + 3 * PW:
+        open_page((x - PX) // PW)      # BIBLION, EUCLID, TAXIS
+        return
     if linked and y < 92 and (640 <= x < 900 and S(103) > 2 or
                               x < 510 and not S(103) and S(119) >> 4 & 3):
         pushed.append(10)              # use this page's engine
         return
-    if linked and y < 92 and 770 <= x < 860 and S(103) < 3:
+    if linked and y < 96 and 780 <= x < 870 and S(103) < 3:
         pushed.append(1)               # play / stop
         return
     if linked and S(103) > 2 and 92 <= y < 132 and 0 <= x < 1024:

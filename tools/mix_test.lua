@@ -90,7 +90,7 @@ event_midi(0xBE, 127, 1); check(next(mix) == nil, "unknown jobs do nothing")
 mixer(1, 1, 4); start(false); ticks(4); stop(); log = {}; start(false); ticks(1)
 check(#log == 1, "stop forgets the repeats"); stop(); mixer(1, 1, 0)
 tracks[1].notes = {}; set_note(1, 0, 14, 4, 90); tracks[2].eng = "eu"; mixer(0, 2, 4)
-press(2, 8); if gpage ~= "eu" then press(14, 8) end
+press(2, 8); if gpage ~= "eu" then press(K_EUC, 8) end
 press(12, 7); local c = 0; for _ in pairs(tracks[2].notes) do c = c + 1 end
 check(tracks[2].eng == nil and c >= 16, "PRINT writes the engine's own notes, not the mixer's: " .. c)
 -- everything at once, on all 8 tracks, for a while

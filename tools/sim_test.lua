@@ -102,8 +102,9 @@ press(5, 1)                       -- a new edit clears redo
 check(#redo_st == 0, "new edit clears redo")
 
 ---------------------------------------------------------------- settings page
-press(K_SET, 8)
-check(settings, "SET opens settings")
+press(K_BIB, 8)
+check(settings, "the Biblion key again opens SET")
+check(color(K_BIB, 8) == rgb(C.set) or color(K_BIB, 8) == rgb(C.set_on), "and is amber while it's open")
 check(color(K_COPY, 6) == rgb(C.clip), "copy key lit")
 check(color(K_PASTE, 6) ~= rgb(C.clip), "paste dim before copying")
 press(K_COPY, 6)
@@ -167,7 +168,7 @@ press(7, 5)
 check(BPM == 100, "tempo keys do nothing on external clock")
 external = false
 
-press(K_SET, 8)
+press(K_BIB, 8)
 check(not settings, "SET closes settings")
 
 ---------------------------------------------------------------- overview
@@ -235,7 +236,7 @@ do
   set_note(3, 0, 14, 2, 100); set_note(3, 12, 40, 8, 77)   -- one off screen, ringing past the bar
   set_note(3, 14, 14, 6, 90)                               -- rings into bar 2
   set_note(3, 20, 15, 1, 60); set_note(3, 33, 14, 1, 61)   -- bars 2 and 3
-  press(K_SET, 8)
+  press(K_BIB, 8)
   check(color(K_BCOPY, 6) == rgb(C.clip) and color(K_BPASTE, 6) ~= rgb(C.clip), "bar paste dim before copying")
   press(K_BPASTE, 6)
   check(count_notes(3) == 5, "bar paste does nothing before a copy")
@@ -269,7 +270,7 @@ do
   view_step = 48; tracks[3].notes = {}; set_note(3, 1, 14, 1, 100)
   press(K_BCOPY, 6); view_step = 0; press(K_BPASTE, 6)
   check(count_notes(3) == 0, "pasting an empty bar clears the bar")
-  press(K_SET, 8)
+  press(K_BIB, 8)
   t3.notes = {}
 end
 
