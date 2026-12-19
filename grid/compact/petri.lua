@@ -1,20 +1,20 @@
 -- petri.lua (compact build: comments removed; full version in the repo)
 pcall(collectgarbage, "incremental")
 if pcall(collectgarbage, "param", "pause", 100) then
-  pcall(collectgarbage, "param", "stepmul", 800)
+  pcall(collectgarbage, "param", "stepsize", 32)
+  pcall(collectgarbage, "param", "stepmul", 3200)
 else
   pcall(collectgarbage, "incremental", 100, 400)
 end
 local STRIP = true
-local function run(file)
+local function compile(file)
   local src = fs_read_file and fs_read_file(file)
-  if not src then return (require or fs_run_file)(file) end
+  if not src then return nil end
   local z = src:find("\0", 1, true)
   if z then src = src:sub(1, z - 1) end
   local f = load(src, "=" .. file)
   src = nil
-  if not f then pcall(collectgarbage); return (require or fs_run_file)(file) end
-  if STRIP and string.dump then
+  if f and STRIP and string.dump then
     local ok, bin = pcall(string.dump, f, true)
     if ok then
       f = nil
@@ -24,6 +24,13 @@ local function run(file)
     end
   end
   pcall(collectgarbage)
+  return f
+end
+local code = {}
+local function run(file)
+  local f = code[file]
+  code[file] = nil
+  if not f then return (require or fs_run_file)(file) end
   return f()
 end
 if metro_set then
@@ -46,16 +53,36 @@ if metro_set then
 end
 pcall(collectgarbage)
 P_LOADED = {}
-for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
+local function need(part)
   local file = "p_" .. part .. ".lua"
   local ok, err = pcall(run, file)
-  if not ok or not P_LOADED[part] then
-    print("petri: couldn't load " .. file .. " (is it uploaded?) " .. tostring(err or ""))
-    return
+  if ok and P_LOADED[part] then return true end
+  print("petri: couldn't load " .. file .. " (is it uploaded?) " .. tostring(err or ""))
+end
+local function prepare(part)
+  local file = "p_" .. part .. ".lua"
+  local ok, f = pcall(compile, file)
+  code[file] = ok and f or nil
+  pcall(collectgarbage)
+end
+prepare("conf")
+if not need("conf") then return end
+local skip = {}
+for name, files in pairs({ euclid = "euclid eupage", taxis = "taxis taxpage", response = "resp", mixer = "mix" }) do
+  if PARTS and not PARTS[name] and not ALL_PARTS then
+    for part in files:gmatch("%a+") do skip[part] = true end
   end
+end
+for _, part in ipairs({ "core", "taxpage", "taxis", "gen", "pages", "eupage", "draw", "euclid",
+    "keys", "resp", "link", "mix" }) do
+  if not skip[part] then prepare(part) end
+end
+for _, part in ipairs({ "core", "draw", "keys" }) do
+  if not need(part) then return end
   pcall(collectgarbage)
 end
 local function extra(part)
+  if skip[part] then return false end
   local ok, err = pcall(run, "p_" .. part .. ".lua")
   if not ok and P_LOADED.gen then print("petri: no p_" .. part .. ".lua " .. tostring(err or "")) end
   pcall(collectgarbage)

@@ -65,6 +65,7 @@ metro = { init = function(f, t)
   add_metro(m); return m end }
 function ps(fmt, ...) string.format(fmt, ...) end
 print = function() end
+ALL_PARTS = true
 require = function(f) error("no " .. f) end
 ''')
 

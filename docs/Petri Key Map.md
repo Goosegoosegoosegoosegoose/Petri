@@ -116,4 +116,4 @@ All colors live in `grid/p_conf.lua` (`TRACK_RGB` and `C`) and can be changed fr
 
 ## Engines (row 7, keys 14–16, on the SET, EUC, Taxis and Response pages)
 
-Each track is played by one engine: 14 white = Biblion, 15 mint = EUC, 16 orange = Taxis. On the SET page, 13 magenta = Response. The bright one is active. Choosing one opens its page (the SET page stays open). Notes and settings of the others are kept. Biblion notes are faint while another engine plays the track.
+Each track is played by one engine: 14 white = Biblion, 15 mint = EUC, 16 orange = Taxis. On the SET page, 13 magenta = Response (dark while it's switched off in `p_conf.lua`). The bright one is active. Choosing one opens its page (the SET page stays open). Notes and settings of the others are kept. Biblion notes are faint while another engine plays the track.

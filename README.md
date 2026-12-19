@@ -32,7 +32,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - `grid/petri.lua` + `grid/p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua`, `p_link.lua` (the Tulip link) – the sequencer, in six files: 8 tracks, Biblion (the piano roll), settings page (tap SET), overview page, copy/paste/double/clear, undo/redo, tempo keys and tap tempo, color zones, own clock or external MIDI clock, auto-save. Per-key RGB with the RGB firmware, the 16-level palette otherwise. Sends its state as CCs 100–108 on channel 16 for the Tulip screen. Settings and colors are in `p_conf.lua`.
 - `grid/p_gen.lua` + `p_pages.lua` (shared), `p_euclid.lua` + `p_eupage.lua` (EUC page, after the Torso T-1), `p_taxis.lua` + `p_taxpage.lua` (Taxis page, after the OXI One) – optional. Petri works without them
 - `grid/p_resp.lua` + `tulip/petri/petri_answer.py`, `petri_response.py` – Response: the Tulip works out the answers, the grid plays them (optional; needs `p_pages.lua`)
-- **Too big for the grid with everything on it:** leave out `p_taxis.lua` and `p_taxpage.lua` for now (see Limits)
+- Which of these load is set in `PARTS` in `p_conf.lua`. Response is off: there isn't room for everything (see Limits)
 - `grid/p_mix.lua` + `tulip/petri/petri_xl.py` – the live mixer on a Launch Control XL 3 (optional; needs `p_gen.lua`)
 - `web/` – Petri in a browser: the real Lua and Python code with stand-in sounds. `python3 web/build.py` after changing code, then serve the folder
 - `grid/compact/` – the same files with comments stripped: **upload these to the Grid** (petri.lua last), then `first("petri.lua")`. Upload with nothing running: `first("idle.lua")` and replug first (`grid/idle.lua`), or the upload runs out of memory. Rebuild with `for f in petri p_conf p_core p_draw p_keys p_link p_gen p_mix p_pages p_euclid p_eupage p_taxis p_taxpage p_resp; do python3 tools/strip_lua.py grid/$f.lua grid/compact/$f.lua; done`
@@ -56,14 +56,17 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 ## Limits worth knowing
 
 - A single iii script upload is capped at 32,767 bytes; so Petri is split into files that `petri.lua` loads with `require("file.lua")`.
-- Lua on the grid has 228 KB of RAM; `mem()` in diii shows how much is in use. Measured with the grid's own Lua, built for a computer (`tools/mem32.lua`), at its peak while playing with 1,000 notes:
+- Lua on the grid has 228 KB of RAM; `mem()` in diii shows how much is in use. **Not all of Petri fits at once,** so `PARTS` in `p_conf.lua` says which parts to load. Response is off. To use it, set `response = true` and `euclid` or `taxis` to `false`, then upload `p_conf.lua` again.
+- The highest it gets while playing, measured with the grid's own Lua, built for a computer (`tools/mem32.lua`, minus 10 KB for the test itself). Not checked on the grid yet:
 
-| On the grid | Memory |
-|---|---|
-| Everything | 243 KB: doesn't fit |
-| Everything but Taxis | 194 KB |
-| Everything but EUC | 215 KB: tight |
-| Everything, built into the firmware | 195 KB (not done yet) |
+| Loaded | Empty song | 300 notes | 1,000 notes |
+|---|---|---|---|
+| EUC, Taxis, mixer (as it comes) | 198 KB | 209 KB | 220 KB |
+| Everything | 211 KB | 222 KB | 234 KB: too much |
+| EUC, Response, mixer | 174 KB | 174 KB | 181 KB |
+| Taxis, Response, mixer | 187 KB | 195 KB | 208 KB |
+
+- If it runs out, the grid restarts itself. Turn a part off.
 
 ## Status (Dec 15, 2026)
 

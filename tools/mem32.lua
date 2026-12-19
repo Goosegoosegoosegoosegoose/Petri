@@ -29,6 +29,7 @@ print = function() end ps = function() end
 local function kb() collectgarbage() collectgarbage() return collectgarbage("count") end
 local b0 = kb()
 if chip then chip(true) end
+ALL_PARTS = true               -- SKIP says what to leave out
 assert(load(fs_read_file("petri.lua")))()
 collectgarbage("param", "pause", 100)
 for i = 1, NOTES do tracks[i % 8 + 1].notes[(i // 8 % 128) << 7 | i % 60] = 1 | 100 << 8 end

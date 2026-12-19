@@ -512,7 +512,7 @@ end
 -- what's going on: scale, root, track, page, zoom, tempo, bar page
 -- (109, counted from 1) and the bottom row's scale degree (110), mutes
 -- (118: tracks 1-7, 119: track 8 + 2 outside clock + 4 clip copied + 8 bar
--- copied + the selected track's engine: 16 EUC, 32 Taxis, 48 Response). At most 6 per redraw, because the grid can only queue 16 MIDI
+-- copied + the selected track's engine: 16 EUC, 32 Taxis, 48 Response; 64 = Response is loaded). At most 6 per redraw, because the grid can only queue 16 MIDI
 -- messages at once; the rest follow on the next redraw.
 local last_state, sent = {}, 0
 local function state_cc(cc, v)
@@ -540,7 +540,7 @@ function send_state()
   local m = 0
   for t = 1, NT do if tracks[t].mute then m = m | (1 << (t - 1)) end end
   state_cc(118, m & 127)
-  state_cc(119, (m >> 7) | (external and 2 or 0) | (clip_buf and 4 or 0) | (bar_buf and 8 or 0)
+  state_cc(119, (PAGES and PAGES.rsp and 64 or 0) | (m >> 7) | (external and 2 or 0) | (clip_buf and 4 or 0) | (bar_buf and 8 or 0)
     | ((PAGES and tracks[cur].eng) and PAGES[tracks[cur].eng].eng << 4 or 0))   -- 16 EUC, 32 Taxis, 48 Response
 end
 

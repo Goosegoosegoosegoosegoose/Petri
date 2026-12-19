@@ -471,6 +471,8 @@ def draw_set_map():
     for t in range(1, 9):
         key(t, 7, "mute" if muted(t) else str(t), TRACK_RGB[t - 1], not muted(t))
     for x, e, s in ((13, 3, "RSP"), (14, 0, "BIB"), (15, 1, "EUC"), (16, 2, "TAX")):
+        if e == 3 and not S(119) & 64:     # this grid doesn't have Response
+            continue
         key(x, 7, s, ENGINE_RGB[e], S(119) >> 4 & 3 == e)
     for s, x, y, c in (("SCALE", 7, 1, PURPLE), ("ROOT", 8, 2, GOLD), ("ZOOM", 4, 4, CYAN),
                        ("CLIP LENGTH", 14, 4, CYAN), ("TEMPO", 11, 5, LIME),

@@ -6,6 +6,8 @@ Response is Petri's fourth engine. Play a phrase on the grid or a keyboard, and 
 
 The Tulip works out the answers and the grid plays them, so it needs both. One track at a time can answer.
 
+**It's switched off on the grid for now,** to leave room for Taxis. To swap: in `p_conf.lua`, under `PARTS`, set `response = true` and `euclid` or `taxis` to `false`. Then upload `p_conf.lua` and `p_resp.lua`. In the browser version, everything is on.
+
 ## Start
 
 1. Choose the track that should answer.

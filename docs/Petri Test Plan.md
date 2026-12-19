@@ -114,13 +114,13 @@ When it all works, make it start at power-up: `tulip.add_to_bootpy("run('petri')
 
 ## 13. EUC and Taxis pages (new Dec 18, only run on a computer)
 
-**Leave out Taxis for now.** With everything on it, Petri needs about 243 KB, and the grid has 228.
+EUC and Taxis are on, Response is off (`PARTS` in `p_conf.lua`): all three don't fit. By computer it peaks at 198 KB with an empty song and 220 KB with 1,000 notes, of 228.
 
-1. Safe mode, then upload the files in `grid/compact/` (`petri.lua` last), but not `p_taxis.lua` and `p_taxpage.lua`. Replug.
-2. In diii, look for error lines, then type `mem()` and write down the number.
-3. To try Taxis: upload its two files and delete `p_euclid.lua` and `p_eupage.lua` instead.
+1. Safe mode, then upload the files in `grid/compact/` (`petri.lua` last). `p_resp.lua` isn't needed. Replug.
+2. In diii, look for error lines, then type `gc()` and write down the number.
+3. If the grid restarts by itself or diii says "out of memory": safe mode, set `euclid = false` in `p_conf.lua`, and upload that file again.
 4. Press key 14 (EUC), then key 2 in row 4. Press play. Does it keep steady time?
-5. If Taxis is on: press key 9 on track 6, then the orange tab, and tap some drum steps.
+5. Press key 9 on track 6, then the orange tab, and tap some drum steps.
 6. With that going, type `mem()` again.
 7. Load your old song. Is it still right?
 8. Tulip: install again, then open both pages. Do the circle and the lanes draw fast enough?
@@ -139,7 +139,7 @@ Connect it as in `docs/Launch Control XL 3.md`, with mode 16.
 
 ## 15. Response (new Dec 18, only run on a computer)
 
-Needs the Tulip with the new files (`tulip/install.py`). Keys are in `docs/Response Mode.md`.
+It's off by default. In `p_conf.lua`, set `response = true` and `euclid = false`, and upload that file and `p_resp.lua`. Needs the Tulip with the new files (`tulip/install.py`). Keys are in `docs/Response Mode.md`.
 
 - [ ] SET, row 7 key 13, SET: the keyboard shows. Press play: row 1 turns cyan.
 - [ ] Play a phrase and stop. Petri answers on the next bar.

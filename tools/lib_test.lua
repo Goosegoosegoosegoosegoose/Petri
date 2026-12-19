@@ -12,6 +12,7 @@ function get_time() clock = clock + 0.01; return clock end
 local h = open(arg[1]); local s = h:read("a"); h:close(); load(s)()
 local big = metro_event
 print = function() end
+ALL_PARTS = true
 assert(load(fs_read_file("petri.lua")))()
 local fails = 0
 local function check(ok, what) if not ok then fails = fails + 1; say("FAIL: " .. what) end end

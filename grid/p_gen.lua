@@ -195,7 +195,7 @@ function gen_unpack(t, s)
   local d, tr = des(s), tracks[t]
   if not d then return end
   if tr.eng ~= d.eng then note_off_all(t); gen_reset(t) end
-  tr.eng, tr.follow = d.eng, d.follow
+  tr.eng, tr.follow = ENG[d.eng] and d.eng, d.follow   -- an engine that is not loaded: Biblion
   for name, e in pairs(ENG) do tr[name] = d[name] and e.wake(d[name]) or nil end
 end
 

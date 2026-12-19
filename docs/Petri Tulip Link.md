@@ -26,7 +26,7 @@ While a note is held on the grid, everything except tempo and play waits.
 | CC 104 zoom (1–3), 107 clip length ÷ 16, 108 playing | |
 | CC 105, 106 | bpm ÷ 128, bpm mod 128 |
 | CC 109 page on screen (from 1), 110 scale degree on the bottom row | |
-| CC 118, 119 | mutes of tracks 1–7 (one bit each); 119: 1 = track 8 muted, 2 = outside clock, 4 = clip copied, 8 = bar copied, 16 = EUC is the track's engine, 32 = Taxis is, both = Response is |
+| CC 118, 119 | mutes of tracks 1–7 (one bit each); 119: 1 = track 8 muted, 2 = outside clock, 4 = clip copied, 8 = bar copied, 16 = EUC is the track's engine, 32 = Taxis is, both = Response is. 64 = Response is loaded |
 | CC 117 | step that's playing in the selected track's clip (on EUC and Taxis: of what's on screen, 127 = none) |
 | CC 111 = track, then notes, then CC 112 = number of notes mod 128 | the selected track's whole clip. If the count is wrong, the Tulip asks again |
 | `AF step degree`, `AE length-1 velocity` | one note (two messages). Velocity 0 = the note is gone |
@@ -70,4 +70,4 @@ Rows are counted in notes of the scale, so both sides always agree on the key.
 
 ## Test on a computer
 
-`python3 tools/tulip_test.py shots` runs the real grid code and the real Tulip app together and saves pictures of the screen (needs `pip install lupa pillow`). `tools/euclid_picture.py` and `tools/taxis_picture.py` do the same for the two pages.  `tools/response_test.py` checks Response. `tools/tulip_speed.py` estimates how long the screens take to draw.
+`python3 tools/tulip_test.py shots` runs the real grid code and the real Tulip app together and saves pictures of the screen (needs `pip install lupa pillow`). `tools/euclid_picture.py` and `tools/taxis_picture.py` do the same for the two pages.  `tools/response_test.py` checks Response, `tools/parts_test.py` every mix of parts. `tools/tulip_speed.py` estimates how long the screens take to draw.

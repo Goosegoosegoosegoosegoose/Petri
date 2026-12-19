@@ -17,6 +17,8 @@
 --   p_euclid.lua, p_eupage.lua  EUC, a Euclid sequencer after the Torso T-1
 --   p_taxis.lua, p_taxpage.lua     Taxis, after the OXI One
 --   p_resp.lua                  Response: you play, Petri answers (needs the Tulip)
+-- They don't all fit in the grid's memory at once. PARTS in p_conf.lua says
+-- which ones to load: Response is off.
 --
 -- COLOR ZONES: every kind of control has its own color, so you can find a
 -- whole group at a glance instead of memorizing pads.
@@ -101,7 +103,9 @@
 -- these with "param"; the older call is a fallback for Lua 5.4.
 pcall(collectgarbage, "incremental")
 if pcall(collectgarbage, "param", "pause", 100) then
-  pcall(collectgarbage, "param", "stepmul", 800)
+  -- small steps: 32 new things, then look at 1024. Less waiting, less garbage
+  pcall(collectgarbage, "param", "stepsize", 32)
+  pcall(collectgarbage, "param", "stepmul", 3200)
 else
   pcall(collectgarbage, "incremental", 100, 400)
 end
@@ -110,17 +114,15 @@ end
 -- numbers and variable names) before it runs: that saves several KB of
 -- memory. Set STRIP = false to get line numbers back in error messages.
 local STRIP = true
-local function run(file)
+local function compile(file)
   local src = fs_read_file and fs_read_file(file)
-  if not src then return (require or fs_run_file)(file) end
+  if not src then return nil end
   -- an uploaded file can have stray bytes after a 0 byte at its end: drop them
   local z = src:find("\0", 1, true)
   if z then src = src:sub(1, z - 1) end
   local f = load(src, "=" .. file)
   src = nil
-  -- if it won't compile this way, load it the firmware's way (no stripping)
-  if not f then pcall(collectgarbage); return (require or fs_run_file)(file) end
-  if STRIP and string.dump then
+  if f and STRIP and string.dump then
     local ok, bin = pcall(string.dump, f, true)
     if ok then
       f = nil
@@ -130,6 +132,14 @@ local function run(file)
     end
   end
   pcall(collectgarbage)
+  return f
+end
+local code = {}                 -- compiled files, waiting to run
+local function run(file)
+  local f = code[file]
+  code[file] = nil
+  -- if it wouldn't compile, load it the firmware's way (no stripping)
+  if not f then return (require or fs_run_file)(file) end
   return f()
 end
 
@@ -158,18 +168,42 @@ end
 pcall(collectgarbage)
 
 P_LOADED = {}
-for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
+local function need(part)       -- Petri can't do without these
   local file = "p_" .. part .. ".lua"
   local ok, err = pcall(run, file)
-  if not ok or not P_LOADED[part] then
-    print("petri: couldn't load " .. file .. " (is it uploaded?) " .. tostring(err or ""))
-    return
-  end
-  pcall(collectgarbage)   -- free the memory used to read the file
+  if ok and P_LOADED[part] then return true end
+  print("petri: couldn't load " .. file .. " (is it uploaded?) " .. tostring(err or ""))
 end
--- the generators (EUC and Taxis pages): Petri works without them. Leave out
--- p_euclid.lua + p_eupage.lua, or p_taxis.lua + p_taxpage.lua, for just one.
+local function prepare(part)
+  local file = "p_" .. part .. ".lua"
+  local ok, f = pcall(compile, file)
+  code[file] = ok and f or nil
+  pcall(collectgarbage)
+end
+prepare("conf")
+if not need("conf") then return end
+
+-- Which parts to leave out: PARTS in p_conf.lua. (ALL_PARTS: on a computer.)
+local skip = {}
+for name, files in pairs({ euclid = "euclid eupage", taxis = "taxis taxpage", response = "resp", mixer = "mix" }) do
+  if PARTS and not PARTS[name] and not ALL_PARTS then
+    for part in files:gmatch("%a+") do skip[part] = true end
+  end
+end
+-- Compiling a big file takes up to 70 KB for a moment, so compile them all
+-- before any of them runs, the biggest first, while there's still room.
+for _, part in ipairs({ "core", "taxpage", "taxis", "gen", "pages", "eupage", "draw", "euclid",
+    "keys", "resp", "link", "mix" }) do
+  if not skip[part] then prepare(part) end
+end
+
+for _, part in ipairs({ "core", "draw", "keys" }) do
+  if not need(part) then return end
+  pcall(collectgarbage)
+end
+-- the engines and the mixer: Petri works without them
 local function extra(part)
+  if skip[part] then return false end
   local ok, err = pcall(run, "p_" .. part .. ".lua")
   if not ok and P_LOADED.gen then print("petri: no p_" .. part .. ".lua " .. tostring(err or "")) end
   pcall(collectgarbage)

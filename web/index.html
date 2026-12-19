@@ -391,6 +391,7 @@ function fs_remove_file() end
 function collectgarbage() return 0 end
 string.dump = nil
 METROS = {}
+ALL_PARTS = true          -- a browser has room for every engine
 metro = { init = function(f, t)
   local m = { f = f, time = t, on = false }
   function m.start(s, t2) s.on = true; s.time = t2 or s.time; s.due = J:now() + s.time end

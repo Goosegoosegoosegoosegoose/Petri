@@ -11,6 +11,15 @@ UNDO_LEVELS = 5      -- how many edits undo remembers
 STATE_OUT   = true   -- send Petri's state as CCs for a display (the Tulip)
 STATE_CH    = 16
 
+-- The parts to load. All of them at once need more memory than the grid has:
+-- leave at least one of taxis, euclid and response off.
+PARTS = {
+  euclid   = true,    -- EUC
+  taxis    = true,    -- Taxis
+  response = false,   -- Response: you play, Petri answers
+  mixer    = true,    -- the Launch Control XL 3
+}
+
 NOTE_NAMES = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }
 SCALES = {
   { name = "major",      s = { 0, 2, 4, 5, 7, 9, 11 } },
