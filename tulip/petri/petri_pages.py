@@ -25,14 +25,18 @@ _mods = {}
 FILES = {3: "petri_euclid", 4: "petri_taxis", 5: "petri_response"}
 TOP, BOTTOM = 136, 404      # the middle of the screen
 
-def mod(n):
-    """The screen for page 3, 4 or 5 (loaded the first time it's opened)."""
-    if n not in _mods:
+def load():
+    """Loads the screens. Only works while Petri starts: the Tulip is in Petri's
+    folder then, and leaves it right after."""
+    for n in FILES:
         try:
             _mods[n] = __import__(FILES[n])
-        except ImportError:
-            _mods[n] = None
-    return _mods[n]
+        except Exception as e:
+            print("petri: %s.py doesn't load: %r" % (FILES[n], e))
+
+def mod(n):
+    """The screen for page 3, 4 or 5, or None."""
+    return _mods.get(n)
 
 def take(i, v):
     """A number from the grid. Runs in the MIDI callback, so it's quick."""

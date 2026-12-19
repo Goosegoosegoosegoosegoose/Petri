@@ -5,7 +5,7 @@
 #   tulip.url_save(u + 'install.py', 'install.py')
 #   execfile('install.py')
 
-import os, tulip
+import os, sys, tulip
 
 # 'pages' is the new version (EUC, Taxis, Launch Control XL 3). 'main' after it's merged
 BRANCH = 'pages'
@@ -28,5 +28,7 @@ for f in ('petri_splash.png', 'petri_cv.py', 'petri_draw.py', 'petri_knobs.py', 
         os.remove(FOLDER + '/' + f)
     os.rename(FOLDER + '/new.tmp', FOLDER + '/' + f)
 else:
+    if 'petri_draw' in sys.modules:      # the old files are still in memory
+        print("Now restart the Tulip:  import machine; machine.reset()")
     print("Done. Start it with:  run('petri')")
     print("To start it at power-up:  tulip.add_to_bootpy(\"run('petri')\")")

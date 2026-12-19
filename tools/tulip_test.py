@@ -139,6 +139,11 @@ for n, m in (("tulip", T), ("midi", M), ("machine", mach), ("m5_8encoder", E)):
 sys.dont_write_bytecode = True
 sys.path.insert(0, "tulip/petri")
 import petri, petri_cv, petri_knobs
+_run = petri.run
+def left_folder(screen):               # run('petri') only stays in the folder while it starts
+    _run(screen)
+    if "tulip/petri" in sys.path: sys.path.remove("tulip/petri")
+petri.run = left_folder
 
 class Screen:
     app_dir = "tulip/petri"
@@ -292,6 +297,40 @@ check(petri.linked and same(), "link comes back with the right clip")
 draws[0] = 0; petri.dirty.add("all"); run(0.04); print("full redraw: %d drawing calls" % draws[0])
 scr.deactivate_callback(scr); scr.activate_callback(scr); run(0.1)
 check(img.getpixel((5, 5)) == (0, 0, 0), "no picture when coming back from another app")
+# the screens load while Petri starts, because the Tulip leaves its folder then
+import petri_pages
+check("tulip/petri" not in sys.path, "the stand-in Tulip left Petri's folder")
+check(all(petri_pages.mod(n) for n in (3, 4, 5)), "and the EUC, Taxis and Response screens are loaded")
+for key, page in ((14, 3), (9, 4)):
+    if g.gpage: press(14 if g.gpage == "eu" else 9, 8)
+    if g.settings: press(15, 8)
+    if g.overview: press(1, 1)
+    press(key, 8); run(1)
+    check(petri.S(103) == page and img.getpixel((10, 433)) != (0, 0, 0), "page %d draws its boxes" % page)
+    shot("page_%d" % page)
+press(9, 8); run(1)
+check(petri.S(103) == 0, "back on Biblion")
+
+# the touch screen
+def frame(i, push): return img.getpixel((i * 128 + 4, 432 + (130 if push else 60))) == rgb(255)
+old = petri.S(100); touch_at[:] = [128 + 100, 480]; T.tcb(0); run(0.1)
+check(petri.S(100) == old + 1 and frame(1, 0), "a tap on SCALE + works, and shows a frame"); shot("tap")
+for _ in range(20): T.tcb(0); run(0.02)            # still holding
+check(petri.S(100) == old + 1, "holding on doesn't repeat it")
+T.tcb(1); run(0.5); check(not frame(1, 0), "the frame goes away")
+T.tcb(0); run(0.6)                                  # this time the "up" gets lost
+T.tcb(0); T.tcb(1); run(0.3)
+check(petri.S(100) == old + 3, "a lost 'up' doesn't block the next tap: %d" % (petri.S(100) - old))
+for _ in range(3): tap(128 + 10, 480); run(0.1)
+check(petri.S(100) == old, "SCALE - works too")
+L.execute("pats, pat_sel, pat = {}, nil, nil; draw()"); run(0.3)
+petri.st[60] = petri.st[61] = 0
+tap(3 * 128 + 100, 480); check(petri.pop[0] == "PATTERN" and "none" in petri.pop[1], "PATTERN says there are none")
+tap(6 * 128 + 60, 570); check(petri.pop[0] == "COPY BAR" and petri.S(119) & 8, "COPY BAR says so")
+tap(5 * 128 + 60, 570); run(0.3); check(petri.S(103) == 1, "SET page"); tap(5 * 128 + 60, 570); run(0.3)
+press(14, 8); run(1); b = petri_pages.gx.get(16); tap(100, 480); run(0.4)
+check(petri_pages.gx.get(16) == b + 1 and not frame(0, 0), "a tap on an EUC box: the value changes and the frame goes"); shot("tap_euc")
+press(14, 8); run(0.5)
 scr.deactivate_callback(scr); scr.quit_callback(scr); run(0.5)
 check(not M.MIDI_CALLBACKS and not M.MIDI_PORT_CALLBACKS and not deferred, "quit stops everything")
 check(116 in M.GLOBAL_MIDI_CC_BINDINGS, "and gives the Tulip its own controls back")

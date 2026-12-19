@@ -118,6 +118,9 @@ pop_end = 0
 dirty = set()       # parts of the screen to redraw
 drawn_step = -1
 touching = False
+touched_at = 0      # the last time the touch screen said anything
+tapped = None       # the box just tapped: (box, bottom part?, when its frame goes)
+untap = None        # a box whose frame has to go
 splash_end = 0      # the start picture stays until then
 
 def S(cc, default=0):
@@ -522,20 +525,38 @@ def knob_color(i):
         return ENGINE_RGB[S(103) - 2 if S(103) > 2 else 0]
     return KNOBS[i][1]
 
+def draw_knob(i):
+    name, push = KNOBS[i][0], KNOBS[i][3]
+    x, c = i * KW, knob_color(i)
+    gfx.wipe(x, KY, KW, 168)
+    box(x + 4, KY, KW - 8, 6, col(c))
+    text(name, x + 8, KY + 28, WHITE, SMALL)
+    s = knob_value(i)
+    gfx.bg_str(s, x, KY + 34, WHITE, BIG if len(s) < 7 else MID, KW, 40)
+    text("-", x + 14, KY + 102, GREY, BIG)
+    text("+", x + KW - 32, KY + 102, GREY, BIG)
+    gfx.bg_rect(x + 4, KY + 118, KW - 8, 44, col(c))
+    if i == 3 and S(62):               # waiting for the next bar
+        push = "next: %d" % S(62)
+    gfx.bg_str(push, x, KY + 118, WHITE, SMALL, KW, 40)
+
 def draw_knobs():
-    for i, (name, _, _, push, _) in enumerate(KNOBS):
-        x, c = i * KW, knob_color(i)
-        gfx.wipe(x, KY, KW, 168)
-        box(x + 4, KY, KW - 8, 6, col(c))
-        text(name, x + 8, KY + 28, WHITE, SMALL)
-        s = knob_value(i)
-        gfx.bg_str(s, x, KY + 34, WHITE, BIG if len(s) < 7 else MID, KW, 40)
-        text("-", x + 14, KY + 102, GREY, BIG)
-        text("+", x + KW - 32, KY + 102, GREY, BIG)
-        gfx.bg_rect(x + 4, KY + 118, KW - 8, 44, col(c))
-        if i == 3 and S(62):           # waiting for the next bar
-            push = "next: %d" % S(62)
-        gfx.bg_str(push, x, KY + 118, WHITE, SMALL, KW, 40)
+    for i in range(8):
+        draw_knob(i)
+
+def draw_tap():
+    """A white frame around the box you just tapped, so you know it got through."""
+    global untap
+    if untap is not None:
+        if S(103) < 3:
+            draw_knob(untap)
+        elif pages and pages.mod(S(103)):
+            pages.box(here, pages.mod(S(103)), untap)
+        untap = None
+    if tapped:
+        x, y, h = tapped[0] * KW, KY + (118 if tapped[1] else 8), 44 if tapped[1] else 106
+        for k in range(4):
+            gfx.bg_rect(x + 3 + k, y + k, KW - 6 - 2 * k, h - 2 * k, WHITE)
 
 def draw_waiting():
     box(0, 0, 1024, 600, BLACK)
@@ -556,6 +577,8 @@ def status():
 
 def redraw():
     draw_parts()
+    if linked:
+        draw_tap()
     gfx.fresh = False
 
 def draw_parts():
@@ -646,7 +669,7 @@ def look_for_i2c():
             dirty.add("main")
 
 def tick(my_gen):
-    global last_hello, last_look, last_tick, linked, pop_end
+    global last_hello, last_look, last_tick, linked, pop_end, tapped, untap
     if app is None or my_gen != gen:
         return
     if gfx.jobs and "all" in dirty:    # about to draw everything anyway
@@ -678,6 +701,8 @@ def tick(my_gen):
     if pop_end and now > pop_end:
         pop_end = 0
         dirty.add("head")
+    if tapped and now > tapped[2]:
+        untap, tapped = tapped[0], None
     send_turns()
     if resp:
         resp.tick()
@@ -688,14 +713,18 @@ def tick(my_gen):
 
 def touch(up):
     """Tap a knob box: left half = down, right half = up, bottom = push."""
-    global touching, splash_end
+    global touching, touched_at, tapped, untap, splash_end
     if up:
         touching = False
         return
-    if touching:
+    # While your finger is down, this is called again and again. If the "up" got
+    # lost, a pause means it's a new touch.
+    now = tulip.ticks_ms()
+    again = touching and now - touched_at < 300
+    touching, touched_at = True, now
+    if again:
         return
-    touching = True
-    if tulip.ticks_ms() < splash_end:
+    if now < splash_end:
         splash_end = 0
         return
     x, y = tulip.touch()[:2]
@@ -714,11 +743,23 @@ def touch(up):
         return
     if not linked or y < KY or not 0 <= x < 1024:
         return
-    i = x // KW
-    if y >= KY + 114:
+    i, push = x // KW, y >= KY + 114
+    if tapped and tapped[0] != i:
+        untap = tapped[0]
+    tapped = (i, push, now + 200)
+    if push:
         push_box(i)
     else:
         turn_box(i, 1 if x % KW >= KW // 2 else -1)
+    if S(103) < 3:                     # say why if nothing can happen
+        if i == 3 and not S(60) and not S(61):
+            show("PATTERN", "none saved yet", 0, PERI)
+        elif i == 6 and not push and clip_len() <= 16 * zoom():
+            show("BAR", "only one here", 1, NAV)
+        elif i == 6 and push:
+            show("COPY BAR", "copied", 1, PEACH)
+        elif i == 7 and push and not S(119) & 8:
+            show("PASTE BAR", "copy one first", 0, PEACH)
 
 def activate(screen):
     global on_screen, touching, splash_end
@@ -761,6 +802,8 @@ def run(screen):
     midi.config.show_warnings = False  # channels 2-8 and 16 are Petri's
     if resp:
         resp.petri = here
+    if pages:
+        pages.load()
     if petri_cv is not None:
         petri_cv.start()
         look_for_i2c()
