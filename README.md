@@ -46,6 +46,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 - `firmware/` – FREEPOET Grid firmware with `grid_led_rgb(x,y,r,g,b)` (patch + .uf2 + install notes)
 - `docs/Petri - Full Build Guide.pdf` – **the full build:** Grid + Tulip (USB power, no battery: the Tulip's switch is bridged, so it's always on when plugged in), then the knobs (PaHub + 8-Encoder), then CV, with a test at every stage
 - `docs/Petri Features.md` – feature list, from next up to someday
+- **`docs/Petri Engines Manual.md` – how each engine thinks, then every function step by step, with pictures**
 - `docs/Euclid Mode.md`, `docs/Taxis Mode.md` – every key of the EUC and Taxis pages
 - `docs/Response Mode.md` – the Response page: every key and setting
 - `docs/Petri Key Map.md` – every key on every page

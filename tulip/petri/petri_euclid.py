@@ -37,7 +37,7 @@ WORDS = {3: DIVS, 9: DIVS,
          26: ("major", "minor", "dorian", "mixo", "penta", "chrom"),
          33: ("chord", "chord ramp", "chord climb", "notes", "arp", "arp climb"),
          35: ("cadence 1", "cadence 2", "cadence 3", "cadence 4", "saw", "triangle", "wave", "pulse"),
-         36: ("4 bars", "2 bars", "1 bar", "2 beats", "1 beat")}
+         36: ("16 bars", "8 bars", "4 bars", "2 bars", "1 bar")}
 # one line about each setting, shown when it's touched
 HELP = {
     0: "How many steps the pattern has.",

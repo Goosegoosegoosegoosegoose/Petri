@@ -85,7 +85,9 @@ function tax_chord(t, x, i, at, ticks, emit)
   local a, inv = {}, tax_sub(x.cs, i, 11)
   for j, s in ipairs(CHORDS[tax_sub(x.cs, i, 10)]) do a[j] = gen_deg(t, 2, root - 1 + s) end
   for _ = 1, inv < 0 and -inv or inv do
-    if inv > 0 then a[#a + 1] = table.remove(a, 1) + ns
+    if inv > 0 then
+      local low = table.remove(a, 1)      -- (in one line, #a would be counted too early)
+      a[#a + 1] = low + ns
     else table.insert(a, 1, table.remove(a) - ns) end
   end
   chord_now = {}

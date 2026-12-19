@@ -40,7 +40,7 @@ BARS = (((1, 16), (1, 8), (1, 14), PM, (0, 5)),
 PARTS = ((0, 4), (0, 4), (9, 1, 5), (9, 0, 4), (9, 1), (0,), (0, 4), (9,))
 WORDS = {2: CONDS, 9: CHORDS, 12: DIVS, 18: DIVS, 27: DIVS, 28: DIVS, 34: DIVS, 41: DIVS,
          35: ("forward", "backward", "there+back", "random"), 32: LANES,
-         49: ("4 bars", "2 bars", "1 bar", "2 beats", "1 beat", "1/8", "1/16", "1/32")}
+         49: ("16 bars", "8 bars", "4 bars", "2 bars", "1 bar", "2 beats", "1 beat", "1/8")}
 ARPS = ("off", "up", "down", "up+down", "random", "as played", "all")
 WAVES = ("off", "sine", "triangle", "ramp up", "ramp down", "square", "random")
 HELP = {
@@ -82,7 +82,7 @@ def value(tab, i, v):
     if k == 48:
         return WAVES[v % 7]
     if k in (0, 19, 30, 43):
-        return "%d %%" % (v * 100 // (8 if k == 30 else 16))
+        return "%d %%" % (v * 100 // (8 if k in (30, 43) else 16))
     if k in (24, 25, 31):
         return "%d %%" % (v * 100 // 15)
     if k == 8 and v == 0:

@@ -59,6 +59,7 @@ check(#log == 12 and offs == 12, "4 chords of 3 notes (" .. #log .. ")")
 check(log[1][1] == 0 and log[4][1] == 96, "a bar each")
 press(2, 4); check(#notes(96 * 4) == 13, "chord 3 is now a 7th")
 press(9, 5); check(value(11) == 1, "inversion 1")
+do local got = {}; tax_chord(1, tax(1), 1, 0, 24, function(_, _, d) got[#got + 1] = d end); check(#got == #(function() local a = {}; tax_chord(1, { p = tax(1).p, cs = { {} } }, 1, 0, 24, function(_, _, d) a[#a + 1] = d end); return a end)(), "an inversion keeps every note: " .. #got) end
 tabkey(2, 2); press(3, 5); check(value(15) == 2, "strum 2")
 log = notes(90); check(log[2][1] == 2 and log[3][1] == 4, "strummed notes follow 2 ticks apart")
 
@@ -184,7 +185,13 @@ pat_pick(3); local reads = 0
 local read = fs_read_file
 fs_read_file = function(f) reads = reads + 1; if tick % 96 == 0 then reads = 99 end; return read(f) end
 for _ = 1, 96 do clock_tick() end
-check(gen_pack(4) == want and pat == 3 and reads == 1, "pattern 3 comes back, read half a bar early (" .. reads .. ")")
+local function same(x, y)              -- the same content, in whatever order it was written
+  if type(x) ~= "table" or type(y) ~= "table" then return x == y end
+  for k, v in pairs(x) do if not same(v, y[k]) then return false end end
+  for k in pairs(y) do if x[k] == nil then return false end end
+  return true
+end
+check(same(load("return " .. gen_pack(4))(), load("return " .. want)()) and pat == 3 and reads == 1, "pattern 3 comes back, read half a bar early (" .. reads .. ")")
 stop(); fs_read_file = read
 FILES["petri_p2.txt"] = nil; local was = pat
 fs_read_file = function(f) return f ~= "petri_p2.txt" and read(f) or nil end
