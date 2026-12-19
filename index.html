@@ -508,7 +508,7 @@ def wheel(i, d): petri.turn_box(i, d)
 
 /* ---------- start ---------- */
 async function boot() {
-  const list = await (await fetch("petri-files.json")).json();
+  const list = await (await fetch("petri-files.json", { cache: "no-cache" })).json()   // always the newest;
   for (const f of list) files[f.file] = f.text;
   run(SHIM, "shim"); run(files["petri.lua"], "petri.lua");
   let last = 0;
