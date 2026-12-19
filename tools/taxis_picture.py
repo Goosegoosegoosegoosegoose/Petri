@@ -72,7 +72,7 @@ press(9, 8); run(1); shot("eng3"); press(9, 8); press(11, 8); run(1)
 check(not wide, "text that's too wide: %s" % wide[:6])
 press(9, 8); run(1); check(petri.S(103) == 0 and same(), "back to Biblion")
 E.count[0] = 7
-tap(60, 40); run(1); check(petri.S(103) == 3, "TRACK box: EUC"); tap(60, 40); run(1); check(petri.S(103) == 4, "then Taxis")
+tap(768, 24); run(1); check(petri.S(103) == 3, "EUCLID"); tap(856, 24); run(1); check(petri.S(103) == 4, "then TAXIS")
 tap(64 + 128, 110); run(1); check(g.gtab.tax == 2, "tapping a tab on the Tulip")
 v0 = g.PAGES.tax.get(9)
 tap(100, 480); tap(100, 480); run(1); check(g.PAGES.tax.get(9) == v0 + 2, "box 1 = the chord's root")

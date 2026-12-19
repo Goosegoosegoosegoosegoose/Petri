@@ -20,8 +20,8 @@ def tab(i):
     if g.gtab.eu != i: press(i, 7)
 def plays(): return [s for s in range(64) if eu.bit(petri_pages.gx, 24, s)]
 
-tap(60, 40); run(1)
-check(petri.S(103) == 3 and g.gpage == "eu", "tapping the TRACK box opens the EUC page")
+tap(768, 24); run(1)
+check(petri.S(103) == 3 and g.gpage == "eu", "tapping EUCLID opens the EUC page")
 check(plays() == [0, 4, 8, 12], "the pulses arrive")
 press(7, 4); run(0.5); check(len(plays()) == 7, "a fader on the grid shows up")
 press(2, 1); press(1, 1); down(6, 1); press(3, 7); press(15, 3); up(6, 1); tab(1); run(1)
@@ -55,7 +55,7 @@ if g.gpage != "eu": press(10, 8)
 tab(4); press(3, 5); run(1); shot("eu4_kit")
 press(1, 8); g.SCALE = 6; g.changed(); tab(4); run(1); shot("eu4_chromatic")
 petri.dirty.add("all"); draws[0] = 0; run(0.04); print("full redraw: %d drawing calls" % draws[0])
-tap(60, 40); run(1); check(petri.S(103) != 3, "tap again: the next page"); 
+tap(60, 40); run(1); check(petri.S(103) == 2, "the TRACK box: all tracks"); tap(60, 40); run(1)
 if g.gpage: g.gen_open(None); run(1)
 check(petri.S(103) == 0 and same(), "back to Biblion with the right clip")
 shot("roll")

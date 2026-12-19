@@ -6,7 +6,8 @@
 link_on    = false   -- a Tulip is listening
 link_dirty = false   -- the selected track changed a lot: send all its notes
 local stepped = false         -- a step just played
-local LINK_VER = 1            -- sent as 2 the first time: "I know nothing yet"
+local LINK_VER = 3            -- sent as 2 the first time: "I know nothing yet".
+                              -- 3 = this version takes key presses (68, 69)
 local heard = 0               -- when the Tulip last said hello
 local dtrack, dkey, dcount    -- the dump in progress: track, last key, notes sent
 local dumping = false
@@ -163,6 +164,10 @@ local ACTION = {
 
 local function from_tulip(cc, v)
   if cc == 50 then hello(v); return end
+  if cc == 68 or cc == 69 then             -- a key pressed (or let go) on the Tulip's screen
+    if not held then event_grid((v & 15) + 1, (v >> 4) + 1, cc == 68 and 1 or 0) end
+    return
+  end
   if cc < 51 or cc > 67 then return end
   if held and cc ~= 52 and not (cc == 51 and (v == 1 or v == 19)) then return end   -- mid-edit on the grid
   if cc > 59 then                          -- the open tab's 8 settings

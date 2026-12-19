@@ -154,7 +154,7 @@ def trigs(p, gx):
             if own:                    # this step has settings
                 p.box(x + 12, y + 56, CW - 27, 6, p.WHITE if note and s != now else p.col(TABS[0][1]))
         put(i, look, f)
-    line(p, "a", "Tap a step on the grid (rows 1-2), then set what it does. A line = it has settings."
+    line(p, "a", "Tap a step, then set what it does. A line = it has settings."
          if gx.get(2, 0) == 0 else
          "These work on Biblion notes. Another engine plays this track right now.", 8, 326)
     line(p, "b", "Step %d" % (pick + 1), 8, 358, p.col(TABS[0][1]))
@@ -191,7 +191,7 @@ def chords(p, gx):
             if inv:
                 p.text("%+d" % inv, x + 94, y + 24, ink, p.SMALL)
         put(i, look, f)
-    help_line(p, gx, "Row 1 on the grid picks a chord. Dots = how long it lasts. "
+    help_line(p, gx, "Tap a chord to pick it. Dots = how long it lasts. "
               "Other tracks can follow these chords (purple key, row 7).")
 
 def lanes(p, gx):
@@ -219,7 +219,7 @@ def lanes(p, gx):
                     if not hit and s % 4 == 0:
                         p.box(x + 22, y + 11, 8, 5, p.LINE)
             put((l, s), (hit, play, s < n, mute), f)
-    help_line(p, gx, "Tap steps on the grid. Press the tab again for a lane's length, speed and the rest.")
+    help_line(p, gx, "Tap steps, or a lane's name to pick it. The boxes set that lane's length, speed and the rest.")
 
 def loop(p, gx):
     c = p.col(TABS[3][1])
@@ -258,7 +258,7 @@ def loop(p, gx):
                 p.box(int(x), TY + 200, w, 4, p.GREY if i == now else p.LINE)
         put(("e", i), i == now, note)
         x += dx
-    help_line(p, gx, "Left: how often each note comes up. Right: what's playing. RE-ROLL makes a new loop.")
+    help_line(p, gx, "Left: tap how often each note comes up. Right: what's playing. RE-ROLL makes a new loop.")
 
 def matrix(p, gx):
     pick = gx.get(10, 1) - 1
@@ -287,7 +287,7 @@ def matrix(p, gx):
                 if l == 1:
                     gfx.bg_str(str(v + 1), x, y, p.WHITE if h < 14 else p.BLACK, p.SMALL, 53, 27)
             put((l, s), (v, play, s < n), f)
-    help_line(p, gx, "Each lane runs on its own. A trig plays a note made from all the other lanes.")
+    help_line(p, gx, "Tap a step: one higher. Each lane runs on its own. A trig plays a note made from the other lanes.")
 
 def graph(p, pts, c, y0, h):
     """Dots at (0-1, 0-1) across the screen."""
@@ -360,10 +360,10 @@ def song(p, gx):
             cell(p, x, TY + 150, CW, 44, str(i + 1), p.col((190, 90, 255)) if used else p.LINE, i + 1 == gx.get(4, 0))
         put(("p", i), (used, i + 1 == gx.get(4, 0)), g)
     s = gx.get(59, 0)
-    line(p, "a", "SONG: " + ("on. Plays the slots from left to right, then starts over." if s else
-                             "off (green key, row 2). Slots show a pattern and how many bars."), 8, TY + 116,
+    line(p, "a", "SONG: " + ("on. Plays the slots from left to right, then starts over. Tap here to switch it off." if s else
+                             "off. Tap here to switch it on. Slots show a pattern and how many bars."), 8, TY + 116,
          c if s else p.WHITE)
-    line(p, "b", "PATTERNS: filled = loaded, purple = saved, grey = empty. They hold all 8 tracks' EUC and Taxis settings.",
+    line(p, "b", "PATTERNS: tap a purple one to load it, a grey one to save. They hold all 8 tracks' EUC and Taxis settings.",
          8, TY + 140)
     help_line(p, gx, "On the grid, from the top: slots, song on / off, load, save, the slot's pattern, its bars.", 372)
 
@@ -379,6 +379,52 @@ def draw(p, gx, parts):
     if parts is None:
         old.clear()
     paint(p, gx)
+
+def touch(p, gx, x, y):
+    """A tap in the middle of the screen: presses the key that does the same."""
+    t, part, y = gx.get(0, 1), gx.get(3, 1), y - TY
+    if y < 0:
+        return
+    if t == 1 and y < 152:
+        p.press_key(x // CW + 1, y // 76 + 1)
+    elif t == 2 and y < 232:           # held for a moment, so you can hear it
+        p.press_key(y // 116 * 8 + x // 128 + 1, 1, 400)
+    elif t == 3 and y < 240:
+        l, s = 8 - y // 30, (x - 128) // 56
+        if x < 128:
+            p.turn(60, l - gx.get(10, 1))
+        elif s >= gx.get(47 + l, 16):
+            return
+        elif part > 1:                 # rows 1 and 2: pick the lane, then its step
+            p.press_key(l, 1)
+            p.press_key(s + 1, 2)
+        else:                          # six lanes fit: scroll to the right ones
+            p.pushed.append((55, 62 if l < 7 else 66))
+            p.press_key(s + 1, (7 if l < 7 else 9) - l)
+    elif t == 4 and 12 <= y < 196:
+        n = len(p.SCALES[max(1, min(6, p.S(100, 2))) - 1][1])
+        i = (x - 8) // (384 // n)
+        if 0 <= i < n:
+            p.open_part(1, part, 3)
+            p.press_key(i + 1, 3 + (y - 12) // 46)
+    elif t == 5 and y < 240:
+        l, s = y // 30, (x - 128) // 56
+        if x < 128:
+            p.press_key(l + 1, 1)
+        elif s < gx.get(105 + l, 16):
+            v = gx.get(88 + s, 0) if l == 1 else gx.get(24 + l * 8 + s // 2, 0) >> (3 * (s & 1)) & 7
+            v = v + 1 if v < HIGH[l] else LOW[l]
+            p.open_part(1, part, 2)
+            p.press_key(l + 1, 1)
+            for _ in range(1 + v // 5 if l == 1 else 1):   # notes: again = 5 higher
+                p.press_key(s + 1, 6 - (v % 5 if l == 1 else v - LOW[l]))
+    elif t == 8:
+        if y < 92:
+            p.press_key(x // CW + 1, 1)
+        elif y < 126:
+            p.press_key(1, 2)
+        elif 146 <= y < 198:
+            p.pattern_tap(x // CW, on(gx, 56, x // CW))
 
 def step(p, gx, was, new):
     global now

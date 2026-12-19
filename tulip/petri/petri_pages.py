@@ -78,6 +78,14 @@ def head(p, m):
     if G(6) & 1:
         s = "TEMP: let go to undo"
     p.text(s, 644, 90, p.GREY, p.SMALL)
+    p.play_sign(860)
+
+def there(n, i, push):
+    """Is there something in box i of page n? push = its bottom part, a tab."""
+    m = mod(n)
+    if m is None:
+        return False
+    return bool(m.TABS[i][0] if push else m.TABS[G(0, 1) - 1][2][i])
 
 def tabs(p, m):
     """The tab keys, in the same order and colors as row 7 of the grid."""

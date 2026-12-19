@@ -10,6 +10,7 @@ How the grid and the Tulip talk: every message, both ways. Most of it is on **MI
 | 51 | 1 play/stop, 2 mute, 3 copy bar, 4 paste bar, 5 undo, 6 redo, 7 double, 8 SET page, 9 next page (Biblion, EUC, Taxis, Response), 10 make this page's engine the active one, 11–18 tab 1–8, 19 tap tempo, 20 play the chosen pattern, 21 the tab's other half | pushes and taps |
 | 52–59 | 64 + clicks turned (63 = one down, 65 = one up) | tempo, track, left/right (bar or tab), up/down (rows or the last setting), scale, root, page, pattern |
 | 60–67 | the same | the open EUC, Taxis or Response tab's 8 settings |
+| 68, 69 | (y − 1) × 16 + x − 1 | press a key of the grid, let go of it: taps on the SET map, the track list, steps, notes, chords and so on |
 
 **The live mixer, on channel 15:** CC = job × 8 + track − 1. Jobs: 0 notes (0–17), 1 repeat (0–4), 2 swing (0–3), 3 shorten (0–7), 4 mute (0 off, 1 on, 2 the other way), 5 select the track.
 
@@ -19,7 +20,7 @@ While a note is held on the grid, everything except tempo and play waits.
 
 | Message | Meaning |
 |---|---|
-| CC 50 = 1, or 2 | answer to every hello. 2 = the link just started, so the Tulip sends the mixer levels again |
+| CC 50 = 3, or 2 | answer to every hello. 2 = the link just started, so the Tulip sends the mixer levels again. 1 = an older `p_link.lua` without messages 68 and 69 |
 | CC 60, 61, 62 | pattern chosen with the knob, playing, waiting (0 = none) |
 | CC 100 scale (1–6), 101 root (0–11), 102 track (1–8) | sent when they change |
 | CC 103 page | 0 Biblion, 1 SET page, 2 overview, 3 EUC, 4 Taxis, 5 Response |
@@ -70,4 +71,4 @@ Rows are counted in notes of the scale, so both sides always agree on the key.
 
 ## Test on a computer
 
-`python3 tools/tulip_test.py shots` runs the real grid code and the real Tulip app together and saves pictures of the screen (needs `pip install lupa pillow`). `tools/euclid_picture.py` and `tools/taxis_picture.py` do the same for the two pages.  `tools/response_test.py` checks Response, `tools/parts_test.py` every mix of parts. `tools/tulip_speed.py` estimates how long the screens take to draw.
+`python3 tools/tulip_test.py shots` runs the real grid code and the real Tulip app together and saves pictures of the screen (needs `pip install lupa pillow`). `tools/euclid_picture.py` and `tools/taxis_picture.py` do the same for the two pages.  `tools/touch_audit.py` taps everything on every page that looks like a button (694 checks). `tools/response_test.py` checks Response, `tools/parts_test.py` every mix of parts. `tools/tulip_speed.py` estimates how long the screens take to draw.

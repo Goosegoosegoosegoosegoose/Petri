@@ -88,6 +88,7 @@ Before you start: update the Tulip (`tulip.upgrade()`), upload all the grid file
 - [ ] Press play: the grey line follows the music.
 - [ ] Press the bright page key again (SET): it blinks amber, and the Tulip names every key.
 - [ ] BIBLION, EUCLID and TAXIS at the top of the Tulip's screen open those pages. The filled-in one again opens SET.
+- [ ] On the Tulip, tap a scale on the SET page, a track in the track list (tap the TRACK box), a step on EUC, and a drum step on Taxis' MULTI tab. Each does what the same key on the grid does.
 - [ ] Tap the right half of the TEMPO box on the Tulip: the BPM goes up.
 - [ ] Tap the notes on the Tulip (Biblion page): the blue frame, and so the grid, goes to that bar. Tap above or below the frame: the rows move too.
 

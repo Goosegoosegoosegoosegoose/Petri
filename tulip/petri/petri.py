@@ -105,6 +105,7 @@ clip_track = 0      # whose notes these are
 where = None        # first half of a note message
 step = -1           # playhead
 linked = False
+new_grid = True     # its p_link.lua takes key presses from this screen
 last_seen = -10000  # when the grid last answered
 last_hello = -10000
 last_look = 0       # when we last looked for missing knobs
@@ -120,7 +121,9 @@ drawn_step = -1
 touching = False
 touched_at = 0      # the last time the touch screen said anything
 tapped = None       # the box just tapped: (box, bottom part?, when its frame goes)
-untap = None        # a box whose frame has to go
+untap = None        # a box whose frame has to go. A box is 0-7, or (x, y) on the SET map
+set_keys = {}       # the keys on the SET map: (x, y): (label, color, on, dim)
+clear_at = -10000   # when its CLEAR was tapped
 splash_end = 0      # the start picture stays until then
 
 def S(cc, default=0):
@@ -180,7 +183,7 @@ def from_midi(m, port):
         xl.take(here, m)
 
 def from_grid(m):
-    global where, notes, filling, clip_track, got, step, linked, last_seen
+    global where, notes, filling, clip_track, got, step, linked, last_seen, new_grid
     if len(m) < 3:
         return
     b = m[0]
@@ -222,6 +225,8 @@ def from_grid(m):
                 pages.step = v if v < 127 else -1
         elif cc == 50:
             last_seen = tulip.ticks_ms()
+            if v != 2:                 # 2 = it just started
+                new_grid = v == 3
             if v == 2 and xl:          # it just started: its mixer is empty
                 xl.resend()
             if not linked:
@@ -271,6 +276,7 @@ RX, RY, RH, ROWS = 64, 104, 14, 21     # the clip: left, top, row height, rows
 RW = 896
 KY, KW = 432, 128                      # the knob boxes: top, width
 PX, PW, PH = 640, 88, 44               # the page keys at the top: left, width, height
+LEFT, RIGHT = 12, 13                   # the grid's arrow keys (row 8)
 
 def ink(rgb):
     """Black or white, whichever reads better on this color."""
@@ -318,10 +324,14 @@ def draw_head():
         return
     page_keys()
     text(("piano roll", "SET: settings", "all tracks")[S(103)], 644, 76, WHITE, MID)
-    if S(108):                         # a button: tap it to play or stop
-        gfx.bg_triangle(804, 50, 804, 90, 842, 70, GREEN, 1)
+    play_sign(804)
+
+def play_sign(x):
+    """A button: tap it to play or stop."""
+    if S(108):
+        gfx.bg_triangle(x, 50, x, 90, x + 36, 70, GREEN, 1)
     else:
-        box(804, 52, 36, 36, LINE)
+        box(x, 52, 36, 36, LINE)
 
 def page_keys():
     """BIBLION, EUCLID, TAXIS side by side: tap one to go there. Like keys 9-11 on
@@ -456,6 +466,7 @@ def move_playhead():
 
 def key(x, y, label, c, on=False, dim=False):
     """One grid key on the map of the SET page."""
+    set_keys[(x, y)] = (label, c, on, dim)
     px, py = 4 + (x - 1) * 64, RY + (y - 1) * 42
     if on:
         box(px, py, 60, 38, col(c))
@@ -466,7 +477,8 @@ def key(x, y, label, c, on=False, dim=False):
         gfx.bg_str(label, px, py, LINE if dim else WHITE, MID if len(label) < 5 else SMALL, 60, 38)
 
 def draw_set_map():
-    """The grid's SET page, with a name on every key."""
+    """The grid's SET page, with a name on every key. Tap them, here or there."""
+    set_keys.clear()
     gfx.wipe(0, RY - 4, 1024, ROWS * RH + 30)
     for i, s in enumerate(SHORT):
         key(i + 1, 1, s, PURPLE, S(100, 2) == i + 1)
@@ -518,7 +530,8 @@ def draw_tracks():
             text("muted", 330, y + 26, GREY, MID)
         if t == track():
             text("selected", 440, y + 26, col(c) if t != 6 else col(NAV), MID)
-    text("Tap any key on the grid to jump there.", 600, RY + 26, GREY, SMALL)
+    text("Tap a track to go there. On the grid,", 600, RY + 26, GREY, SMALL)
+    text("the key also says where in the track.", 600, RY + 50, GREY, SMALL)
 
 def knob_value(i):
     if i == 0:
@@ -569,12 +582,20 @@ def draw_tap():
     """A white frame around the box you just tapped, so you know it got through."""
     global untap
     if untap is not None:
-        if S(103) < 3:
+        if isinstance(untap, tuple):
+            if S(103) == 1 and untap in set_keys:
+                key(untap[0], untap[1], *set_keys[untap])
+        elif S(103) < 3:
             draw_knob(untap)
         elif pages and pages.mod(S(103)):
             pages.box(here, pages.mod(S(103)), untap)
         untap = None
-    if tapped:
+    if tapped and isinstance(tapped[0], tuple):
+        if S(103) == 1:
+            x, y = 4 + (tapped[0][0] - 1) * 64, RY + (tapped[0][1] - 1) * 42
+            for k in range(4):
+                gfx.bg_rect(x + k, y + k, 60 - 2 * k, 38 - 2 * k, WHITE)
+    elif tapped:
         x, y, h = tapped[0] * KW, KY + (118 if tapped[1] else 8), 44 if tapped[1] else 106
         for k in range(4):
             gfx.bg_rect(x + 3 + k, y + k, KW - 6 - 2 * k, h - 2 * k, WHITE)
@@ -749,10 +770,78 @@ def go_to(x, y):
         if d:
             turn(cc, d)
 
+def press_key(x, y, hold=0):
+    """Presses a key of the grid (x 1-16, y 1-8) and lets go, after hold ms."""
+    if not new_grid:
+        show("THE GRID", "needs the new p_link.lua", 0, RED)
+        return
+    k = (y - 1) * 16 + x - 1
+    pushed.append((68, k))
+    if hold:
+        tulip.defer(let_go, k, hold)
+    else:
+        pushed.append((69, k))
+
+def let_go(k):
+    pushed.append((69, k))
+
+def open_part(part, now_open, parts):
+    """Opens a part of the open tab. Pressing a tab again opens its next part."""
+    for _ in range((part - now_open) % parts):
+        pushed.append(21)
+
+def pattern_tap(i, saved):
+    """One of the 16 patterns: load it, or save into an empty one."""
+    press_key(i + 1, 3 if saved else 4)
+    if new_grid:
+        show("PATTERN %d" % (i + 1), "loaded" if saved and not S(108) else
+             "on the next bar" if saved else "saved", (i + 1) / 16, PERI)
+
+def mark(what, push=False):
+    """A white frame around what you tapped, for a moment."""
+    global tapped, untap
+    if tapped and tapped[0] != what:
+        untap = tapped[0]
+    tapped = (what, push, tulip.ticks_ms() + 200)
+
+def touch_track():
+    """The TRACK box: all tracks, and back."""
+    if S(103) == 2 or not new_grid:
+        pushed.append((58, 64 - 9) if S(103) == 2 else 9)
+        return
+    if S(103) == 1:
+        pushed.append(8)               # close SET first
+    press_key(track(), 8)              # like pressing its key on the grid again
+
+def touch_set(x, y):
+    """A key on the SET map."""
+    global clear_at
+    k = ((x - 4) // 64 + 1, (y - RY) // 42 + 1)
+    if k not in set_keys:
+        return
+    if set_keys[k][3]:                 # dim: say why
+        show(*{(2, 6): ("PASTE", "copy a track first", 0, PEACH),
+               (3, 6): ("DOUBLE", "128 is the most", 0, PEACH),
+               (11, 6): ("PASTE BAR", "copy one first", 0, PEACH)}.get(
+                   k, ("TEMPO", "set by the clock", 0, LIME)))
+        return
+    mark(k)
+    press_key(*k)
+    if not new_grid:
+        return
+    if k == (16, 6):
+        again = tulip.ticks_ms() - clear_at < 1900
+        clear_at = -10000 if again else tulip.ticks_ms()
+        show("CLEAR TRACK %d" % track(), "cleared" if again else "tap again", 1 if again else 0.5, RED)
+    elif k == (1, 6):
+        show("COPY", "track %d" % track(), 1, PEACH)
+    elif k == (10, 6):
+        show("COPY BAR", "copied", 1, PEACH)
+
 def touch(up):
     """Tap a knob box: left half = down, right half = up, bottom = push. Or tap
-    the clip: the grid moves there."""
-    global touching, touched_at, tapped, untap, splash_end
+    what's in the middle: the clip, a key of the SET map, a track, a step."""
+    global touching, touched_at, splash_end
     if up:
         touching = False
         return
@@ -767,17 +856,17 @@ def touch(up):
         splash_end = 0
         return
     x, y = tulip.touch()[:2]
-    if linked and y < 92 and x < 230:  # the TRACK box: Biblion, EUC, Taxis
-        pushed.append(9)
+    if linked and y < 92 and x < 230:
+        touch_track()
         return
     if linked and y < PH + 2 and PX <= x < PX + 3 * PW:
         open_page((x - PX) // PW)      # BIBLION, EUCLID, TAXIS
         return
-    if linked and y < 92 and (640 <= x < 900 and S(103) > 2 or
+    if linked and y < 92 and (640 <= x < 850 and S(103) > 2 or
                               x < 510 and not S(103) and S(119) >> 4 & 3):
         pushed.append(10)              # use this page's engine
         return
-    if linked and y < 96 and 780 <= x < 870 and S(103) < 3:
+    if linked and y < 96 and (780 <= x < 870 if S(103) < 3 else 850 <= x < 904):
         pushed.append(1)               # play / stop
         return
     if linked and S(103) > 2 and 92 <= y < 132 and 0 <= x < 1024:
@@ -786,12 +875,24 @@ def touch(up):
     if linked and not S(103) and RY <= y < RY + ROWS * RH:
         go_to(x, y)                    # the piano roll: move the grid there
         return
+    if linked and S(103) == 1 and RY <= y < RY + 7 * 42:
+        touch_set(x, y)
+        return
+    if linked and S(103) == 2 and RY <= y < RY + 8 * 38:
+        if x < 590:
+            press_key(1, (y - RY) // 38 + 1)   # track 8 on top, like the grid
+        return
+    if linked and S(103) > 2 and 132 <= y < KY:
+        m = pages.mod(S(103)) if pages else None
+        if m and hasattr(m, "touch"):
+            m.touch(here, pages.gx, x, y)
+        return
     if not linked or y < KY or not 0 <= x < 1024:
         return
     i, push = x // KW, y >= KY + 114
-    if tapped and tapped[0] != i:
-        untap = tapped[0]
-    tapped = (i, push, now + 200)
+    if S(103) > 2 and not (pages and pages.there(S(103), i, push)):
+        return                         # an empty place
+    mark(i, push)
     if push:
         push_box(i)
     else:
@@ -799,6 +900,8 @@ def touch(up):
     if S(103) < 3:                     # say why if nothing can happen
         if i == 3 and not S(60) and not S(61):
             show("PATTERN", "none saved yet", 0, PERI)
+        elif i == 5 and not push and not S(103) and x % KW < KW // 2:
+            show("PAGE", "this is the first", 0, WHITE_RGB)
         elif i == 6 and not push and clip_len() <= 16 * zoom():
             show("BAR", "only one here", 1, NAV)
         elif i == 6 and push:

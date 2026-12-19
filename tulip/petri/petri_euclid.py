@@ -246,11 +246,11 @@ def draw_patterns(p, gx):
     n = gx.get(67, 0)
     p.text("CHAIN", PX, DY + 60, p.col(CYC), p.SMALL)
     for i in range(min(n, 15)):
-        k = gx.get(68 + i, 0)
-        cell(p, i, DY + 66, 32, str(k), CYC, k == gx.get(4, 0))
+        k = gx.get(68 + i, 0)          # not buttons, so just numbers
+        gfx.bg_str(str(k), PX + i * CW, DY + 66, p.WHITE if k == gx.get(4, 0) else p.col(CYC), p.MID, CW, 32)
     if not n:
         p.text("empty: the pattern repeats", PX + 70, DY + 60, p.GREY, p.SMALL)
-    p.text("On the grid, from the top: load, save, add to the chain, the chain (red = clear it).",
+    p.text("Tap one to load it, or an empty one to save. Row 5 on the grid adds to the chain, red empties it.",
            PX, DY + 124, p.GREY, p.SMALL)
 
 def draw_help(p, gx):
@@ -260,7 +260,7 @@ def draw_help(p, gx):
         p.text(TABS[t][2][i - 1], PX, DY + 30, p.col(TABS[t][1]), p.MID)
         p.text(HELP[t * 8 + i - 1], PX, DY + 56, p.WHITE, p.MID)
     else:
-        p.text("Tap a step: play it or not. Hold a step and change a setting: only that step.",
+        p.text("Tap a step: play it or not. Hold it on the grid and change a setting: only that step.",
                PX, DY + 30, p.WHITE, p.SMALL)
     y = DY + 104
     for x, s in ((0, "forced on"), (150, "forced off"), (310, "has its own settings")):
@@ -298,6 +298,32 @@ def draw(p, gx, parts):
     f = BELOW.get(gx.get(0, 1), lambda i: i == 1)
     if [i for i in nums if f(i)]:
         below(p, gx)
+
+def touch(p, gx, x, y):
+    """A tap in the middle of the screen: presses the key that does the same."""
+    t, n, s = gx.get(0, 1), gx.get(9, 0), -1
+    i, r = (x - PX) // CW, (y - DY) // 35
+    far = math.sqrt((x - CX) ** 2 + (y - CY) ** 2)
+    if 0 <= i < 16 and PY <= y < PY + PH:            # the rows of steps
+        s = (y - PY) // (PH // max(2, (n + 15) // 16)) * 16 + i
+    elif x < PX - 8 and CR - 36 < far < CR + 30 and n:  # the circle
+        s = int((math.atan2(y - CY, x - CX) + 7.8539816) / 6.2831853 * n + 0.5) % n
+    if s >= 0:
+        if s < n:
+            if n > 32:                 # the half of the steps that's on the grid
+                p.press_key(p.RIGHT if s > 31 else p.LEFT, 8)
+            p.press_key(s % 16 + 1, s // 16 % 2 + 1)
+    elif not 0 <= i < 16 or r < 0:
+        return
+    elif t == 4 and r < 4:             # the note pool
+        k = 7 if p.KIT_TRACKS.get(p.track()) else len(p.SCALES[max(1, min(6, p.S(100, 2))) - 1][1])
+        if i < k and p.note_for((gx.get(14, 1) + 3 - r) * k + i) is not None:
+            p.open_part(1, gx.get(3, 1), 2)
+            p.press_key(i + 1, 3 + r)
+    elif t == 7 and y < DY + 44 and i < gx.get(15, 1):
+        p.press_key(i + 1, 3)
+    elif t == 8 and y < DY + 44:
+        p.pattern_tap(i, bit(gx, 61, i))
 
 def step(p, gx, was, new):
     global now
