@@ -8,6 +8,7 @@ CLOCK_OUT   = true   -- send MIDI clock/start/stop when playing
 DEFAULT_VEL = 100
 BASE_NOTE   = 24     -- the scale's lowest root is ROOT above this (C1)
 UNDO_LEVELS = 5      -- how many edits undo remembers
+MEM_HIGH    = 195    -- above this many KB (as in mem()), Petri makes room
 STATE_OUT   = true   -- send Petri's state as CCs for a display (the Tulip)
 STATE_CH    = 16
 

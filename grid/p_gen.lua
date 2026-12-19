@@ -281,24 +281,34 @@ function next_bar()
 end
 function song_pos() return song_on and playing and song_i or 0 end
 
+-- write patterns that are only in memory to their files. True if there were any
+function pat_files()
+  local any = false
+  for s = 1, 16 do
+    if type(pats[s]) == "table" then
+      fs_write_file("petri_p" .. s .. ".txt", glue(pats[s], "\n"))
+      pats[s], any = true, true
+      if ready_slot == s then ready_slot = nil end
+    end
+  end
+  return any
+end
+
 local FILE = "petri_gen.txt"
 local roll_save = save
 function save()
+  collectgarbage()                 -- saving needs the most memory of all
   roll_save()
+  collectgarbage()
+  pat_files()
   local a = { "1" }
   for t = 1, NT do a[#a + 1] = gen_pack(t) end
   local used = {}
   for s = 1, 16 do
-    if type(pats[s]) == "table" then
-      fs_write_file("petri_p" .. s .. ".txt", table.concat(pats[s], "\n") .. "\n")
-      pats[s] = true
-      if ready_slot == s then ready_slot = nil end
-    end
     if pats[s] then used[#used + 1] = s end
   end
   a[#a + 1] = ser({ song = song, chain = chain, pats = used })
-  a[#a + 1] = ""
-  fs_write_file(FILE, table.concat(a, "\n"))
+  fs_write_file(FILE, glue(a, "\n"))
 end
 function gen_load()
   local s = fs_read_file(FILE)

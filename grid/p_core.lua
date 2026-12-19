@@ -323,14 +323,21 @@ local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 local ENC, DEC = {}, {}
 for i = 1, 64 do local b = B64:byte(i); ENC[i - 1] = b; DEC[b] = i - 1 end
 
+-- Joins up to 10 strings, with sep after each. table.concat would need about
+-- three times the memory for a moment.
+function glue(a, sep)
+  local function n(i) return a[i] or "" end
+  return n(1) .. sep .. n(2) .. sep .. n(3) .. sep .. n(4) .. sep .. n(5) .. sep
+    .. n(6) .. sep .. n(7) .. sep .. n(8) .. sep .. n(9) .. sep .. n(10) .. sep
+end
+
 local cbuf = {}   -- reused: letters for up to 40 notes at a time
 function save()
   local schar, fmt, unpack = string.char, string.format, table.unpack
-  local parts = { fmt("3 %d %d %d\n", BPM, ROOT, SCALE) }
+  local lines = { fmt("3 %d %d %d\n", BPM, ROOT, SCALE) }
   for t = 1, NT do
     local tr = tracks[t]
-    local hi = #parts + 1   -- this track's header goes here once the count is known
-    parts[hi] = ""
+    local parts = { "" }          -- the track's header goes first once the count is known
     local n, c = 0, 0
     for k, v in pairs(tr.notes) do
       local e = k | (v << 14)
@@ -341,10 +348,12 @@ function save()
       if n == 200 then parts[#parts + 1] = schar(unpack(cbuf, 1, 200)); n = 0 end
     end
     if n > 0 then parts[#parts + 1] = schar(unpack(cbuf, 1, n)) end
-    parts[hi] = fmt("%d %d %d ", tr.len, tr.mute and 1 or 0, c)
+    parts[1] = fmt("%d %d %d ", tr.len, tr.mute and 1 or 0, c)
     parts[#parts + 1] = "\n"
+    lines[t + 1] = table.concat(parts)
   end
-  fs_write_file(SONG_FILE, table.concat(parts))
+  pcall(collectgarbage)
+  fs_write_file(SONG_FILE, glue(lines, ""))
   dirty = false
 end
 

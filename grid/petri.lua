@@ -228,8 +228,25 @@ load_pattern()
 if gen_load then gen_load() end
 clamp_view()
 grid_intensity(BRIGHTNESS)
+-- Nearly out of memory (the grid would restart, and lose what isn't saved):
+-- let go of things you can do without, one a second, the least important first.
+local room_at = 0
+local function make_room()
+  if ALL_PARTS or collectgarbage("count") < MEM_HIGH or get_time() - room_at < 1 then return end
+  room_at = get_time()
+  if #undo_st + #redo_st > 0 then
+    undo_st, redo_st = {}, {}
+    print("petri: memory is nearly full, so undo starts over")
+  elseif pat_files and pat_files() then
+    print("petri: memory is nearly full, so the new patterns are saved now")
+  elseif clip_buf or bar_buf then
+    clip_buf, bar_buf = nil, nil
+    print("petri: memory is nearly full, so copy starts over")
+  end
+end
 blinker = metro.init(function()
   pulse = not pulse
+  make_room()
   collectgarbage("step")   -- keep cleaning up even when nothing is happening
   if clear_armed and get_time() - clear_armed > 2 then clear_armed = nil end
   if dirty and not playing and get_time() - last_edit > 1.5 then save() end

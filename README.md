@@ -66,7 +66,8 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 | EUC, Response, mixer | 174 KB | 174 KB | 181 KB |
 | Taxis, Response, mixer | 187 KB | 195 KB | 208 KB |
 
-- If it runs out, the grid restarts itself. Turn a part off.
+- If it runs out, the grid restarts itself. So above `MEM_HIGH` (195 KB in `mem()`), Petri makes room by itself: undo starts over, then new patterns go to their files, then copies are dropped. diii says so when it happens.
+- On the grid (Dec 19): 186 KB in `gc()` after a long session with five Taxis tracks and 128-step clips. No restarts.
 
 ## Status (Dec 15, 2026)
 

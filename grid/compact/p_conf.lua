@@ -5,6 +5,7 @@ CLOCK_OUT   = true
 DEFAULT_VEL = 100
 BASE_NOTE   = 24
 UNDO_LEVELS = 5
+MEM_HIGH    = 195
 STATE_OUT   = true
 STATE_CH    = 16
 PARTS = {
