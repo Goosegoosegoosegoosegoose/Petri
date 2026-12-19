@@ -1,13 +1,15 @@
 # install.py - puts Petri on the Tulip (needs Wi-Fi). Run it again to update.
 #
 #   tulip.wifi('name', 'password')
-#   u = 'https://raw.githubusercontent.com/Goosegoosegoosegoosegoose/Petri/main/tulip/'
+#   u = 'https://raw.githubusercontent.com/Goosegoosegoosegoosegoose/Petri/pages/tulip/'
 #   tulip.url_save(u + 'install.py', 'install.py')
 #   execfile('install.py')
 
 import os, tulip
 
-URL = 'https://raw.githubusercontent.com/Goosegoosegoosegoosegoose/Petri/main/tulip/petri/'
+# 'pages' is the new version (EUC, Taxis, Launch Control XL 3). 'main' after it's merged
+BRANCH = 'pages'
+URL = 'https://raw.githubusercontent.com/Goosegoosegoosegoosegoose/Petri/' + BRANCH + '/tulip/petri/'
 FOLDER = tulip.root_dir() + 'user/petri'
 
 if not tulip.exists(FOLDER):
