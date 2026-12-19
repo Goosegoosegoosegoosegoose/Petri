@@ -8,8 +8,8 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 
 ## Already working (petri.lua on the grid)
 - 8 tracks, one MIDI channel each; 7-row Biblion + toolbar row
-- Color zones: tracks (each its own color, matching its notes), navigation (steel blue), SET (amber), play (green), with dark gaps between groups
-- Settings page (tap SET): scale (purple), root picked on a piano layout, zoom and clip length (cyan), octave, mutes
+- Color zones: tracks (each its own color, matching its notes), navigation (steel blue), pages (Biblion white, EUC mint, Taxis orange), play (green), with dark gaps between groups
+- Settings page, called SET (press the bright page key again): scale (purple), root picked on a piano layout, zoom and clip length (cyan), octave, mutes
 - Root-note rows and 5th rows have faint background bands as landmarks
 - Scales (major, minor, dorian, mixolydian, pentatonic, chromatic) and root note
 - Scroll, octave jumps, zoom (1, 2 or 4 steps per key), clip length per track up to 128 steps, so tracks can run at different lengths (polymeter)

@@ -29,7 +29,7 @@ Petri is a piano roll sequencer on a FREEPOET Grid, with a Tulip Creative Comput
 
 ## Files
 
-- `grid/petri.lua` + `grid/p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua`, `p_link.lua` (the Tulip link) – the sequencer, in six files: 8 tracks, Biblion (the piano roll), settings page (tap SET), overview page, copy/paste/double/clear, undo/redo, tempo keys and tap tempo, color zones, own clock or external MIDI clock, auto-save. Per-key RGB with the RGB firmware, the 16-level palette otherwise. Sends its state as CCs 100–108 on channel 16 for the Tulip screen. Settings and colors are in `p_conf.lua`.
+- `grid/petri.lua` + `grid/p_conf.lua`, `p_core.lua`, `p_draw.lua`, `p_keys.lua`, `p_link.lua` (the Tulip link) – the sequencer, in six files: 8 tracks, Biblion (the piano roll), settings page (SET: press the bright page key again), overview page, copy/paste/double/clear, undo/redo, tempo keys and tap tempo, color zones, own clock or external MIDI clock, auto-save. Per-key RGB with the RGB firmware, the 16-level palette otherwise. Sends its state as CCs 100–108 on channel 16 for the Tulip screen. Settings and colors are in `p_conf.lua`.
 - `grid/p_gen.lua` + `p_pages.lua` (shared), `p_euclid.lua` + `p_eupage.lua` (EUC page, after the Torso T-1), `p_taxis.lua` + `p_taxpage.lua` (Taxis page, after the OXI One) – optional. Petri works without them
 - `grid/p_resp.lua` + `tulip/petri/petri_answer.py`, `petri_response.py` – Response: the Tulip works out the answers, the grid plays them (optional; needs `p_pages.lua`)
 - Which of these load is set in `PARTS` in `p_conf.lua`. Response is off: there isn't room for everything (see Limits)

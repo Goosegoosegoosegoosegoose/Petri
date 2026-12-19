@@ -86,7 +86,8 @@ Before you start: update the Tulip (`tulip.upgrade()`), upload all the grid file
 - [ ] `run('petri')`: the Petri picture shows for 3 seconds (tap to skip). Then the screen says "Looking for the grid...", then shows the track, key and BPM within a few seconds.
 - [ ] Tap notes on the grid: they appear on the Tulip.
 - [ ] Press play: the grey line follows the music.
-- [ ] Tap SET on the grid: the Tulip names every key.
+- [ ] Press the bright page key again (SET): it blinks amber, and the Tulip names every key.
+- [ ] BIBLION, EUCLID and TAXIS at the top of the Tulip's screen open those pages. The filled-in one again opens SET.
 - [ ] Tap the right half of the TEMPO box on the Tulip: the BPM goes up.
 - [ ] Tap the notes on the Tulip (Biblion page): the blue frame, and so the grid, goes to that bar. Tap above or below the frame: the rows move too.
 
@@ -113,15 +114,15 @@ When it all works, make it start at power-up: `tulip.add_to_bootpy("run('petri')
 - Anything that failed, and what you saw.
 - How the new color zones (lime tempo, peach clip, periwinkle undo, red clear) read at a glance.
 
-## 13. EUC and Taxis pages (new Dec 18, only run on a computer)
+## 13. EUC and Taxis pages (both open and work on the real grid and Tulip, Dec 19)
 
 EUC and Taxis are on, Response is off (`PARTS` in `p_conf.lua`): all three don't fit. By computer it peaks at 198 KB with an empty song and 220 KB with 1,000 notes, of 228.
 
 1. Safe mode, then upload the files in `grid/compact/` (`petri.lua` last). `p_resp.lua` isn't needed. Replug.
 2. In diii, look for error lines, then type `gc()` and write down the number.
 3. If the grid restarts by itself or diii says "out of memory": safe mode, set `euclid = false` in `p_conf.lua`, and upload that file again.
-4. Press key 14 (EUC), then key 2 in row 4. Press play. Does it keep steady time?
-5. Press key 9 on track 6, then the orange tab, and tap some drum steps.
+4. Press key 10 (EUC), then key 2 in row 4. Press play. Does it keep steady time?
+5. Press key 11 (Taxis) on track 6, then the orange tab, and tap some drum steps.
 6. With that going, type `mem()` again.
 7. Load your old song. Is it still right?
 8. Tulip: install again, then open both pages. Do the circle and the lanes draw fast enough?
@@ -142,7 +143,7 @@ Connect it as in `docs/Launch Control XL 3.md`, with mode 16.
 
 It's off by default. In `p_conf.lua`, set `response = true` and `euclid = false`, and upload that file and `p_resp.lua`. Needs the Tulip with the new files (`tulip/install.py`). Keys are in `docs/Response Mode.md`.
 
-- [ ] SET, row 7 key 13, SET: the keyboard shows. Press play: row 1 turns cyan.
+- [ ] SET, row 7 key 13 twice: the keyboard shows. Press play: row 1 turns cyan.
 - [ ] Play a phrase and stop. Petri answers on the next bar.
 - [ ] Is it in time with the other tracks?
 - [ ] STYLE counter: does the second note come fast enough, or do you hear a gap?

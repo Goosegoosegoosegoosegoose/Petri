@@ -2,7 +2,7 @@
 
 *Taxis* is ancient Greek for order, or a line of battle.
 
-Open it with toolbar key 9 (orange). Press it again for Biblion. The layout, the tools in row 7 and the way faders work are the same as on the EUC page: see `Euclid Mode.md`.
+Open it with toolbar key 11 (orange). Key 9 (white) goes back to Biblion. The layout, the tools in row 7 and the way faders work are the same as on the EUC page: see `Euclid Mode.md`.
 
 Biblion already does what the OXI One's Mono and Poly modes do. This page adds the rest. Tabs 2 to 5 are ways to play the track, one at a time: changing something on one of them makes Taxis the track's engine, with that tab playing. So does the TAX key (row 7, key 16) while that tab is open. Tabs 1, 6, 7 and 8 work on top of whatever plays the track.
 

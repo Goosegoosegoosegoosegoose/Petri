@@ -1,6 +1,6 @@
 # Petri Grid Key Map
 
-What every key does in `grid/petri.lua`, as of Dec 15, 2026. The FREEPOET Grid is 16 columns × 8 rows; x = 1–16 left to right, y = 1–8 top to bottom.
+What every key does in `grid/petri.lua`, as of Dec 19, 2026. The FREEPOET Grid is 16 columns × 8 rows; x = 1–16 left to right, y = 1–8 top to bottom.
 
 Every kind of control has its own **color zone**, so a whole group can be found at a glance. Keys that can't do anything right now are dim.
 
@@ -11,17 +11,18 @@ Every kind of control has its own **color zone**, so a whole group can be found 
 y=1  hi    ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   ┐
  ...                                                         │ Biblion
 y=7  lo    ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·   ┘ 7 scale rows × 16 steps
-y=8       T1 T2 T3 T4 T5 T6 T7 T8 TAX ◀  ▶  ▼  ▲ EUC SET ▶   toolbar
+y=8       T1 T2 T3 T4 T5 T6 T7 T8 BIB EUC TAX ◀  ▶  ▼  ▲ ▶   toolbar
 ```
 
 | Zone | Keys | Color | Tap |
 |---|---|---|---|
 | Biblion | rows 1–7 | the track's color | see Editing |
 | Tracks | row 8, x1–8 | each track's own color | select the track. **Tap the selected track again: overview page** |
-| Navigation | row 8, x10–13 | steel blue | ◀ ▶ scroll a page; ▼ ▲ scroll one row (while holding a note: velocity) |
-| Taxis | row 8, x9 | orange | open / close the Taxis page (`Taxis Mode.md`). Dark if its files aren't uploaded |
-| EUC | row 8, x14 | mint | open / close the Euclid page (`Euclid Mode.md`) |
-| SET | row 8, x15 | amber | open / close the settings page |
+| Navigation | row 8, x12–15 | steel blue | ◀ ▶ scroll a page; ▼ ▲ scroll one row (while holding a note: velocity) |
+| Biblion | row 8, x9 | white | this page |
+| EUC | row 8, x10 | mint | the Euclid page (`Euclid Mode.md`) |
+| Taxis | row 8, x11 | orange | the Taxis page (`Taxis Mode.md`). Dark if its files aren't uploaded |
+| SET | the bright one of x9–11, again | blinks amber while it's open | open / close the settings page |
 | PLAY | row 8, x16 | green | play / stop; flashes white on the beat |
 
 Rows 1–7 are notes of the scale, highest at the top. Root-note rows have a faint white band, 5th rows a fainter one. Kit tracks (track 6) play a fixed note per row instead, with their kit rows banded.
@@ -49,7 +50,7 @@ On the settings page, ◀ / ▶ and bar copy / paste show the bar map too.
 
 Every edit can be undone from the settings page (up to 8 edits back).
 
-## Settings page (tap SET)
+## Settings page, called SET (press the bright page key again)
 
 ```
         x: 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
@@ -73,11 +74,11 @@ y=8       (toolbar stays)
 | Tap tempo | row 5, x10 | bright lime, flashes on the beat | tap 2–4 times in time; a pause over 2 s starts a new count |
 | Clip | row 6, x1–3 | peach | copy the track's clip; paste it into the selected track (dim until something's copied); double (copies the clip onto its end, dim at 128 steps) |
 | Undo | row 6, x6–7 | periwinkle | undo; redo (dim when there's nothing to undo / redo) |
-| Bar | row 6, x10–11 (right above ◀ ▶) | peach | copy the bar on screen; paste it into the bar on screen (dim until a bar's copied). Zoomed out, it's the 2 or 4 bars on screen. Only those steps change, on all rows |
+| Bar | row 6, x10–11 | peach | copy the bar on screen; paste it into the bar on screen (dim until a bar's copied). Zoomed out, it's the 2 or 4 bars on screen. Only those steps change, on all rows |
 | Clear | row 6, x16 | dim red | tap once: it blinks; tap again within 2 s to clear the track. Undo brings it back |
 | Mutes | row 7, x1–8 | track color = playing, dark = muted | mute / unmute |
 
-**Repeat a bar:** show the bar, tap SET, tap bar copy (x10), tap ▶ right below (row 1 shows where you are), tap bar paste (x11). Keep going with ▶ and paste.
+**Repeat a bar:** show the bar, open SET, tap bar copy (x10), tap ▶ (row 1 shows where you are), tap bar paste (x11). Keep going with ▶ and paste.
 
 Tempo keys go dim when Petri follows an outside MIDI clock.
 

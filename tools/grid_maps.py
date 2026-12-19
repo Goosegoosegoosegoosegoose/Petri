@@ -77,9 +77,10 @@ def render(name, title, sub, keys, legend):
 def toolbar(keys, set_open=False, cur=1):
     for t in range(1, 9):
         keys[(t, 8)] = (TRACK[t-1], f"T{t}")
-    for x, l in zip(range(10, 14), ["◀", "▶", "▼", "▲"]):
+    for x, l in zip(range(12, 16), ["◀", "▶", "▼", "▲"]):
         keys[(x, 8)] = (C["nav"], l)
-    keys[(15, 8)] = (C["set_on"] if set_open else C["set"], "SET")
+    keys[(9, 8)] = (C["set_on"] if set_open else (230, 230, 230), "BIB")
+    keys[(10, 8)] = (dim((60, 255, 150), 0.15), "EUC"); keys[(11, 8)] = (dim((255, 90, 30), 0.15), "TAX")
     keys[(16, 8)] = (C["play"], "PLAY")
 
 # ---------------------------------------------------------------- main page
@@ -101,7 +102,7 @@ render("screen1_main", "Screen 1: Main page",
         (C["band"], "faint band = root-note row"), (C["band5"], "fainter band = 5th row"),
         (C["tail"], "grey column = playhead"), (C["white"], "white = playhead on a note / held key"),
         (TRACK[0], "T1-T8 = tracks, each its own color"), (C["nav"], "steel blue = move left/right/down/up"),
-        (C["set"], "amber = SET (settings page)"), (C["play"], "green = PLAY / stop")])
+        ((230, 230, 230), "BIB, EUC, TAX = pages. Bright one again = SET"), (C["play"], "green = PLAY / stop")])
 
 # ---------------------------------------------------------------- settings page
 k = {}
@@ -125,7 +126,7 @@ k[(16, 6)] = (dim(C["danger"], 0.4), "CLR")
 for t in range(1, 9):
     k[(t, 7)] = (TRACK[t-1], f"M{t}")
 toolbar(k, set_open=True)
-render("screen2_settings", "Screen 2: Settings page (tap SET)",
+render("screen2_settings", "Screen 2: Settings page (press the bright page key again)",
        "Bright = what's chosen now. Dim = can't do anything right now. Toolbar stays the same.", k,
        [(C["scale_on"], "purple = scale (row 1)"), (C["root_on"], "piano keys = root note, gold = current (rows 2-3)"),
         (C["view_on"], "cyan = zoom x1/x2/x4, clip length 16-128 (row 4)"), (C["nav"], "steel blue = octave down / up (row 5)"),

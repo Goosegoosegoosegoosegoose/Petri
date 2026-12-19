@@ -2,7 +2,7 @@
 
 Instead of placing notes, you choose how many steps there are, how many of them play, and which notes to use. The track makes the pattern.
 
-**Open it:** toolbar key 14 (mint). Press it again for Biblion. Looking around changes nothing. The first time you change something, Euclid becomes the track's engine. Your Biblion notes are kept.
+**Open it:** toolbar key 10 (mint). Key 9 (white) goes back to Biblion. Looking around changes nothing. The first time you change something, Euclid becomes the track's engine. Your Biblion notes are kept.
 
 **Engines:** each track is played by one of four engines: Biblion (the piano roll, where you write notes yourself), EUC, Taxis or Response. Row 7, keys 14, 15 and 16 choose the first three (also on the SET page, where key 13 is Response). The bright one is active. Choosing one opens its page.
 
