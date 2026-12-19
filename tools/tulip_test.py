@@ -117,24 +117,30 @@ M.config = types.SimpleNamespace(show_warnings=True)
 class I2C:                             # PaHub, 4 DACs, 8 knobs
     port = None
     volts = {}
-    def __init__(self, *a, **k): pass
+    opened = 0
+    def __init__(self, *a, **k): I2C.opened += 1
     def writeto(self, addr, b):
+        if addr == 0x41:
+            need(); I2C.reg = b[0]
+            return
         assert addr == 0x70
         I2C.port = b[0].bit_length() - 1
+    def readfrom(self, addr, n):           # the knobs' registers
+        assert addr == 0x41; need()
+        if I2C.reg < 0x20: return (E.count[I2C.reg // 4] & 0xFFFFFFFF).to_bytes(4, "little")
+        return bytes([E.btn[I2C.reg - 0x50]])
     def writeto_mem(self, addr, reg, b):
+        if addr == 0x41:
+            need(); E.led[(reg - 0x70) // 3] = tuple(b)
+            return
         if addr != 0x59 or I2C.port not in (0, 1, 2, 3): raise OSError
         if reg != 1: I2C.volts[(I2C.port, 0 if reg == 2 else 1)] = round((b[0] | b[1] << 8) / 6553.5, 1)
 mach = types.ModuleType("machine"); mach.I2C = I2C
-E = types.ModuleType("m5_8encoder")
+E = types.SimpleNamespace()            # the 8 knobs
 E.count, E.btn, E.led, E.there = [7] * 8, [1] * 8, {}, True
 def need():
     if I2C.port != 4 or not E.there: raise OSError
-E.read_counter = lambda i: (need(), E.count[i])[1]
-E.read_button = lambda i: (need(), E.btn[i])[1]
-E.read_all_counters = lambda: (need(), list(E.count))[1]
-E.read_all_buttons = lambda: (need(), list(E.btn))[1]
-E.set_led = lambda i, b: (need(), E.led.__setitem__(i, tuple(b)))
-for n, m in (("tulip", T), ("midi", M), ("machine", mach), ("m5_8encoder", E)):
+for n, m in (("tulip", T), ("midi", M), ("machine", mach)):
     sys.modules[n] = m
 sys.dont_write_bytecode = True
 sys.path.insert(0, "tulip/petri")
@@ -227,6 +233,7 @@ turn(0, 5); check(g.BPM == 125 and petri.knob_value(0) == "125", "tempo knob")
 turn(0, -5); check(g.BPM == 120, "tempo knob back")
 turn(4, -1); check(g.cur == 2, "track knob"); turn(4, 1)
 turn(6, 2); check(g.view_step == 32 and petri.knob_value(6)[:2] == "3 ", "bar knob")
+E.count[6] = -3; petri_knobs.start(); check(petri_knobs._last[6] == -3 and I2C.opened == 1, "counters below 0, and the I2C port is opened once"); E.count[6] = 7; petri_knobs.start()
 turn(7, 3); check(g.view_deg == 17, "rows knob"); turn(7, -3)
 turn(1, 1); check(g.SCALE == 3 and petri.knob_value(1) == "dorian", "scale knob"); turn(1, -1)
 turn(2, 2); check(g.ROOT == 2 and petri.knob_value(2) == "D", "root knob"); turn(2, -2)
