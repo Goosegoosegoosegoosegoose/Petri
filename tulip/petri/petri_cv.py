@@ -108,14 +108,24 @@ def setup():
         set_out(name, 0.0)
     return len(found)
 
+def from_grid(m, port):              # not from a keyboard on the MIDI IN jack
+    if port == midi.USB:
+        petri_cv(m)
+
 def start():
     n = setup()
-    midi.add_callback(petri_cv)
+    try:
+        midi.add_callback(from_grid, with_port=True)
+    except TypeError:                # older Tulip software: everything
+        midi.add_callback(petri_cv)
     return n
 
 def stop():
-    if petri_cv in midi.MIDI_CALLBACKS:
-        midi.remove_callback(petri_cv)
+    for f in (petri_cv, from_grid):
+        try:
+            midi.remove_callback(f)
+        except (KeyError, ValueError):
+            pass
     for name in OUTS:
         set_out(name, 0.0)
 

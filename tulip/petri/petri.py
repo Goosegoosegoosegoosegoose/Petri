@@ -23,6 +23,10 @@ try:
 except ImportError:
     pages = None
 try:
+    import petri_response as resp # you play, Petri answers
+except ImportError:
+    resp = None
+try:
     import petri_xl as xl         # Launch Control XL 3 on the MIDI IN jack
 except ImportError:
     xl = None
@@ -60,8 +64,8 @@ LIME, NAV = (170, 255, 40), (110, 150, 255)
 PURPLE, GOLD, CYAN = (190, 90, 255), (255, 190, 0), (80, 255, 255)
 PEACH, PERI, RED = (255, 140, 90), (140, 140, 255), (255, 0, 0)
 WHITE_RGB = (255, 255, 255)
-ENGINES = ("Biblion", "Euclid", "Taxis", "")
-ENGINE_RGB = ((230, 230, 230), (60, 255, 150), (255, 110, 50), (0, 0, 0))
+ENGINES = ("Biblion", "Euclid", "Taxis", "Response")
+ENGINE_RGB = ((230, 230, 230), (60, 255, 150), (255, 110, 50), (255, 60, 255))
 
 def col(rgb, f=1):
     return tulip.color(int(rgb[0] * f), int(rgb[1] * f), int(rgb[2] * f))
@@ -86,7 +90,7 @@ KNOBS = (
     ("BAR", NAV, 54, "copy bar", 3),
     ("ROWS", NAV, 55, "paste bar", 4),
 )
-# On the EUC and Taxis pages, 7 and 8 are the tab and the last setting touched.
+# On the EUC, Taxis and Response pages, 7 and 8 are the tab and the last setting touched.
 # Their pushes there: the tab's other half, nothing
 PAGE_PUSH = {3: 21, 4: 0}
 
@@ -166,6 +170,9 @@ def from_midi(m, port):
     """Every MIDI message comes through here, so it has to be quick."""
     if port == midi.USB:
         from_grid(m)
+    elif m[0] < 0xA0:                  # a keyboard: play with Petri
+        if resp and len(m) > 2:
+            resp.jack(m)
     elif xl:
         xl.take(here, m)
 
@@ -198,6 +205,12 @@ def from_grid(m):
         if pages and (m[1] or m[2]):   # 0, 0 = leftovers of the grid's clock
             pages.take(m[1], m[2])
             dirty.add("page")
+    elif b == 0xBD:                    # Response: a setting, a step, a command
+        if resp:
+            resp.take(m[1], m[2])
+    elif b == 0xAC:                    # ... a key of the grid's keyboard
+        if resp:
+            resp.live(m[1], m[2])
     elif b == 0xBF:
         cc, v = m[1], m[2]
         if cc == 117:
@@ -457,11 +470,11 @@ def draw_set_map():
     key(16, 6, "clear", RED)
     for t in range(1, 9):
         key(t, 7, "mute" if muted(t) else str(t), TRACK_RGB[t - 1], not muted(t))
-    for i, s in enumerate(("BIB", "EUC", "TAX")):
-        key(14 + i, 7, s, ENGINE_RGB[i], S(119) >> 4 & 3 == i)
+    for x, e, s in ((13, 3, "RSP"), (14, 0, "BIB"), (15, 1, "EUC"), (16, 2, "TAX")):
+        key(x, 7, s, ENGINE_RGB[e], S(119) >> 4 & 3 == e)
     for s, x, y, c in (("SCALE", 7, 1, PURPLE), ("ROOT", 8, 2, GOLD), ("ZOOM", 4, 4, CYAN),
                        ("CLIP LENGTH", 14, 4, CYAN), ("TEMPO", 11, 5, LIME),
-                       ("BAR", 12, 6, PEACH), ("MUTES", 9, 7, WHITE_RGB), ("ENGINE", 13, 7, WHITE_RGB)):
+                       ("BAR", 12, 6, PEACH), ("MUTES", 9, 7, WHITE_RGB), ("ENGINE", 12, 7, WHITE_RGB)):
         text(s, 10 + (x - 1) * 64, RY + (y - 1) * 42 + 27, col(c), SMALL)
     text("CLIP", 10 + 3 * 64, RY + 5 * 42 + 27, col(PEACH), SMALL)
     text("UNDO", 10 + 7 * 64, RY + 5 * 42 + 27, col(PERI), SMALL)
@@ -494,7 +507,7 @@ def knob_value(i):
     if i == 4:
         return str(track())
     if i == 5:
-        return ("Biblion", "SET", "all", "EUC", "Taxis")[min(4, S(103))]
+        return ("Biblion", "SET", "all", "EUC", "Taxis", "Response")[min(5, S(103))]
     if i == 6:
         return str(S(109, 1))
     n = note_for(S(110, 14))
@@ -664,6 +677,8 @@ def tick(my_gen):
         pop_end = 0
         dirty.add("head")
     send_turns()
+    if resp:
+        resp.tick()
     if on_screen and now >= splash_end:
         if not gfx.jobs:               # the last drawing is finished
             redraw()
@@ -742,6 +757,8 @@ def run(screen):
     screen.deactivate_callback = deactivate
     screen.quit_callback = quit
     midi.config.show_warnings = False  # channels 2-8 and 16 are Petri's
+    if resp:
+        resp.petri = here
     if petri_cv is not None:
         petri_cv.start()
         look_for_i2c()

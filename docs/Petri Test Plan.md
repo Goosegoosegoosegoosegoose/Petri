@@ -114,14 +114,14 @@ When it all works, make it start at power-up: `tulip.add_to_bootpy("run('petri')
 
 ## 13. EUC and Taxis pages (new Dec 18, only run on a computer)
 
-The question to answer first: does it fit in the grid's memory?
+**Leave out Taxis for now.** With everything on it, Petri needs about 243 KB, and the grid has 228.
 
-1. Safe mode, then upload all the files in `grid/compact/` (`petri.lua` last). Replug.
-2. In diii, look for error lines, then type `mem()` and write down the number. Over about 190 KB is too tight.
-3. If it doesn't start, or is too tight: delete `p_taxis.lua` and `p_taxpage.lua`, and try again with only EUC.
+1. Safe mode, then upload the files in `grid/compact/` (`petri.lua` last), but not `p_taxis.lua` and `p_taxpage.lua`. Replug.
+2. In diii, look for error lines, then type `mem()` and write down the number.
+3. To try Taxis: upload its two files and delete `p_euclid.lua` and `p_eupage.lua` instead.
 4. Press key 14 (EUC), then key 2 in row 4. Press play. Does it keep steady time?
-5. Press key 9 (Taxis) on track 6, then the orange tab, and tap some drum steps.
-6. With both going, type `mem()` again.
+5. If Taxis is on: press key 9 on track 6, then the orange tab, and tap some drum steps.
+6. With that going, type `mem()` again.
 7. Load your old song. Is it still right?
 8. Tulip: install again, then open both pages. Do the circle and the lanes draw fast enough?
 
@@ -135,4 +135,18 @@ Connect it as in `docs/Launch Control XL 3.md`, with mode 16.
 - [ ] Do Track, Page and Play do anything?
 - [ ] While playing, pull a fader down and turn up REPEAT. Does the timing stay steady?
 - [ ] Any hum?
+- [ ] `mem()` again.
+
+## 15. Response (new Dec 18, only run on a computer)
+
+Needs the Tulip with the new files (`tulip/install.py`). Keys are in `docs/Response Mode.md`.
+
+- [ ] SET, row 7 key 13, SET: the keyboard shows. Press play: row 1 turns cyan.
+- [ ] Play a phrase and stop. Petri answers on the next bar.
+- [ ] Is it in time with the other tracks?
+- [ ] STYLE counter: does the second note come fast enough, or do you hear a gap?
+- [ ] STYLE canon, WAIT 16: does it stay in time?
+- [ ] PRINT, then undo.
+- [ ] A MIDI keyboard in the MIDI IN jack: does it answer? Is there a delay on your own notes?
+- [ ] Do notes ever hang?
 - [ ] `mem()` again.

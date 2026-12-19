@@ -2,13 +2,13 @@
 -- and Taxis, after the OXI One): playing generated notes on time, printing to the
 -- Biblion, patterns, the song and saving. Part of petri.lua.
 --
--- tracks[t].eng says what plays a track: nil = Biblion, "eu", "tax".
--- tracks[t].eu / .tax hold the settings, tracks[t].rt where it is right now.
+-- tracks[t].eng says what plays a track: nil = Biblion, "eu", "tax", "rsp".
+-- tracks[t].eu / .tax / .rsp hold the settings, tracks[t].rt where it is right now.
 
 -- 1/1 1/2 1/4 1/8 1/16 1/32 1/64, then triplets 1/3 1/6 1/12 1/24 1/48,
 -- in half clock ticks (a quarter note is 24 ticks)
 DIV = { 192, 96, 48, 24, 12, 6, 3, 64, 32, 16, 8, 4 }
-ENG = {}       -- the engines: ENG.eu, ENG.tax
+ENG = {}       -- the engines: ENG.eu, ENG.tax, ENG.rsp
 GEN_TICK = {}  -- more to do on every clock tick (arpeggiator, LFO)
 
 local min, max, floor = math.min, math.max, math.floor
@@ -62,6 +62,12 @@ function gen_out(ch, n, v, gate)
   if not (mix_note and mix_note(ch, n, v, gate)) then gen_sound(ch, n, v, gate) end
 end
 
+function gen_cut(t)                -- end notes that were to be held until told (p_resp.lua)
+  for i = 1, #off_n do
+    if (off_n[i] >> 7) + 1 == t and off_at[i] > tick + 2000 then off_at[i] = tick end
+  end
+end
+
 function drop_rest(t, n)           -- forget the mixer's repeats of this note
   local key = 1 << 13 | (t - 1) << 7 | n     -- top bit, channel, note
   for i = #q_ev, 1, -1 do
@@ -101,6 +107,7 @@ function note_off_all(ch)
   end
   drop_waiting(ch)
   if arp_clear then arp_clear(ch) end
+  if resp_clear then resp_clear(ch) end
   roll_off_all(ch)
 end
 
@@ -182,7 +189,7 @@ local function des(s)
 end
 function gen_pack(t)
   local tr = tracks[t]
-  return ser({ eng = tr.eng, follow = tr.follow, eu = tr.eu, tax = tr.tax })
+  return ser({ eng = tr.eng, follow = tr.follow, eu = tr.eu, tax = tr.tax, rsp = tr.rsp })
 end
 function gen_unpack(t, s)
   local d, tr = des(s), tracks[t]

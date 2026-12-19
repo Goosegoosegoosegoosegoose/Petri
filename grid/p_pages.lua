@@ -24,11 +24,13 @@
 --   pos()                                  the step that's playing, from 0, or nil
 --   clear()      optional: true if CLEAR took away something smaller
 --   reroll(), state(put)                   put(index 9-15 or 24-127, value)
+--   tool(i, press)  keys of row 7 that aren't tabs: their color, or a press
+--   print()         PRINT, if it isn't done the usual way
 --   only if it has several engines: live() = the tab that plays,
 --   switch() = make the open tab play }
 PAGES = {}
 gpage = nil                      -- the page on screen: "eu", "tax" or nil
-gtab, glayer = { eu = 1, tax = 1 }, 1
+gtab, glayer = { eu = 1, tax = 1, rsp = 1 }, 1
 gsel = nil                       -- the last setting touched
 gtemp = nil                      -- TEMP held: the settings to go back to
 local armed                      -- CLEAR tapped once
@@ -52,6 +54,7 @@ function gen_open(p)             -- p = "eu", "tax" or nil (Biblion)
   gen_state_reset()
 end
 function gen_pick_tab(i)
+  if not page().tabs[i] then page().tool(i, true); return end   -- Response: not a tab
   if gtab[gpage] == i then
     glayer = glayer % #gen_tab() + 1
   else gtab[gpage], glayer = i, 1 end
@@ -175,6 +178,7 @@ function gen_key(x, y, z)
   if z == 0 then return end
   if x <= 8 then gen_pick_tab(x)
   elseif x == 11 then P.reroll(); changed()
+  elseif x == 12 and P.print then P.print()
   elseif x == 12 and tr.eng then gen_print(cur); gen_open(nil)
   elseif x == 13 then
     if P.clear and P.clear() then changed(); return end   -- a held step, a cycle
@@ -192,19 +196,25 @@ function gen_key(x, y, z)
 end
 
 ---------------------------------------------------------------- engines
--- What plays the selected track: "eu", "tax" or nil (Biblion). The
+-- What plays the selected track: "eu", "tax", "rsp" or nil (Biblion). The
 -- other engines' settings and notes are kept.
 function set_engine(p)
   local tr = tracks[cur]
   if tr.eng == p or (p and not PAGES[p]) then return end
   note_off_all(cur)
   gen_reset(cur)
+  if p == "rsp" then                        -- one track at a time can answer
+    for t = 1, NT do
+      if tracks[t].eng == p then note_off_all(t); tracks[t].eng = nil end
+    end
+  end
   tr.eng = p
   if p then ENG[p].get(cur) end
   changed()
 end
 -- the three engine keys (row 7, also on the SET page): choose one and open it
-local ENGINES = { [K_ENGINE + 1] = "eu", [K_ENGINE + 2] = "tax" }
+-- (Response's key is only on the SET page: here key 13 is CLEAR)
+local ENGINES = { [K_RSP] = "rsp", [K_ENGINE + 1] = "eu", [K_ENGINE + 2] = "tax" }
 function engine_key(x)
   local p, on_set = ENGINES[x], settings
   if p and not PAGES[p] then return end
@@ -217,7 +227,7 @@ function engine_key(x)
   end
 end
 function draw_engines()
-  for x = K_ENGINE, 16 do
+  for x = settings and K_RSP or K_ENGINE, 16 do
     local p = ENGINES[x]
     local c = p and GC[p] or GC.piano
     if p and not PAGES[p] then c = C.off elseif tracks[cur].eng ~= p then c = dim(c, 0.12) end
@@ -234,7 +244,7 @@ function gen_draw()
   local live = tracks[cur].eng == gpage and P.live and P.live()
   for i = 1, 8 do
     local t = P.tabs[i]
-    local c = dim(t.c, i == live and 0.5 or 0.15)
+    local c = t and dim(t.c, i == live and 0.5 or 0.15) or not t and P.tool(i)
     if t == tb then c = (glayer > 1 and pulse) and C.white or t.c end
     led(i, 7, c)
   end
@@ -263,7 +273,7 @@ end
 
 ---------------------------------------------------------------- to the Tulip
 -- Everything the Tulip's page shows, as numbers: index, value (0-127).
---   0 tab  1 setting touched (1-8)  2 engine (0 roll, 1 Euclid, 2 Taxis)
+--   0 tab  1 setting touched (1-8)  2 engine (0 roll, 1 Euclid, 2 Taxis, 3 Response)
 --   3 part of the tab (1-3)  4 pattern  5 queued pattern
 --   6 flags: 1 TEMP, 2 follows chords  7 muted
 --   16-23 the tab's 8 settings (64 added if it can go below 0)

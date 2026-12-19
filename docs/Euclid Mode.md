@@ -4,7 +4,7 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 
 **Open it:** toolbar key 14 (mint). Press it again for Biblion. Looking around changes nothing. The first time you change something, Euclid becomes the track's engine. Your Biblion notes are kept.
 
-**Engines:** each track is played by one of three engines: Biblion (the piano roll, where you write notes yourself), EUC or Taxis. Row 7, keys 14, 15 and 16 choose it (also on the SET page). The bright one is active. Choosing one opens its page.
+**Engines:** each track is played by one of four engines: Biblion (the piano roll, where you write notes yourself), EUC, Taxis or Response. Row 7, keys 14, 15 and 16 choose the first three (also on the SET page, where key 13 is Response). The bright one is active. Choosing one opens its page.
 
 ## The layout (the same on every tab)
 

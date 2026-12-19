@@ -1,7 +1,7 @@
 -- p_pages.lua: what the two generator pages (EUC and Taxis) share: the layout, (compact build: comments removed; full version in the repo)
 PAGES = {}
 gpage = nil
-gtab, glayer = { eu = 1, tax = 1 }, 1
+gtab, glayer = { eu = 1, tax = 1, rsp = 1 }, 1
 gsel = nil
 gtemp = nil
 local armed
@@ -22,6 +22,7 @@ function gen_open(p)
   gen_state_reset()
 end
 function gen_pick_tab(i)
+  if not page().tabs[i] then page().tool(i, true); return end
   if gtab[gpage] == i then
     glayer = glayer % #gen_tab() + 1
   else gtab[gpage], glayer = i, 1 end
@@ -132,6 +133,7 @@ function gen_key(x, y, z)
   if z == 0 then return end
   if x <= 8 then gen_pick_tab(x)
   elseif x == 11 then P.reroll(); changed()
+  elseif x == 12 and P.print then P.print()
   elseif x == 12 and tr.eng then gen_print(cur); gen_open(nil)
   elseif x == 13 then
     if P.clear and P.clear() then changed(); return end
@@ -152,11 +154,16 @@ function set_engine(p)
   if tr.eng == p or (p and not PAGES[p]) then return end
   note_off_all(cur)
   gen_reset(cur)
+  if p == "rsp" then
+    for t = 1, NT do
+      if tracks[t].eng == p then note_off_all(t); tracks[t].eng = nil end
+    end
+  end
   tr.eng = p
   if p then ENG[p].get(cur) end
   changed()
 end
-local ENGINES = { [K_ENGINE + 1] = "eu", [K_ENGINE + 2] = "tax" }
+local ENGINES = { [K_RSP] = "rsp", [K_ENGINE + 1] = "eu", [K_ENGINE + 2] = "tax" }
 function engine_key(x)
   local p, on_set = ENGINES[x], settings
   if p and not PAGES[p] then return end
@@ -169,7 +176,7 @@ function engine_key(x)
   end
 end
 function draw_engines()
-  for x = K_ENGINE, 16 do
+  for x = settings and K_RSP or K_ENGINE, 16 do
     local p = ENGINES[x]
     local c = p and GC[p] or GC.piano
     if p and not PAGES[p] then c = C.off elseif tracks[cur].eng ~= p then c = dim(c, 0.12) end
@@ -184,7 +191,7 @@ function gen_draw()
   local live = tracks[cur].eng == gpage and P.live and P.live()
   for i = 1, 8 do
     local t = P.tabs[i]
-    local c = dim(t.c, i == live and 0.5 or 0.15)
+    local c = t and dim(t.c, i == live and 0.5 or 0.15) or not t and P.tool(i)
     if t == tb then c = (glayer > 1 and pulse) and C.white or t.c end
     led(i, 7, c)
   end

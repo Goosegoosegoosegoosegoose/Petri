@@ -430,6 +430,7 @@ function send_state()
   sent = 0
   local page = settings and 1 or (overview and 2 or (gpage and 2 + PAGES[gpage].eng or 0))
   state_cc(100, SCALE); state_cc(101, ROOT); state_cc(102, cur)
+  if page > 2 and page ~= last_state[103] and gen_state_reset then gen_state_reset() end
   state_cc(103, page); state_cc(104, zoom_i)
   state_cc(105, BPM // 128); state_cc(106, BPM % 128)
   state_cc(107, tracks[cur].len // 16); state_cc(108, playing and 1 or 0)

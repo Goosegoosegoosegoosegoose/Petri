@@ -29,13 +29,13 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 - **Tulip app** (`tulip/petri/`, run with `run('petri')`): the selected track's whole clip, key, BPM and bar on screen, a name on every SET page key, 8 knobs (or screen taps) for tempo, scale, root, pattern, track, page, bar and rows, CV out, and tracks 2–5 to the MIDI jack
 - Navigation cues: a bar map on row 1 after ◀ ▶ or an overview jump, an octave meter on column 16 after ▼ ▲
 - Overview page: all 8 tracks at once, half a bar per key; tap to jump there (tap the selected track again)
+- **Four engines**, one per track: Biblion, EUC (`docs/Euclid Mode.md`), Taxis (`docs/Taxis Mode.md`) and Response, which answers what you play (`docs/Response Mode.md`). Only run on a computer so far
+- **Live mixer** on the Launch Control XL 3 (`docs/Launch Control XL 3.md`). Only run on a computer so far
 - Desktop test harness (`tools/sim_test.lua`) that runs Petri against a fake grid
 - Separate scripts: `grid/loopygrid.lua` (Loopy Pro controller), petri_link (grid ↔ Mozaic link test)
 
 ## Tier 1: next up
-- **Tulip screen as Petri's display:** a live legend of what each color zone does, plus scale and root names, track names, BPM, a bigger Biblion / clip overview, and Euclid parameters. Reads the state CCs the grid already sends.
-- **Euclid mode (T-1 style):** any track can generate its rhythm and melody from Steps, Pulses, Rotate, Repeats, Voicing, Range and more, set on the Tulip's 8 encoders. Full spec in `docs/Euclid Mode.md`
-- **Response mode (call and response):** you play live, Petri answers or plays along: Answer, Echo, Canon and Counterpoint. Runs on the Tulip. Full spec in `docs/Response Mode.md`
+- **Petri in the grid's firmware:** everything fits in memory at once, and it's one file to put on the grid instead of fifteen
 - **Scale view:** a chromatic view with in-scale notes lit and out-of-scale notes dark, to learn scale shapes
 - **Live record:** play from the grid, nanoKEY or LinnStrument while playing, quantized into the clip
 

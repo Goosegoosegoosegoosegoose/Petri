@@ -26,6 +26,25 @@ local function run(file)
   pcall(collectgarbage)
   return f()
 end
+if metro_set then
+  for i = 1, 12 do metro_set(i, 0) end
+  local events = {}
+  metro_event = function(i, stage) if events[i] then events[i](stage) end end
+  metro = { init = function(f, time)
+    local id, on = #events + 1, false
+    events[id] = f
+    return setmetatable({
+      start = function(_, t) time, on = t or time, true; metro_set(id, time, -1) end,
+      stop = function() on = false; metro_set(id, 0) end,
+    }, { __newindex = function(_, k, v)
+      if k == "time" then time = v; if on then metro_set(id, time) end end
+    end })
+  end }
+  for _, name in ipairs({ "midi_out", "midi_tx_many", "msg_to_midi_tx", "midi_to_msg", "slew",
+      "pset_init", "pset_write", "pset_read", "pset_delete", "pset_slot", "pset_name", "_quote",
+      "linlin", "wrap", "round", "clamp" }) do _G[name] = nil end
+end
+pcall(collectgarbage)
 P_LOADED = {}
 for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
   local file = "p_" .. part .. ".lua"
@@ -47,6 +66,7 @@ if extra("gen") then
   if extra("pages") then
     if extra("euclid") then extra("eupage") end
     if extra("taxis") then extra("taxpage") end
+    extra("resp")
   end
 end
 if not pcall(run, "p_link.lua") or not P_LOADED.link then

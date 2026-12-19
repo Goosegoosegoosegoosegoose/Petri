@@ -48,6 +48,7 @@ local function link_tick()
     return
   end
   if playing and tick % 6 == 0 then return end   -- a step is about to play
+  if resp_state and resp_state() then return end
   if gpage and gen_state() then return end
   if link_dirty or cur ~= dtrack then
     link_dirty = false
@@ -74,6 +75,7 @@ local function hello(v)
   if v == 1 or not link_on then       -- 1 = the Tulip knows nothing yet
     resend_state()
     if gen_state_reset then gen_state_reset() end
+    if resp_state then resp_state(true) end
     link_dirty = true
   end
   midi_cc(50, link_on and LINK_VER or 2, 16)   -- "I'm here", every time
@@ -94,7 +96,19 @@ end
 -- Their jobs are the same on every page. Left / right and up / down do what
 -- the grid's arrow keys do.
 local function on_page() return gpage and not settings and not overview end
-local ORDER = { "eu", "tax" }
+local ORDER = { "eu", "tax", "rsp" }
+-- the page d pages further (around = after the last one comes Biblion)
+local function go_page(d, around)
+  if not gen_open then return end
+  local list, at = { false }, 1
+  for _, p in ipairs(ORDER) do
+    if PAGES[p] then list[#list + 1] = p end
+    if p == gpage then at = #list end
+  end
+  at = at + d
+  local p = list[around and (at - 1) % #list + 1 or clamp(at, 1, #list)] or nil
+  if p ~= gpage or settings or overview then gen_open(p) end
+end
 pat_sel = nil                  -- the pattern knob: chosen, not playing yet
 
 local KNOB = {
@@ -105,7 +119,7 @@ local KNOB = {
   end,
   [54] = function(d)           -- left / right: tab or bar
     if on_page() then
-      local t = clamp(gtab[gpage] + d, 1, 8)
+      local t = clamp(gtab[gpage] + d, 1, #PAGES[gpage].tabs)
       if t ~= gtab[gpage] then gen_pick_tab(t) end
     else view_step = view_step + d * COLS * zoom(); clamp_view(); show_cue("bar") end
   end,
@@ -115,16 +129,7 @@ local KNOB = {
   end,
   [56] = function(d) SCALE = math.max(1, math.min(#SCALES, SCALE + d)); changed(); clamp_view() end,
   [57] = function(d) ROOT = (ROOT + d) % 12; changed(); clamp_view() end,
-  [58] = function(d)           -- page: Biblion, EUC, Taxis
-    if not gen_open then return end
-    local list, at = { false }, 1
-    for _, p in ipairs(ORDER) do
-      if PAGES[p] then list[#list + 1] = p end
-      if p == gpage then at = #list end
-    end
-    local p = list[clamp(at + d, 1, #list)] or nil
-    if p ~= gpage or settings or overview then gen_open(p) end
-  end,
+  [58] = function(d) go_page(d) end,   -- page: Biblion, EUC, Taxis, Response
   [59] = function(d)           -- the next or last saved pattern. A push plays it
     if not pats then return end
     local i = pat_sel or pat or (d > 0 and 0 or 17)
@@ -164,8 +169,7 @@ local function from_tulip(cc, v)
     if on_page() then gen_knob(cc - 59, v - 64, faster) end
   elseif cc > 51 then KNOB[cc](v - 64)
   elseif ACTION[v] then ACTION[v]()
-  elseif v == 9 and gen_open then          -- Biblion -> EUC -> Taxis
-    gen_open((not gpage and PAGES.eu) and "eu" or (gpage ~= "tax" and PAGES.tax) and "tax" or nil)
+  elseif v == 9 then go_page(1, true)      -- Biblion -> EUC -> Taxis -> Response
   elseif v == 10 and set_engine and not settings then set_engine(gpage)   -- this page's engine
   elseif gpage and v > 10 and v < 19 then gen_pick_tab(v - 10) end
   draw()
@@ -191,6 +195,7 @@ local other_midi = event_midi
 event_midi = function(b1, b2, b3)
   if b1 == 0xBF then from_tulip(b2, b3)
   elseif b1 == 0xBE then from_mixer(b2, b3)
+  elseif b1 & 15 == 13 and b1 < 0xF0 then if resp_midi then resp_midi(b1, b2, b3) end   -- Response
   else other_midi(b1, b2, b3) end
 end
 

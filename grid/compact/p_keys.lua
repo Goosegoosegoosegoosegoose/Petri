@@ -98,7 +98,7 @@ local function settings_key(x, y)
         ps("tap CLEAR again to clear track %d", cur)
       end
     end
-  elseif y == 7 and x >= K_ENGINE and engine_key then engine_key(x)
+  elseif y == 7 and x >= K_RSP and engine_key then engine_key(x)
   elseif y == 7 and x <= NT then
     tracks[x].mute = not tracks[x].mute
     if tracks[x].mute then note_off_all(x) end
@@ -115,6 +115,7 @@ local function overview_key(x, y)
   info()
 end
 event_grid = function(x, y, z)
+  if z == 0 and resp_up and resp_up(x, y) then draw(); return end
   if overview then
     if z == 1 then overview_key(x, y) end
     draw()

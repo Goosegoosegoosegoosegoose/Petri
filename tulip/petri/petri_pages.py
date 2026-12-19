@@ -1,6 +1,7 @@
-# petri_pages.py - what the Tulip's EUC and Taxis screens share: the tab bar,
+# petri_pages.py - what the Tulip's EUC, Taxis and Response screens share: the tab bar,
 # the 8 setting boxes and the numbers the grid sends. petri.py calls it;
-# the screens themselves are petri_euclid.py and petri_taxis.py.
+# the screens themselves are petri_euclid.py, petri_taxis.py and
+# petri_response.py.
 #
 # A screen is a module with:
 #   TITLE, COLOR
@@ -17,17 +18,18 @@ import petri_draw as gfx
 
 gx = {}             # the grid's numbers (see "To the Tulip" in p_pages.lua)
 changed = set()     # which ones changed since the last drawing
-page = 0            # whose numbers these are: 3 = EUC, 4 = Taxis
+page = 0            # whose numbers these are: 3 = EUC, 4 = Taxis, 5 = Response
 step = -1
 drawn_step = -1
 _mods = {}
+FILES = {3: "petri_euclid", 4: "petri_taxis", 5: "petri_response"}
 TOP, BOTTOM = 136, 404      # the middle of the screen
 
 def mod(n):
-    """The screen for page 3 or 4 (loaded the first time it's opened)."""
+    """The screen for page 3, 4 or 5 (loaded the first time it's opened)."""
     if n not in _mods:
         try:
-            _mods[n] = __import__("petri_euclid" if n == 3 else "petri_taxis")
+            _mods[n] = __import__(FILES[n])
         except ImportError:
             _mods[n] = None
     return _mods[n]
@@ -35,7 +37,7 @@ def mod(n):
 def take(i, v):
     """A number from the grid. Runs in the MIDI callback, so it's quick."""
     if gx.get(i) != v:
-        if i == 0 and page == 4:       # EUC keeps its numbers on every tab
+        if i == 0 and page != 3:       # EUC keeps its numbers on every tab
             gx.clear()
         gx[i] = v
         changed.add(i)
@@ -78,6 +80,8 @@ def tabs(p, m):
     for i, t in enumerate(m.TABS):
         x, on = i * 128, G(0, 1) == i + 1
         gfx.wipe(x, 98, 128, 32)
+        if not t[0]:
+            continue
         if on:
             p.box(x + 3, 98, 122, 30, p.col(t[1]))
         else:
@@ -92,8 +96,9 @@ def box(p, m, i):
     x, y = i * 128, p.KY
     gfx.wipe(x, y, 128, 168)
     push = m.TABS[i]
-    p.box(x + 4, y + 122, 120, 40, p.col(push[1]) if i == tab else p.LINE)
-    gfx.bg_str(push[0], x, y + 122, p.ink(push[1]) if i == tab else p.WHITE, p.SMALL, 128, 40)
+    if push[0]:
+        p.box(x + 4, y + 122, 120, 40, p.col(push[1]) if i == tab else p.LINE)
+        gfx.bg_str(push[0], x, y + 122, p.ink(push[1]) if i == tab else p.WHITE, p.SMALL, 128, 40)
     name = t[2][i]
     if not name:
         return
@@ -123,7 +128,7 @@ def draw(p, parts):
     m = mod(page)
     if m is None:
         if "all" in parts:
-            p.text("This page needs petri_%s.py on the Tulip." % ("euclid" if page == 3 else "taxis"),
+            p.text("This page needs %s.py on the Tulip." % FILES.get(page, "?"),
                    60, 240, p.WHITE, p.MID)
         return
     every = "all" in parts or 0 in changed

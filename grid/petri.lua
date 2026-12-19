@@ -16,6 +16,7 @@
 --   p_mix.lua                   live mixer (Launch Control XL 3), needs p_gen.lua
 --   p_euclid.lua, p_eupage.lua  EUC, a Euclid sequencer after the Torso T-1
 --   p_taxis.lua, p_taxpage.lua     Taxis, after the OXI One
+--   p_resp.lua                  Response: you play, Petri answers (needs the Tulip)
 --
 -- COLOR ZONES: every kind of control has its own color, so you can find a
 -- whole group at a glance instead of memorizing pads.
@@ -132,6 +133,30 @@ local function run(file)
   return f()
 end
 
+-- The firmware loads a file of helpers (lib.lua) that takes about 37 KB, and
+-- Petri needs hardly any of it. Put a small metro in place of its big one and
+-- let the rest go. It's all back after a replug. Needs doing before anything
+-- uses metro.
+if metro_set then
+  for i = 1, 12 do metro_set(i, 0) end         -- stops its own 100 Hz timer too
+  local events = {}
+  metro_event = function(i, stage) if events[i] then events[i](stage) end end
+  metro = { init = function(f, time)
+    local id, on = #events + 1, false
+    events[id] = f
+    return setmetatable({
+      start = function(_, t) time, on = t or time, true; metro_set(id, time, -1) end,
+      stop = function() on = false; metro_set(id, 0) end,
+    }, { __newindex = function(_, k, v)         -- clk.time = ...
+      if k == "time" then time = v; if on then metro_set(id, time) end end
+    end })
+  end }
+  for _, name in ipairs({ "midi_out", "midi_tx_many", "msg_to_midi_tx", "midi_to_msg", "slew",
+      "pset_init", "pset_write", "pset_read", "pset_delete", "pset_slot", "pset_name", "_quote",
+      "linlin", "wrap", "round", "clamp" }) do _G[name] = nil end
+end
+pcall(collectgarbage)
+
 P_LOADED = {}
 for _, part in ipairs({ "conf", "core", "draw", "keys" }) do
   local file = "p_" .. part .. ".lua"
@@ -155,6 +180,7 @@ if extra("gen") then
   if extra("pages") then
     if extra("euclid") then extra("eupage") end
     if extra("taxis") then extra("taxpage") end
+    extra("resp")               -- Response (needs the Tulip)
   end
 end
 -- the Tulip link: Petri works without it

@@ -111,7 +111,7 @@ local function draw_settings()
   for t = 1, NT do
     led(t, 7, tracks[t].mute and C.muted or TRACK_RGB[t])
   end
-  if draw_engines then draw_engines() end   -- keys 14-16: the track's engine
+  if draw_engines then draw_engines() end   -- keys 13-16: the track's engine
 end
 
 ---------------------------------------------------------------- Biblion

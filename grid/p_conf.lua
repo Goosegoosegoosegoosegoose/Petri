@@ -78,6 +78,7 @@ K_NAV_L, K_NAV_R, K_NAV_D, K_NAV_U = 10, 11, 12, 13
 K_SET, K_PLAY = 15, 16
 K_TAX, K_EUC = 9, 14   -- the engine pages (p_pages.lua)
 K_ENGINE = 14          -- row 7, also on the SET page: Biblion, EUC, Taxis
+K_RSP = 13             -- row 7, only on the SET page: Response
 CUE_TIME = 1.2   -- seconds the bar map / octave meter stays up after a nav key
 
 -- settings page, row 5: octave (1-2), tempo (5-8 nudge, 10 tap)

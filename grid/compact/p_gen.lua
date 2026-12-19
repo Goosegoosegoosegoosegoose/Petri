@@ -40,6 +40,11 @@ end
 function gen_out(ch, n, v, gate)
   if not (mix_note and mix_note(ch, n, v, gate)) then gen_sound(ch, n, v, gate) end
 end
+function gen_cut(t)
+  for i = 1, #off_n do
+    if (off_n[i] >> 7) + 1 == t and off_at[i] > tick + 2000 then off_at[i] = tick end
+  end
+end
 function drop_rest(t, n)
   local key = 1 << 13 | (t - 1) << 7 | n
   for i = #q_ev, 1, -1 do
@@ -72,6 +77,7 @@ function note_off_all(ch)
   end
   drop_waiting(ch)
   if arp_clear then arp_clear(ch) end
+  if resp_clear then resp_clear(ch) end
   roll_off_all(ch)
 end
 local function nothing() end
@@ -145,7 +151,7 @@ local function des(s)
 end
 function gen_pack(t)
   local tr = tracks[t]
-  return ser({ eng = tr.eng, follow = tr.follow, eu = tr.eu, tax = tr.tax })
+  return ser({ eng = tr.eng, follow = tr.follow, eu = tr.eu, tax = tr.tax, rsp = tr.rsp })
 end
 function gen_unpack(t, s)
   local d, tr = des(s), tracks[t]

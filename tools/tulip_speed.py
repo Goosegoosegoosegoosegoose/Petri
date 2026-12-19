@@ -60,4 +60,20 @@ for key, names in ((14, "shape repeat groove pitch voice random cycles pattern")
         opened(n)
         if i < 5: playing(n)
     if key == 14: press(14, 7)
+# Response: an answer sounding, then canon and counterpoint while you play
+g.gen_open("rsp"); g.select_track(3); g.set_engine("rsp"); g.gen_open("rsp")
+opened("response")
+g.start(False); go(1)
+def keys_played(n, gap):
+    for i in range(n):
+        x = 1 + (i * 3) % 7
+        g.event_grid(x, 5, 1); go(gap * 0.7); g.event_grid(x, 5, 0); go(gap * 0.3)
+for style, name in ((1, "answer"), (3, "canon"), (4, "counter")):
+    g.tracks[3].rsp.p[1] = style; g.changed(); go(0.5)
+    a, t = len(slices), now[0]
+    keys_played(16, 0.15); go(1.5)
+    ms = (now[0] - t) * 10
+    print("%-16s you play: drawing %2d %% of the time, longest wait %2d ms" % (name, sum(slices[a:]) / ms, max(slices[a:])))
+    check(sum(slices[a:]) / ms < 60 and max(slices[a:]) < 25, name + ": can't keep up")
+g.stop()
 print("%d checks, %d failed" % (checks, fails))

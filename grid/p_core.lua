@@ -512,7 +512,7 @@ end
 -- what's going on: scale, root, track, page, zoom, tempo, bar page
 -- (109, counted from 1) and the bottom row's scale degree (110), mutes
 -- (118: tracks 1-7, 119: track 8 + 2 outside clock + 4 clip copied + 8 bar
--- copied + the selected track's engine: 16 EUC, 32 Taxis). At most 6 per redraw, because the grid can only queue 16 MIDI
+-- copied + the selected track's engine: 16 EUC, 32 Taxis, 48 Response). At most 6 per redraw, because the grid can only queue 16 MIDI
 -- messages at once; the rest follow on the next redraw.
 local last_state, sent = {}, 0
 local function state_cc(cc, v)
@@ -528,6 +528,8 @@ function send_state()
   sent = 0
   local page = settings and 1 or (overview and 2 or (gpage and 2 + PAGES[gpage].eng or 0))
   state_cc(100, SCALE); state_cc(101, ROOT); state_cc(102, cur)
+  -- a page opens: the Tulip forgets the last one's numbers, so send them all
+  if page > 2 and page ~= last_state[103] and gen_state_reset then gen_state_reset() end
   state_cc(103, page); state_cc(104, zoom_i)
   state_cc(105, BPM // 128); state_cc(106, BPM % 128)
   state_cc(107, tracks[cur].len // 16); state_cc(108, playing and 1 or 0)
@@ -539,7 +541,7 @@ function send_state()
   for t = 1, NT do if tracks[t].mute then m = m | (1 << (t - 1)) end end
   state_cc(118, m & 127)
   state_cc(119, (m >> 7) | (external and 2 or 0) | (clip_buf and 4 or 0) | (bar_buf and 8 or 0)
-    | ((PAGES and tracks[cur].eng) and PAGES[tracks[cur].eng].eng << 4 or 0))   -- 16 EUC, 32 Taxis
+    | ((PAGES and tracks[cur].eng) and PAGES[tracks[cur].eng].eng << 4 or 0))   -- 16 EUC, 32 Taxis, 48 Response
 end
 
 P_LOADED = P_LOADED or {}
