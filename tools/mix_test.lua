@@ -1,5 +1,6 @@
 -- mix_test.lua: the live mixer (grid/p_mix.lua), through the messages the Tulip
 -- sends. Run from the repo root:  lua5.4 tools/mix_test.lua [compact]
+ALL_PARTS = true
 local src = io.open("tools/euclid_test.lua"):read("a")
 src = src:sub(1, src:find("%-%-%-[^\n]*opening, looking") - 1)
 src = src:gsub("OFFS = OFFS %+ 1", "OFFS = OFFS + 1; offs[#offs + 1] = { tick, n, v, ch }")
