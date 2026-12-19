@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Petri in the browser</title>
-<meta name="claude:search" content="A playable version of Petri, a sequencer for a 16 by 8 pad grid with a Tulip touchscreen. Press the pads, start the demo and hear it. It has a piano roll called Biblion, a Euclidean sequencer page after the Torso T-1 and a page called Taxis, in the style of the OXI One, with chords, drum lanes, random notes, a matrix, arpeggiator, LFO and song. Looks like a dark music instrument with colored pads.">
+<meta name="claude:search" content="A playable version of Petri, a sequencer for a 16 by 8 pad grid with a Tulip touchscreen. Press the pads, start the demo and hear it. It has a piano roll called Biblion, a Response page that answers what you play, a Euclidean sequencer page after the Torso T-1 and a page called Taxis, in the style of the OXI One, with chords, drum lanes, random notes, a matrix, arpeggiator, LFO and song. Looks like a dark music instrument with colored pads.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
@@ -41,6 +41,7 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
 <div class="top">
   <h1>Petri in the browser</h1>
   <button id="go" disabled>Loading…</button>
+  <button id="duet" disabled>Play with Petri</button>
   <button id="empty" disabled>Start empty</button>
 </div>
 <div class="rig">
@@ -96,8 +97,19 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 36px}
 </style>
 <p>This runs the same code as the real grid and Tulip. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same, the arrow keys press the grid's arrows and P plays. An arrow that's dim has nothing to do right now.</p>
-<p><strong>Three engines</strong> can play a track, one at a time: Biblion (you write the notes), EUC (it spreads them evenly) and Taxis (chords, drums, random notes). Pick one with the last three pads in row 7.</p>
+<p><strong>Four engines</strong> can play a track, one at a time: Biblion (you write the notes), EUC (it spreads them evenly), Taxis (chords, drums, random notes) and Response (it answers you). Press SET in row 8, then pick one with the last four pads in row 7.</p>
 <div class="cols">
+<div>
+<h3>Response: play with Petri</h3>
+<ol>
+<li>Press <strong>Play with Petri</strong>. A quiet beat starts, and row 1 turns cyan: it's your turn.</li>
+<li>Play a few notes in rows 2 to 6, then stop. On a computer, the keys A to K play too.</li>
+<li>Petri answers on the next bar, in magenta.</li>
+<li>On the Tulip's screen, tap the right half of STYLE for echo, canon and counter.</li>
+<li>In canon and counter, Petri plays while you play.</li>
+<li>PRT in row 7 keeps your call and the answer in Biblion.</li>
+</ol>
+</div>
 <div>
 <h3>EUC, the Torso T-1 page</h3>
 <ol>
@@ -142,7 +154,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 .map td:first-child{white-space:nowrap;font-weight:600}
 .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;border:1px solid #0006}
 </style>
-<h2>Both pages have the same layout</h2>
+<h2>EUC and Taxis have the same layout</h2>
 <table class="map"><thead><tr><th>Rows</th><th>What they do</th></tr></thead><tbody>
 <tr><td>1 and 2</td><td>What's playing: steps, chords or lanes</td></tr>
 <tr><td>3 to 6</td><td>Four settings, one per row. The bright key is the value</td></tr>
@@ -175,7 +187,8 @@ const TABS = {
     ["MTX","Matrix","#0050ff","8 lanes that run on their own: trig, note, velocity and more"],
     ["ARP","Arp","#aaff00","arpeggiator for whatever the track plays"],
     ["LFO","LFO","#ffd200","moves a control change by itself"],
-    ["SNG","Song","#00ff6e","16 slots, each a pattern and a number of bars"]]};
+    ["SNG","Song","#00ff6e","16 slots, each a pattern and a number of bars"]],
+  rsp: [["PLY"],["MOR"],[""],["NOW"],["AGN"],["HSH"],[""],[""]]};
 for (const [id, k] of [["eumap","eu"],["taxmap","tax"]])
   $(id).innerHTML = TABS[k].map(t => `<tr><td><span class="dot" style="background:${t[2]}"></span>${t[1]}</td><td>${t[3]}</td></tr>`).join("");
 
@@ -201,7 +214,7 @@ function labels(p) {
   labelPage = p;
   for (let x = 1; x <= 16; x++) label(x, 8, p === "ov" ? "" : BAR8[x] || String(x));   // the overview has no toolbar
   if (p === "ov") p = null;
-  if (p === "set") { for (let x = 1; x <= 16; x++) label(x, 7, x > 13 ? TOOLS[x] : ""); return; }
+  if (p === "set") { for (let x = 1; x <= 16; x++) label(x, 7, x === 13 ? "RSP" : x > 13 ? TOOLS[x] : ""); return; }
   for (let x = 1; x <= 16; x++) label(x, 7, p ? (x <= 8 ? TABS[p][x - 1][0] : TOOLS[x] || "") : "");
 }
 function view(v) {
@@ -429,6 +442,7 @@ window.TU = {
   },
   clear(c) { g2.fillStyle = COL[c]; g2.fillRect(0, 0, 1024, 600); },
   ms() { return performance.now() | 0; },
+  sound(a, n, v) { if (v) noteOn((a & 15) + 1, n, v); else noteOff((a & 15) + 1, n); },
   send(a, b, c) { toGrid.push([a, b, c]); },
   tx() { return touchAt[0]; }, ty() { return touchAt[1]; },
 };
@@ -455,7 +469,8 @@ hook = [None]
 def tcb(f=None): hook[0] = f
 t.touch_callback = tcb
 t.usb_midi_out = lambda m: TU.send(m[0], m[1], m[2])
-t.trs_midi_out = lambda m: None
+live = [False]             # a keyboard on the MIDI IN jack: make it sound
+t.trs_midi_out = lambda m: TU.sound(m[0], m[1], m[2]) if live[0] else None
 sys.modules['tulip'] = t
 m = Mod()
 m.TRS, m.USB = 0, 1
@@ -464,6 +479,10 @@ def add(f, with_port=False): cbs.append(f)
 m.add_callback = add
 m.remove_callback = cbs.remove
 m.config = Mod()
+class Synth:
+    def note_on(self, n, v): TU.sound(0x90, n, int(v * 127))
+    def note_off(self, n): TU.sound(0x90, n, 0)
+m.config.get_synth = lambda channel: Synth()
 sys.modules['midi'] = m
 sys.path.insert(0, '/petri')
 import petri
@@ -474,7 +493,9 @@ petri.run(Screen())
 def midi_in(a, b, c):
     for f in cbs: f((a, b, c), 1)
 def jack(a, b, c):
+    live[0] = True
     for f in cbs: f((a, b, c), 0)
+    live[0] = False
 def pump():
     now = TU.ms()
     for e in [e for e in later if e[0] <= now]:
@@ -508,22 +529,32 @@ async function boot() {
   const G = mp.globals;
   py = { midi_in: G.get("midi_in"), pump: G.get("pump"), touched: G.get("touched"), wheel: G.get("wheel"), jack: G.get("jack") };
   PG.say("Ready.");
+  $("duet").disabled = false;
 }
 const isPlaying = () => { lua.lua_getglobal(L, to_luastring("playing")); const p = lua.lua_toboolean(L, -1); lua.lua_pop(L, 1); return p; };
-let demo = false;
+let demo = false, fresh = true;   // fresh: nothing to play yet but the demo
 $("go").onclick = () => {
   audio();
-  if (!demo) { demo = true; run(DEMO, "demo"); }
+  if (!demo && fresh) { demo = true; run(DEMO, "demo"); }
   call("event_grid", 16, 8, 1);
 };
-$("empty").onclick = () => {
-  audio(); demo = false;
-  run(`if playing then stop() end; gen_open(nil); chain, song, pats, pat, song_on = {}, {}, {}, nil, false
-    for t = 1, NT do note_off_all(t); tracks[t].notes, tracks[t].eu, tracks[t].tax, tracks[t].eng, tracks[t].follow, tracks[t].len = {}, nil, nil, nil, nil, 16 end
+const clean = () => run(`if playing then stop() end; gen_open(nil); chain, song, pats, pat, song_on = {}, {}, {}, nil, false
+    for t = 1, NT do note_off_all(t); tracks[t].notes, tracks[t].eu, tracks[t].tax, tracks[t].rsp, tracks[t].eng, tracks[t].follow, tracks[t].len = {}, nil, nil, nil, nil, nil, 16 end
     select_track(1); link_dirty = true; changed(); draw()`, "empty");
+$("empty").onclick = () => {
+  audio(); demo = false; fresh = true; clean();
   PG.say("Everything is empty. Tap pads to write notes, or press EUC or TAX (Taxis).");
 };
-setInterval(() => { if (!$("go").disabled) $("go").textContent = isPlaying() ? "Stop" : demo ? "Play" : "Play the demo"; }, 200);
+/* Response: you on track 1, Petri on track 3, and a quiet beat to keep time */
+$("duet").onclick = () => {
+  audio(); demo = fresh = false; clean();
+  run(`set_bpm(100, true)
+    for s = 0, 15, 4 do set_note(6, s, 14, 1, s == 0 and 80 or 45) end
+    for s = 2, 15, 4 do set_note(6, s, 17, 1, 40) end
+    select_track(3); set_engine("rsp"); tracks[3].rsp.p[13] = 1; gen_open("rsp"); changed(); start(false)`, "duet");
+  PG.say("Your turn: play a few notes in rows 2 to 6, or on the keys A to K. Then stop, and Petri answers.");
+};
+setInterval(() => { if (!$("go").disabled) $("go").textContent = isPlaying() ? "Stop" : demo || !fresh ? "Play" : "Play the demo"; }, 200);
 
 const down = new Map();          // pointer -> pad
 function press(el, z) { el.classList.toggle("on", !!z); call("event_grid", +el.dataset.x, +el.dataset.y, z); }
@@ -548,6 +579,14 @@ addEventListener("keydown", e => {
   const x = KEYS[e.key]; if (!x || $("go").disabled || e.ctrlKey || e.metaKey || e.altKey) return;
   e.preventDefault(); audio(); const el = pads[800 + x]; press(el, 1); setTimeout(() => el.classList.remove("on"), 120); call("event_grid", x, 8, 0);
 });
+/* on the Response page, A to K are the white keys of a keyboard on the Tulip's MIDI IN, W to U the black ones */
+const PIANO = "awsedftgyhujkolp;".split(""), pressed = new Map();
+addEventListener("keydown", e => {
+  const i = PIANO.indexOf(e.key); if (!py || labelPage !== "rsp" || i < 0 || e.key === "p" || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); if (pressed.has(e.key)) return;
+  audio(); pressed.set(e.key, 60 + i); py.jack(0x91, 60 + i, 100);
+});
+addEventListener("keyup", e => { const n = pressed.get(e.key); if (n) { pressed.delete(e.key); py.jack(0x91, n, 0); } });
 $("hold").onclick = () => {
   if (latched.size) { for (const el of latched) press(el, 0); latched.clear(); holdNext = false; } else holdNext = !holdNext;
   $("hold").setAttribute("aria-pressed", holdNext);
