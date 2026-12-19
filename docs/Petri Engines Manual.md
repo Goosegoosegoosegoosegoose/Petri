@@ -118,9 +118,9 @@ Every pulse then passes through the tabs, in this order:
 
 ![The keys every engine page shares](img/manual/s05_tools.png)
 
-1. **Tabs** are keys 1–8 in row 7. Press the open tab again for its second half. On the Tulip you see both halves at once.
-2. to 7. The tool keys. They're in chapter 6.
-8. **▼ ▲** change the last setting you touched by 1.
+- **1. Tabs:** row 7, keys 1–8. Press the open tab again for its second half. On the Tulip you see both halves at once.
+- **2–7. Tool keys:** they're in chapter 6.
+- **8. ▼ ▲** change the last setting you touched by 1.
 
 **The keys of a setting**
 
@@ -387,7 +387,7 @@ Each lane is one drum (or one note of the scale) with **its own number of steps,
 
 ![The MULTI tab](img/manual/s22_multi.png)
 
-1. to 3. Each row is a lane. Tap steps on and off. Rows 6 to 1 are lanes 1 to 6. ▲ shows lanes 7 and 8.
+**1–3.** Each row is a lane. Tap steps on and off. Rows 6 to 1 are lanes 1 to 6. ▲ shows lanes 7 and 8.
 
 **Lanes of different lengths** are the trick here. A 12-step lane against a 16-step lane drifts, and they meet again after 3 bars. You write one bar and hear three.
 
@@ -513,7 +513,8 @@ Musicians trade phrases: one plays a call, the other a response. Petri listens u
 3. **NOW:** answer right away.
 4. **AGAIN:** the last answer once more.
 5. **HUSH:** stop.
-6. to 9. The four main settings, below.
+
+6 to 9 are the four main settings. They're below.
 
 **Steps**
 
