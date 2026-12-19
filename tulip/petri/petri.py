@@ -1035,7 +1035,7 @@ def quit(screen):
 def run(screen):
     global app, gen, splash_end, xl, listener, started
     app = screen
-    started = tulip.ticks_ms()
+    started = tulip.ticks_ms() if reset else 0
     splash_end = -1 if SPLASH else 0
     gen += 1
     screen.activate_callback = activate
