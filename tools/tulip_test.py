@@ -98,6 +98,9 @@ T.bg_circle = lambda x, y, r, c, f=0: d.ellipse((x - r, y - r, x + r, y + r), fi
 T.ticks_ms = lambda: int(now[0] * 1000)
 T.defer = lambda f, a, ms: deferred.append([now[0] + ms / 1000, f, a])
 T.exists = os.path.exists
+import tempfile
+HOME = tempfile.mkdtemp() + "/"; os.makedirs(HOME + "user/petri")
+T.root_dir = lambda: HOME
 T.bg_png = lambda f, x, y: img.paste(Image.open(f).convert("RGB"), (x, y))
 T.touch = lambda: (touch_at[0], touch_at[1], -1, -1, -1, -1)
 T.touch_callback = lambda f=None: setattr(T, "tcb", f)
@@ -136,6 +139,8 @@ class I2C:                             # PaHub, 4 DACs, 8 knobs
         if addr != 0x59 or I2C.port not in (0, 1, 2, 3): raise OSError
         if reg != 1: I2C.volts[(I2C.port, 0 if reg == 2 else 1)] = round((b[0] | b[1] << 8) / 6553.5, 1)
 mach = types.ModuleType("machine"); mach.I2C = I2C
+resets = []
+mach.reset = lambda: resets.append(now[0])
 E = types.SimpleNamespace()            # the 8 knobs
 E.count, E.btn, E.led, E.there = [7] * 8, [1] * 8, {}, True
 def need():
@@ -364,6 +369,32 @@ check(circle() == 17, "back on EUC after Taxis: the circle is there (%d of 17)" 
 tap(700, 62); run(0.5); check(g.tracks[g.cur].eng == "eu", "MAKE ACTIVE is still there"); L.execute("set_engine(nil); draw()")
 tap(680, 24); run(0.5); press(g.cur, 8); run(0.5); check(petri.S(103) == 2, "overview"); tap(640 + 176 + 40, 24); run(0.5)
 check(petri.S(103) == 4, "from the overview to Taxis"); tap(680, 24); run(0.5)
+# the grid is unplugged: what the screen says, and the restart button
+def said(): return petri.WAITING[petri.usb][0]
+T.usb_midi_out = lambda m: False; run(2.5)
+check(not petri.linked and petri.usb is False and "can't see" in said(), "unplugged: noticed at the next hello"); run(1); shot("wait_usb")
+open(HOME + "user/boot.py", "w").write("# boot.py\ntulip.volume(4)\nrun('petri')\n")
+tap(500, 100); tap(250, 500); check(not resets, "taps elsewhere do nothing")
+tap(250, 440); check(len(resets) == 1, "the button restarts the Tulip")
+boot = open(HOME + "user/boot.py").read()
+check(boot == "# boot.py\ntulip.volume(4)\nexecfile('petri/autostart.py')\n", "boot.py opens Petri, once: %r" % boot)
+petri.at_power_up(); check(open(HOME + "user/boot.py").read() == boot, "and it isn't added twice")
+petri.at_power_up(False); check("petri" not in open(HOME + "user/boot.py").read(), "and can be taken out again")
+ran = []; T.run = lambda n: ran.append(n)
+auto = compile(open(HOME + "user/petri/autostart.py").read(), "autostart", "exec")
+import io, contextlib
+for _ in range(5):
+    with contextlib.redirect_stdout(io.StringIO()) as out: exec(auto, {})
+check(ran == ["petri"] * 3 and "waits for you" in out.getvalue(), "it gives up after 3 bad starts: %s" % ran)
+petri.started = T.ticks_ms(); run(11); check(not os.path.exists(HOME + "user/petri/tries"), "10 good seconds: the count starts over")
+T.usb_midi_out = lambda m: True; run(3); check(petri.usb is True and not petri.linked and "doesn't answer" in said(), "connected, but no answer"); run(1); shot("wait_quiet")
+tap(250, 440); check(len(resets) == 1, "no restart button then")
+T.usb_midi_out = hold; run(3); check(petri.linked and same(), "plugged in again: linked, with the right clip")
+# right after power-up the I2C port has to stay shut: the touch screen isn't ready
+petri_cv.i2c = None; petri_knobs.ok = False; petri_cv.found.clear(); T.ticks_ms, real_ms = (lambda: 3000), T.ticks_ms
+check(petri_cv.setup() == 0 and petri_cv.i2c is None and not petri_knobs.start(), "3 s after power-up: I2C isn't touched")
+petri.look_for_i2c(); check(petri_cv.i2c is None, "not by looking for the knobs either")
+T.ticks_ms = real_ms; petri.look_for_i2c(); check(petri_cv.i2c is not None and len(petri_cv.found) == 4 and petri_knobs.ok, "later it finds the DACs and the knobs")
 scr.deactivate_callback(scr); scr.quit_callback(scr); run(0.5)
 check(not M.MIDI_CALLBACKS and not M.MIDI_PORT_CALLBACKS and not deferred, "quit stops everything")
 check(116 in M.GLOBAL_MIDI_CC_BINDINGS, "and gives the Tulip its own controls back")

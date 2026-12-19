@@ -32,6 +32,8 @@ def start():
     """Looks for the knobs."""
     global ok, _last, _idle, _down
     ok = False
+    if petri_cv.i2c is None:
+        return False
     try:
         petri_cv.select(PORT)
         _last = [_counter(i) for i in range(8)]

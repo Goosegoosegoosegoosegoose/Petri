@@ -107,7 +107,7 @@ Unplug the Tulip's power first. PaHub on the Tulip's I2C jack, knobs on PaHub po
 - [ ] Track 7 and 8 notes trigger the Alecto; track 6 plays the Gentle Wham.
 - [ ] Tracks 2–5 play a synth plugged into the Tulip's MIDI out, on channels 2–5.
 
-When it all works, make it start at power-up: `tulip.add_to_bootpy("run('petri')")` (type it once only).
+When it all works, make it open at power-up: type `import petri; petri.at_power_up()` while Petri is running (`petri.at_power_up(False)` stops that). If it fails 3 times in a row, it waits for you to type `run('petri')`.
 
 ## Send to Claude
 

@@ -31,4 +31,4 @@ else:
     if 'petri_draw' in sys.modules:      # the old files are still in memory
         print("Now restart the Tulip:  import machine; machine.reset()")
     print("Done. Start it with:  run('petri')")
-    print("To start it at power-up:  tulip.add_to_bootpy(\"run('petri')\")")
+    print("To open it at power-up, while it's running:  import petri; petri.at_power_up()")

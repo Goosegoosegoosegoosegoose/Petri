@@ -1,7 +1,7 @@
 # petri.py - Petri's screen and knobs on the Tulip CC
 #
 # Put it on the Tulip with install.py, then:   run('petri')
-# To start it at power-up, add that line to boot.py.
+# To open it at power-up:  import petri; petri.at_power_up()
 #
 # It shows the selected track's whole clip, the scale, tempo and bar, and what
 # every key on the grid's SET page does. Tapping the boxes at the bottom of the
@@ -12,8 +12,12 @@
 #
 # Messages to and from the grid: docs/Petri Tulip Link.md
 
-import midi, sys, tulip
+import midi, os, sys, tulip
 import petri_draw as gfx
+try:
+    from machine import reset
+except ImportError:            # Tulip Web / Desktop
+    reset = None
 try:
     import petri_cv, petri_knobs
 except ImportError:            # Tulip Web / Desktop: no I2C
@@ -106,6 +110,8 @@ where = None        # first half of a note message
 step = -1           # playhead
 linked = False
 new_grid = True     # its p_link.lua takes key presses from this screen
+usb = None          # is a USB MIDI device connected? (None: not known)
+started = 0         # when Petri started, until it has run for 10 seconds
 last_seen = -10000  # when the grid last answered
 last_hello = -10000
 last_look = 0       # when we last looked for missing knobs
@@ -156,9 +162,16 @@ def note_name(n):
 
 # ------------------------------------------------------------ midi
 def to_grid(cc, v, status=0xBF):
+    global usb, linked
     m = (status, cc, v)
     if hasattr(tulip, "usb_midi_out"):
-        tulip.usb_midi_out(m)
+        there = tulip.usb_midi_out(m) is not False   # False: nothing is connected
+        if there != usb:
+            usb = there
+            if not there:
+                linked = False
+            if not linked:
+                dirty.add("all")
     else:                              # older Tulip software: goes to both ports
         tulip.midi_out(m)
 
@@ -600,13 +613,81 @@ def draw_tap():
         for k in range(4):
             gfx.bg_rect(x + 3 + k, y + k, KW - 6 - 2 * k, h - 2 * k, WHITE)
 
+WAITING = {
+    None: ("Looking for the grid...", ()),
+    False: ("The Tulip can't see the grid",
+            ("1. Plug in this order: the hub into the Tulip's bottom port, then the hub's",
+             "    charger, then the grid. The grid's bottom row has to light up.",
+             "2. Still here after 10 seconds? Leave it all plugged in and restart the Tulip.",
+             "    It can't find a hub again that was unplugged while it was on.")),
+    True: ("The grid is connected, but Petri doesn't answer",
+           ("1. Is the grid's bottom row lit? If not, plug it into the PC and type this in diii:",
+            '    first("petri.lua")     Then plug it back in here.',
+            "2. If it's lit, upload p_link.lua to the grid again.",
+            "3. Unplug any other MIDI gear from the hub: the Tulip hears only one.")),
+}
+RESTART = (60, 400, 440, 84)           # the button
+
 def draw_waiting():
+    """No grid: what's wrong, and what to do."""
     box(0, 0, 1024, 600, BLACK)
-    text("Looking for the grid...", 60, 200, WHITE, BIG)
-    for i, s in enumerate(("1. Plug the grid into the powered hub, and the hub into USB-KB.",
-                           "2. Make sure Petri is running on the grid, with p_link.lua uploaded.",
-                           "3. The Tulip hears one USB MIDI device at a time, so unplug any others.")):
-        text(s, 60, 260 + i * 34, GREY, MID)
+    title, lines = WAITING[usb]
+    text(title, 60, 150, WHITE, BIG)
+    for i, s in enumerate(lines):
+        text(s, 60, 210 + i * 36, WHITE, MID)
+    if reset and usb is False:
+        x, y, w, h = RESTART
+        box(x, y, w, h, col(GOLD))
+        gfx.bg_str("RESTART THE TULIP", x, y, BLACK, BIG, w, h)
+        text("The grid keeps your song. Petri opens again by itself,", x, y + 116, GREY, MID)
+        text("now and every time the Tulip gets power.", x, y + 146, GREY, MID)
+
+# Opening Petri at power-up: one line in the Tulip's boot.py, which runs this
+# little file. It counts the tries and gives up after 3, so that a problem can't
+# restart the Tulip forever. After 10 good seconds, tick() sets it back.
+BOOT = "execfile('petri/autostart.py')"
+AUTO = """# written by petri.py: opens Petri at power-up
+import tulip
+_f = tulip.root_dir() + 'user/petri/tries'
+try:
+    with open(_f) as _t: _n = int(_t.read())
+except (OSError, ValueError):
+    _n = 0
+if _n < 3:
+    with open(_f, 'w') as _t: _t.write(str(_n + 1))
+    tulip.run('petri')
+else:
+    print("Petri didn't start well 3 times, so it waits for you:  run('petri')")
+"""
+
+def forget_tries():
+    try:
+        os.remove(tulip.root_dir() + "user/petri/tries")
+    except OSError:
+        pass
+
+def at_power_up(on=True):
+    """Opens Petri when the Tulip gets power. at_power_up(False) stops that."""
+    user = tulip.root_dir() + "user/"
+    try:
+        with open(user + "boot.py") as f:
+            old = f.read()
+    except OSError:
+        old = ""
+    lines = [l for l in old.split("\n") if l.strip().replace('"', "'") not in ("run('petri')", BOOT)]
+    while lines and not lines[-1].strip():
+        lines.pop()
+    new = "\n".join(lines + ([BOOT] if on else [])) + "\n"
+    with open(user + "petri/autostart.py", "w") as f:
+        f.write(AUTO)
+    if new != old:
+        with open(user + "boot.py", "w") as f:
+            f.write(new)
+    forget_tries()
+
+def restart():
+    at_power_up()
+    reset()
 
 def status():
     """What's connected, for the line above the knobs."""
@@ -706,13 +787,17 @@ def lights():
 def look_for_i2c():
     if petri_cv is None:
         return
+    if petri_cv.i2c is None:           # it can't be opened right after power-up
+        if not petri_cv.setup() and petri_cv.i2c is None:
+            return
+        dirty.add("main")
     if not petri_knobs.ok:
         if petri_knobs.start():
             lit[:] = [None] * 8
             dirty.add("main")
 
 def tick(my_gen):
-    global last_hello, last_look, last_tick, linked, pop_end, tapped, untap
+    global last_hello, last_look, last_tick, linked, pop_end, tapped, untap, started
     if app is None or my_gen != gen:
         return
     if gfx.jobs and "all" in dirty:    # about to draw everything anyway
@@ -726,6 +811,9 @@ def tick(my_gen):
     if linked and now - last_seen > 6000:
         linked = False
         dirty.add("all")
+    if started and now - started > 10000:
+        started = 0
+        forget_tries()
     if now - last_hello > 2000:
         last_hello = now
         to_grid(50, 2 if linked and 102 in st else 1)
@@ -856,6 +944,11 @@ def touch(up):
         splash_end = 0
         return
     x, y = tulip.touch()[:2]
+    if not linked:
+        a, b, w, h = RESTART
+        if reset and usb is False and a <= x < a + w and b <= y < b + h:
+            restart()
+        return
     if linked and y < 92 and x < 230:
         touch_track()
         return
@@ -940,8 +1033,9 @@ def quit(screen):
         petri_cv.stop()
 
 def run(screen):
-    global app, gen, splash_end, xl, listener
+    global app, gen, splash_end, xl, listener, started
     app = screen
+    started = tulip.ticks_ms()
     splash_end = -1 if SPLASH else 0
     gen += 1
     screen.activate_callback = activate

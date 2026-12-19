@@ -42,10 +42,19 @@ ROUTES = {
     (6, 40): ("whamE", "trig"), (6, 41): ("whamF", "trig"),
 }
 
-i2c = I2C(0, freq=400000)
+READY = 8000        # ms after power-up before the I2C port is used, see below
+i2c = None
 _port = None
 found = set()       # PaHub ports where a DAC answered
 _gate = {}          # gate output: the note holding it open
+
+def open_port():
+    """Opens the I2C port, once. The touch screen is on the same one, and it starts
+    about 3 seconds after power-up. If Petri got there first, the Tulip would crash."""
+    global i2c
+    if i2c is None and tulip.ticks_ms() > READY:
+        i2c = I2C(0, freq=400000)
+    return i2c is not None
 
 def select(port):
     """Switch the PaHub to a port (petri_knobs.py uses this too)."""
@@ -95,6 +104,8 @@ def petri_cv(m):
 def setup():
     """Looks for the DACs. Returns how many answered."""
     found.clear()
+    if not open_port():
+        return 0
     for p in sorted(set(p for p, _ in OUTS.values())):
         if MUX is None and p != 0:
             continue
