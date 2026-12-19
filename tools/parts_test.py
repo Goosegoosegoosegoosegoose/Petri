@@ -14,9 +14,16 @@ def boot(parts=None):
 def msgs(): return [m for m in g.MSG.values() if "couldn't" in m or "no p_" in m]
 scr = Screen(); petri.run(scr)
 
-# as it comes: EUC, Taxis and the mixer, no Response
+# as it comes: EUC and the mixer (Taxis too is more than the grid's memory holds)
 boot(); run(5)
-check(g.PAGES.eu and g.PAGES.tax and not g.PAGES.rsp and g.mix_note, "as it comes: EUC, Taxis, mixer, no Response")
+check(g.PAGES.eu and not g.PAGES.tax and not g.PAGES.rsp and g.mix_note, "as it comes: EUC, mixer, no Taxis, no Response")
+# starts that don't last leave more out each time
+def tried(n):
+    files["petri_try.txt"] = str(n); boot(("euclid", "taxis", "mixer"))
+    return bool(g.PAGES and g.PAGES.eu), bool(g.PAGES and g.PAGES.tax)
+check(tried(0) == (True, True) and tried(1) == (True, False) and tried(2) == (False, False), "failed starts leave parts out")
+check(files["petri_try.txt"] == "3", "and are counted"); run(5); check(files["petri_try.txt"] == "0", "a start that lasts clears the count")
+boot(("euclid", "taxis", "mixer")); run(5)
 check(not msgs(), "no complaints: %s" % msgs())
 check(petri.linked, "linked")
 press(9, 8); run(1); shot("parts_set"); press(13, 7); run(0.5)

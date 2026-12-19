@@ -191,6 +191,22 @@ for name, files in pairs({ euclid = "euclid eupage", taxis = "taxis taxpage", re
     for part in files:gmatch("%a+") do skip[part] = true end
   end
 end
+-- The firmware restarts the grid when memory runs out, so a start that fails
+-- would repeat forever. Count starts that don't last 3 seconds and leave more
+-- out each time: Taxis, then Euclid and the mixer, then the saved song.
+local TRY, tries = "petri_try.txt", 0
+if not ALL_PARTS then
+  tries = tonumber((fs_read_file and fs_read_file(TRY) or ""):match("%d+")) or 0
+  pcall(fs_write_file, TRY, tostring(math.min(tries + 1, 9)))
+  if tries > 0 then
+    skip.taxis, skip.taxpage, skip.resp = true, true, true
+    print("petri: the last start failed, so Taxis stays off this time")
+  end
+  if tries > 1 then
+    skip.euclid, skip.eupage, skip.mix = true, true, true
+    print("petri: it failed twice, so it's only Biblion this time")
+  end
+end
 -- Compiling a big file takes up to 70 KB for a moment, so compile them all
 -- before any of them runs, the biggest first, while there's still room.
 for _, part in ipairs({ "core", "taxpage", "taxis", "gen", "pages", "eupage", "draw", "euclid",
@@ -225,8 +241,10 @@ if not pcall(run, "p_link.lua") or not P_LOADED.link then
 end
 pcall(collectgarbage)
 
-load_pattern()
-if gen_load then gen_load() end
+if tries < 3 then
+  load_pattern()
+  if gen_load then gen_load() end
+else print("petri: the saved song isn't loaded, it may be what doesn't fit") end
 clamp_view()
 grid_intensity(BRIGHTNESS)
 -- Nearly out of memory (the grid would restart, and lose what isn't saved):
@@ -245,8 +263,13 @@ local function make_room()
     print("petri: memory is nearly full, so copy starts over")
   end
 end
+local started = get_time()
 blinker = metro.init(function()
   pulse = not pulse
+  if started and get_time() - started > 3 then    -- this start worked
+    started = nil
+    if not ALL_PARTS then pcall(fs_write_file, TRY, "0") end
+  end
   make_room()
   collectgarbage("step")   -- keep cleaning up even when nothing is happening
   if clear_armed and get_time() - clear_armed > 2 then clear_armed = nil end

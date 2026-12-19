@@ -12,11 +12,11 @@ MEM_HIGH    = 195    -- above this many KB (as in mem()), Petri makes room
 STATE_OUT   = true   -- send Petri's state as CCs for a display (the Tulip)
 STATE_CH    = 16
 
--- The parts to load. All of them at once need more memory than the grid has:
--- leave at least one of taxis, euclid and response off.
+-- The parts to load. The grid has room for ONE of euclid and taxis to run
+-- safely (both together left it restarting, Dec 19). To swap, change both.
 PARTS = {
   euclid   = true,    -- EUC
-  taxis    = true,    -- Taxis
+  taxis    = false,   -- Taxis
   response = false,   -- Response: you play, Petri answers
   mixer    = true,    -- the Launch Control XL 3
 }

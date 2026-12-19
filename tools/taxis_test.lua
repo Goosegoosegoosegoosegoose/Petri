@@ -1,5 +1,6 @@
 -- taxis_test.lua: checks the Taxis page (p_taxpage.lua) and its engine (p_taxis.lua)
 -- with real key presses. Run like sim_test.lua, which its fake grid comes from.
+ALL_PARTS = true
 local f = io.open("tools/sim_test.lua"); local src = f:read("a"); f:close()
 src = src:sub(1, src:find("\n%-+ editing")) .. [[
 return press, down, up, color, rgb, check, function() return fails, checks end]]

@@ -10,7 +10,7 @@ STATE_OUT   = true
 STATE_CH    = 16
 PARTS = {
   euclid   = true,
-  taxis    = true,
+  taxis    = false,
   response = false,
   mixer    = true,
 }
