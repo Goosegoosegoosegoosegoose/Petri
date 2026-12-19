@@ -496,7 +496,7 @@ An LFO is a number that goes up and down in time with the music. Petri sends it 
 
 ## 5. Response: you play, Petri answers
 
-**It's switched off on your grid for now,** to leave room for Taxis in its memory. You can try it in the [browser version](https://goosegoosegoosegoosegoose.github.io/Petri/). To swap it in, see `docs/Response Mode.md`.
+**It's switched off on your grid for now,** to leave room for Taxis in its memory. You can try it in the [browser version](https://goosegoosegoosegoosegoose.github.io/Petri/). To swap it in, see [Response Mode](Response%20Mode.md).
 
 ### How it works
 
@@ -604,7 +604,7 @@ Four tracks, about 15 minutes. Pick C minor on SET first, or any scale you like.
 **Track 4: an arpeggio that follows**
 
 1. Press track 4, EUC, tab 4. Row 5, key 1 is already on. Add keys 3 and 5.
-2. Tab 1: 8 pulses (row 4, key 8). Tab 5: style arp (row 4, key 10), voicing key 10.
+2. Tab 1: 8 pulses (row 4, key 8). Tab 5: style arp (row 4, key 10), voicing (row 3) key 10.
 3. Press FOLLOW (row 7, key 9).
 4. Tab 6: velocity (row 4) key 12. Press RE-ROLL until it feels good.
 
