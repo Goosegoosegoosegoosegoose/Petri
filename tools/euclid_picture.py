@@ -29,8 +29,10 @@ gx = petri_pages.gx
 check(eu.bit(gx, 34, 1) and eu.bit(gx, 34, 0) and eu.bit(gx, 44, 5), "forced and locked steps")
 press(1, 7) if g.glayer == 2 else None
 press(7, 4); run(0.5); shot("eu1_shape")
-E.count[0] += 8; run(0.5); check(g.eu(1).p[1] == 20, "knob 1 = steps"); E.count[0] -= 8; run(0.3)
-E.btn[1] = 0; run(0.1); E.btn[1] = 1; run(0.5); check(g.gtab.eu == 2, "knob 2 pushed = tab 2")
+for _ in range(4): tap(100, 480)
+run(0.3); check(g.eu(1).p[1] == 20, "box 1 = steps")
+for _ in range(4): tap(10, 480)
+tap(128 + 64, 570); run(0.3); check(g.gtab.eu == 2, "box 2 pushed = tab 2")
 press(4, 3); press(12, 5); run(0.5); shot("eu2_repeat")
 tab(3); down(5, 1); press(1, 4); run(0.5); shot("eu3_groove_held"); up(5, 1)
 tab(4); press(3, 5); press(5, 5); press(1, 6); run(0.5); shot("eu4_pool")

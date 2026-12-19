@@ -75,7 +75,7 @@ Uploading fails while Petri is running: the running script fills the grid's memo
 
 ## 10. Tulip: install and link (Dec 17)
 
-Before you start: update the Tulip (`tulip.upgrade()`), upload all the grid files including the new `p_link.lua`, and unplug the EM-K9 from the Tulip's hub.
+Before you start: update the Tulip (`tulip.upgrade()`), upload all the grid files including the new `p_link.lua`, and leave other MIDI devices off the Tulip's hub.
 
 - [ ] On the Tulip, with Wi-Fi on, type these three lines:
   ```
@@ -93,10 +93,10 @@ Before you start: update the Tulip (`tulip.upgrade()`), upload all the grid file
 
 Unplug the Tulip's power first. PaHub on the Tulip's I2C jack, knobs on PaHub port 4.
 
-- [ ] The line above the boxes says "knobs: on", and the knob lights match the boxes.
+- [ ] The line above the boxes says "knobs: on", and the knob lights match the boxes on Biblion.
 - [ ] One click of the TEMPO knob = 1 BPM. If it's 2 BPM, or takes 2 clicks, change `STEPS` in `petri_knobs.py`.
 - [ ] Turning right goes up. If not, set `FLIP = True`.
-- [ ] Pushes do what the boxes say.
+- [ ] Pushes do what the boxes say. The jobs stay the same on EUC and Taxis (7 = tab, 8 = last setting).
 
 ## 12. Tulip: CV and MIDI out
 
@@ -124,3 +124,15 @@ The question to answer first: does it fit in the grid's memory?
 6. With both going, type `mem()` again.
 7. Load your old song. Is it still right?
 8. Tulip: install again, then open both pages. Do the circle and the lanes draw fast enough?
+
+## 14. Launch Control XL 3 (new Dec 18, only run on a computer)
+
+Connect it as in `docs/Launch Control XL 3.md`, with mode 16.
+
+- [ ] Moving a fader shows its track on the Tulip. Is it the right track and job for all 8 columns?
+- [ ] One press of a lower button mutes. If it takes two, set `TOGGLE = True`.
+- [ ] Upper buttons choose the track.
+- [ ] Do Track, Page and Play do anything?
+- [ ] While playing, pull a fader down and turn up REPEAT. Does the timing stay steady?
+- [ ] Any hum?
+- [ ] `mem()` again.

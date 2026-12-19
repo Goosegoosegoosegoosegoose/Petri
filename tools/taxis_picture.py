@@ -75,6 +75,6 @@ E.count[0] = 7
 tap(60, 40); run(1); check(petri.S(103) == 3, "TRACK box: EUC"); tap(60, 40); run(1); check(petri.S(103) == 4, "then Taxis")
 tap(64 + 128, 110); run(1); check(g.gtab.tax == 2, "tapping a tab on the Tulip")
 v0 = g.PAGES.tax.get(9)
-E.count[0] += 4; run(1); check(g.PAGES.tax.get(9) == v0 + 2, "knob 1 = the chord's root")
+tap(100, 480); tap(100, 480); run(1); check(g.PAGES.tax.get(9) == v0 + 2, "box 1 = the chord's root")
 check(worst[0] <= 19, "no more queued MIDI than before (%d)" % worst[0])
 print("%d checks, %d failed; most MIDI queued: %d" % (checks, fails, worst[0]))

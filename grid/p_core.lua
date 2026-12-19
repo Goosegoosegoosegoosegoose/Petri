@@ -431,7 +431,8 @@ local function do_step()     -- Biblion
         local v = notes[base | d]
         if v then
           local n = note_for(t, d)
-          if n and not (gen_roll and gen_roll(t, n, v >> 8, v & 255)) then
+          if n and not (gen_roll and gen_roll(t, n, v >> 8, v & 255))
+            and not (mix_note and mix_note(t, n, v >> 8, (v & 255) * 6)) then
             play_note(n, v >> 8, t, gstep + (v & 255))
           end
         end
@@ -531,6 +532,9 @@ function send_state()
   state_cc(105, BPM // 128); state_cc(106, BPM % 128)
   state_cc(107, tracks[cur].len // 16); state_cc(108, playing and 1 or 0)
   state_cc(109, view_step // (COLS * zoom()) + 1); state_cc(110, view_deg)
+  if pats then                -- patterns: chosen with the knob, playing, next
+    state_cc(60, pat_sel or 0); state_cc(61, pat or 0); state_cc(62, pat_next or 0)
+  end
   local m = 0
   for t = 1, NT do if tracks[t].mute then m = m | (1 << (t - 1)) end end
   state_cc(118, m & 127)

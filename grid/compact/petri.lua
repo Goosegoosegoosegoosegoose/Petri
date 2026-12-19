@@ -42,9 +42,12 @@ local function extra(part)
   pcall(collectgarbage)
   return ok and P_LOADED[part]
 end
-if extra("gen") and extra("pages") then
-  if extra("euclid") then extra("eupage") end
-  if extra("taxis") then extra("taxpage") end
+if extra("gen") then
+  extra("mix")
+  if extra("pages") then
+    if extra("euclid") then extra("eupage") end
+    if extra("taxis") then extra("taxpage") end
+  end
 end
 if not pcall(run, "p_link.lua") or not P_LOADED.link then
   link_note, link_step = nil, nil

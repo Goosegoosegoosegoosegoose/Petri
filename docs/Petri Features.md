@@ -4,7 +4,7 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 
 **Design rule:** per-key color is required (one-tint displays don't work for the user). Every kind of control gets its own color zone so whole groups can be found at a glance, and each page shows only what's needed while playing.
 
-**Hardware:** FREEPOET Grid (iii mode) + Tulip CC with the M5Stack 8-Encoder unit and PaHub, 4 Mabee DACs for CV (Alecto, Gentle Wham), and the EM-K9 for fixed performance knobs.
+**Hardware:** FREEPOET Grid (iii mode) + Tulip CC with the M5Stack 8-Encoder unit and PaHub, 4 Mabee DACs for CV (Alecto, Gentle Wham), and a Launch Control XL 3 as the live mixer.
 
 ## Already working (petri.lua on the grid)
 - 8 tracks, one MIDI channel each; 7-row Biblion + toolbar row
@@ -26,7 +26,7 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 - Undo and redo, 8 edits deep, for notes, lengths, clip tools and clip length
 - Tempo on the grid: −5, −1, +1, +5 bpm and tap tempo (SET page, row 5)
 - Copy / paste one bar at a time (SET page, row 6, keys 10–11)
-- **Tulip app** (`tulip/petri/`, run with `run('petri')`): the selected track's whole clip, key, BPM and bar on screen, a name on every SET page key, 8 knobs (or screen taps) for tempo, track, bar, rows, scale, root, zoom and length, CV out, and tracks 2–5 to the MIDI jack
+- **Tulip app** (`tulip/petri/`, run with `run('petri')`): the selected track's whole clip, key, BPM and bar on screen, a name on every SET page key, 8 knobs (or screen taps) for tempo, scale, root, pattern, track, page, bar and rows, CV out, and tracks 2–5 to the MIDI jack
 - Navigation cues: a bar map on row 1 after ◀ ▶ or an overview jump, an octave meter on column 16 after ▼ ▲
 - Overview page: all 8 tracks at once, half a bar per key; tap to jump there (tap the selected track again)
 - Desktop test harness (`tools/sim_test.lua`) that runs Petri against a fake grid
@@ -34,8 +34,6 @@ Where Petri is headed: a piano roll sequencer on the FREEPOET Grid, with the Tul
 
 ## Tier 1: next up
 - **Tulip screen as Petri's display:** a live legend of what each color zone does, plus scale and root names, track names, BPM, a bigger Biblion / clip overview, and Euclid parameters. Reads the state CCs the grid already sends.
-- **Tulip encoders:** the 8-Encoder unit as Petri's knobs (Euclid parameters first), with knob lights in page colors
-- **EM-K9:** fixed performance knobs (e.g. pulses for tracks 1–8, swing), on its own MIDI channel
 - **Euclid mode (T-1 style):** any track can generate its rhythm and melody from Steps, Pulses, Rotate, Repeats, Voicing, Range and more, set on the Tulip's 8 encoders. Full spec in `docs/Euclid Mode.md`
 - **Response mode (call and response):** you play live, Petri answers or plays along: Answer, Echo, Canon and Counterpoint. Runs on the Tulip. Full spec in `docs/Response Mode.md`
 - **Scale view:** a chromatic view with in-scale notes lit and out-of-scale notes dark, to learn scale shapes

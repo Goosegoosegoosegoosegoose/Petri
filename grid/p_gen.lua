@@ -38,6 +38,7 @@ end
 
 ---------------------------------------------------------------- notes on time
 local q_at, q_ev = {}, {}     -- to start: tick; note | vel << 7 | channel-1 << 14 | gate << 18
+                              -- (gate: 13 bits. The top bit = the mixer is done with it)
 local off_at, off_n = {}, {}  -- to end: tick; note | channel-1 << 7
 
 local function drop(a, b, i)
@@ -56,6 +57,19 @@ function gen_sound(ch, n, v, gate)
   off_n[#off_n + 1] = key
 end
 
+-- every note ends up here. The live mixer (p_mix.lua) may change it first
+function gen_out(ch, n, v, gate)
+  if not (mix_note and mix_note(ch, n, v, gate)) then gen_sound(ch, n, v, gate) end
+end
+
+function drop_rest(t, n)           -- forget the mixer's repeats of this note
+  local key = 1 << 13 | (t - 1) << 7 | n     -- top bit, channel, note
+  for i = #q_ev, 1, -1 do
+    local e = q_ev[i]
+    if (e >> 31 & 1) << 13 | (e >> 14 & 15) << 7 | e & 127 == key then drop(q_at, q_ev, i) end
+  end
+end
+
 function drop_waiting(t, from)     -- from = only notes starting then or later
   for i = #q_ev, 1, -1 do
     if (t == nil or (q_ev[i] >> 14) & 15 == t - 1) and (not from or q_at[i] >= from) then drop(q_at, q_ev, i) end
@@ -72,10 +86,11 @@ local function emit(t, at, deg, v, gate)
   end
 end
 
--- the same for a note that's already worked out (trigs on Biblion)
-function gen_later(t, at, n, v, gate)
+-- the same for a note that's already worked out (trigs on Biblion; with
+-- final, the mixer's repeats and swing)
+function gen_later(t, at, n, v, gate, final)
   q_at[#q_at + 1] = at
-  q_ev[#q_ev + 1] = n | (v << 7) | ((t - 1) << 14) | (clamp(gate, 1, 8000) << 18)
+  q_ev[#q_ev + 1] = n | (v << 7) | ((t - 1) << 14) | (clamp(gate, 1, 8000) << 18) | (final and 1 << 31 or 0)
 end
 
 local roll_off_all = note_off_all
@@ -105,8 +120,9 @@ function gen_tick()            -- every clock tick, after Biblion
     if q_at[i] and q_at[i] <= tick then
       local ev = q_ev[i]
       drop(q_at, q_ev, i)
-      local ch, n, v, gate = ((ev >> 14) & 15) + 1, ev & 127, (ev >> 7) & 127, ev >> 18
-      if not (arp_take and arp_take(ch, n, v, gate)) then gen_sound(ch, n, v, gate) end
+      local ch, n, v, gate = ((ev >> 14) & 15) + 1, ev & 127, (ev >> 7) & 127, ev >> 18 & 8191
+      if ev >> 31 & 1 == 1 then gen_sound(ch, n, v, gate)
+      elseif not (arp_take and arp_take(ch, n, v, gate)) then gen_out(ch, n, v, gate) end
     end
   end
   for _, f in ipairs(GEN_TICK) do f() end

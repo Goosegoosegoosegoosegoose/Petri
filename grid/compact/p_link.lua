@@ -60,28 +60,56 @@ local function hello(v)
     if gen_state_reset then gen_state_reset() end
     link_dirty = true
   end
-  midi_cc(50, LINK_VER, 16)
+  midi_cc(50, link_on and LINK_VER or 2, 16)
   if not link_on then link_on = true; link_m:start() end
 end
-local last_len = -10
+local last_turn, last_cc = 0, 0
+local function faster(cc, d, span)
+  local now = get_time()
+  local quick = cc == last_cc and now - last_turn < 0.07
+  last_turn, last_cc = now, cc
+  return quick and (span > 60 and d * 5 or span > 30 and d * 2) or d
+end
+local function on_page() return gpage and not settings and not overview end
+local ORDER = { "eu", "tax" }
+pat_sel = nil
 local KNOB = {
-  [52] = function(d) if not external then set_bpm(BPM + d, true) end end,
+  [52] = function(d) if not external then set_bpm(BPM + faster(52, d, 50), true) end end,
   [53] = function(d)
     local t = math.max(1, math.min(NT, cur + d))
     if t ~= cur then select_track(t) end
   end,
-  [54] = function(d) view_step = view_step + d * COLS * zoom(); clamp_view(); show_cue("bar") end,
-  [55] = function(d) view_deg = view_deg + d; clamp_view(); show_cue("oct") end,
+  [54] = function(d)
+    if on_page() then
+      local t = clamp(gtab[gpage] + d, 1, 8)
+      if t ~= gtab[gpage] then gen_pick_tab(t) end
+    else view_step = view_step + d * COLS * zoom(); clamp_view(); show_cue("bar") end
+  end,
+  [55] = function(d)
+    if on_page() then gen_updown(d, faster)
+    else view_deg = view_deg + d; clamp_view(); show_cue("oct") end
+  end,
   [56] = function(d) SCALE = math.max(1, math.min(#SCALES, SCALE + d)); changed(); clamp_view() end,
   [57] = function(d) ROOT = (ROOT + d) % 12; changed(); clamp_view() end,
-  [58] = function(d) zoom_i = math.max(1, math.min(#ZOOMS, zoom_i + d)); clamp_view() end,
+  [58] = function(d)
+    if not gen_open then return end
+    local list, at = { false }, 1
+    for _, p in ipairs(ORDER) do
+      if PAGES[p] then list[#list + 1] = p end
+      if p == gpage then at = #list end
+    end
+    local p = list[clamp(at + d, 1, #list)] or nil
+    if p ~= gpage or settings or overview then gen_open(p) end
+  end,
   [59] = function(d)
-    local i = math.max(1, math.min(#LENGTHS, tracks[cur].len // 16 + d))
-    if LENGTHS[i] == tracks[cur].len then return end
-    local now = get_time()
-    if now - last_len > 2 then push_undo(cur) end
-    last_len = now
-    tracks[cur].len = LENGTHS[i]; changed(); clamp_view()
+    if not pats then return end
+    local i = pat_sel or pat or (d > 0 and 0 or 17)
+    local to = i
+    for _ = 1, math.abs(d) do
+      repeat i = i + (d > 0 and 1 or -1) until i < 1 or i > 16 or pats[i]
+      if pats[i] then to = i end
+    end
+    if pats[to] then pat_sel = to end
   end,
 }
 local ACTION = {
@@ -98,26 +126,42 @@ local ACTION = {
   function() redo() end,
   function() double_clip() end,
   function() settings = not settings; overview = false; clear_armed = nil end,
+  [19] = function() tap() end,
+  [20] = function() if pat_sel then pat_pick(pat_sel) end end,
+  [21] = function() if on_page() then gen_pick_tab(gtab[gpage]) end end,
 }
 local function from_tulip(cc, v)
   if cc == 50 then hello(v); return end
-  if cc ~= 51 and not KNOB[cc] then return end
-  if held and cc ~= 52 and not (cc == 51 and v == 1) then return end
-  if cc == 51 then
-    if ACTION[v] then ACTION[v]()
-    elseif v == 9 and gen_open then
-      gen_open((not gpage and PAGES.eu) and "eu" or (gpage ~= "tax" and PAGES.tax) and "tax" or nil)
-    elseif v == 10 and set_engine and not settings then set_engine(gpage)
-    elseif gpage and v > 10 and v < 19 then gen_pick_tab(v - 10) end
-  elseif gpage and not settings and not overview then gen_knob(cc - 51, v - 64)
-  else
-    KNOB[cc](v - 64)
-  end
+  if cc < 51 or cc > 67 then return end
+  if held and cc ~= 52 and not (cc == 51 and (v == 1 or v == 19)) then return end
+  if cc > 59 then
+    if on_page() then gen_knob(cc - 59, v - 64, faster) end
+  elseif cc > 51 then KNOB[cc](v - 64)
+  elseif ACTION[v] then ACTION[v]()
+  elseif v == 9 and gen_open then
+    gen_open((not gpage and PAGES.eu) and "eu" or (gpage ~= "tax" and PAGES.tax) and "tax" or nil)
+  elseif v == 10 and set_engine and not settings then set_engine(gpage)
+  elseif gpage and v > 10 and v < 19 then gen_pick_tab(v - 10) end
+  draw()
+end
+local function from_mixer(cc, v)
+  local job, t = cc >> 3, (cc & 7) + 1
+  if job < 4 then
+    if mix_set then mix_set(job, t, v) end
+    return
+  elseif job == 4 then
+    local tr = tracks[t]
+    if v == 2 then tr.mute = not tr.mute else tr.mute = v == 1 end
+    if tr.mute then note_off_all(t) end
+    changed()
+  elseif job == 5 and not held then select_track(t) end
   draw()
 end
 local other_midi = event_midi
 event_midi = function(b1, b2, b3)
-  if b1 == 0xBF then from_tulip(b2, b3) else other_midi(b1, b2, b3) end
+  if b1 == 0xBF then from_tulip(b2, b3)
+  elseif b1 == 0xBE then from_mixer(b2, b3)
+  else other_midi(b1, b2, b3) end
 end
 P_LOADED = P_LOADED or {}
 P_LOADED.link = true

@@ -7,8 +7,11 @@ How the grid and the Tulip talk: every message, both ways. All of it is on **MID
 | CC | Value | Meaning |
 |---|---|---|
 | 50 | 1 = "I know nothing yet, send everything", 2 = "still here" | hello, every 2 s. After 6 s without one, the grid stops sending notes |
-| 51 | 1 play/stop, 2 mute, 3 copy bar, 4 paste bar, 5 undo, 6 redo, 7 double, 8 SET page; 9 next page (roll, EUC, Taxis); 10 make this page's engine the active one; 11–18 tab 1–8 of the EUC or Taxis page | knob pushes |
-| 52–59 | 64 + clicks turned (63 = one down, 65 = one up) | tempo, track, bar, rows, scale, root, zoom, length. On the EUC and Taxis pages: the open tab's 8 settings |
+| 51 | 1 play/stop, 2 mute, 3 copy bar, 4 paste bar, 5 undo, 6 redo, 7 double, 8 SET page, 9 next page (Biblion, EUC, Taxis), 10 make this page's engine the active one, 11–18 tab 1–8, 19 tap tempo, 20 play the chosen pattern, 21 the tab's other half | pushes and taps |
+| 52–59 | 64 + clicks turned (63 = one down, 65 = one up) | tempo, track, left/right (bar or tab), up/down (rows or the last setting), scale, root, page, pattern |
+| 60–67 | the same | the open EUC or Taxis tab's 8 settings |
+
+**The live mixer, on channel 15:** CC = job × 8 + track − 1. Jobs: 0 notes (0–17), 1 repeat (0–4), 2 swing (0–3), 3 shorten (0–7), 4 mute (0 off, 1 on, 2 the other way), 5 select the track.
 
 While a note is held on the grid, everything except tempo and play waits.
 
@@ -16,7 +19,8 @@ While a note is held on the grid, everything except tempo and play waits.
 
 | Message | Meaning |
 |---|---|
-| CC 50 = 1 | answer to every hello (link version 1) |
+| CC 50 = 1, or 2 | answer to every hello. 2 = the link just started, so the Tulip sends the mixer levels again |
+| CC 60, 61, 62 | pattern chosen with the knob, playing, waiting (0 = none) |
 | CC 100 scale (1–6), 101 root (0–11), 102 track (1–8) | sent when they change |
 | CC 103 page | 0 Biblion, 1 SET page, 2 overview, 3 EUC, 4 Taxis |
 | CC 104 zoom (1–3), 107 clip length ÷ 16, 108 playing | |
@@ -37,7 +41,7 @@ While a note is held on the grid, everything except tempo and play waits.
 - **The Tulip's Python never sees MIDI clock,** so the grid sends its step as CC 117.
 - **Each clock byte from the grid arrives with leftover zeros,** which the Tulip reads as "note 0, velocity 0" on whatever channel spoke last. Ignore note 0 everywhere.
 - **The grid can queue 16 MIDI messages at once.** So state goes out at most 6 per redraw, and notes 3 at a time between steps. Eight tracks all changing notes on the same step already use about 19, so very dense songs may drop one.
-- **The Tulip hears one USB MIDI device at a time** (the first one it finds). With the grid plugged in, the EM-K9 has to go somewhere else, like the iPad.
+- **The Tulip hears one USB MIDI device at a time** (the first one it finds). Another controller goes into the MIDI IN jack, which the Tulip can tell apart from USB.
 - Tracks 2–5 go out the Tulip's MIDI jack (`FORWARD` in `petri.py`): notes only, no clock.
 
 ## Test on a computer

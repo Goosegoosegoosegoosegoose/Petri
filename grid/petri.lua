@@ -13,6 +13,7 @@
 --   p_link.lua  the link to the Tulip's screen and knobs (optional)
 --   The generators (optional; Petri works without them):
 --   p_gen.lua, p_pages.lua      what both need: timing, patterns, page layout
+--   p_mix.lua                   live mixer (Launch Control XL 3), needs p_gen.lua
 --   p_euclid.lua, p_eupage.lua  EUC, a Euclid sequencer after the Torso T-1
 --   p_taxis.lua, p_taxpage.lua     Taxis, after the OXI One
 --
@@ -149,9 +150,12 @@ local function extra(part)
   pcall(collectgarbage)
   return ok and P_LOADED[part]
 end
-if extra("gen") and extra("pages") then
-  if extra("euclid") then extra("eupage") end
-  if extra("taxis") then extra("taxpage") end
+if extra("gen") then
+  extra("mix")                  -- the live mixer (Launch Control XL 3)
+  if extra("pages") then
+    if extra("euclid") then extra("eupage") end
+    if extra("taxis") then extra("taxpage") end
+  end
 end
 -- the Tulip link: Petri works without it
 if not pcall(run, "p_link.lua") or not P_LOADED.link then

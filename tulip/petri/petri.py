@@ -4,9 +4,11 @@
 # To start it at power-up, add that line to boot.py.
 #
 # It shows the selected track's whole clip, the scale, tempo and bar, and what
-# every key on the grid's SET page does. The 8 knobs (or tapping the boxes at
-# the bottom of the screen) change the grid. It also starts CV (petri_cv.py)
-# and passes tracks on to the MIDI out jack (FORWARD, below).
+# every key on the grid's SET page does. Tapping the boxes at the bottom of the
+# screen changes the grid, and so do the 8 small knobs (petri_knobs.py: the same
+# jobs on every page) and a Launch Control XL 3 (petri_xl.py: the 8 tracks). It
+# also starts CV (petri_cv.py) and passes tracks on to the MIDI out jack
+# (FORWARD, below).
 #
 # Messages to and from the grid: docs/Petri Tulip Link.md
 
@@ -20,6 +22,10 @@ try:
     import petri_pages as pages   # the EUC and Taxis screens
 except ImportError:
     pages = None
+try:
+    import petri_xl as xl         # Launch Control XL 3 on the MIDI IN jack
+except ImportError:
+    xl = None
 here = sys.modules.get(__name__)   # this file, for the other screens to draw with
 
 # ------------------------------------------------------------ settings
@@ -67,17 +73,22 @@ BAND = tulip.color(32, 32, 64)          # root rows
 GREEN = tulip.color(0, 224, 0)
 SMALL, MID, BIG = 5, 1, 18              # Tulip font numbers
 
-# The knobs: name, color, message to the grid, what a push does, push message
+# The 8 small knobs: name, color, message to the grid, what a push does, push
+# message. Their jobs are the same on every page: 1-4 are for the whole song,
+# 5-8 are for getting around.
 KNOBS = (
-    ("TEMPO", LIME, 52, "play / stop", 1),
-    ("TRACK", WHITE_RGB, 53, "mute", 2),
-    ("BAR", NAV, 54, "copy bar", 3),
-    ("ROWS", NAV, 55, "paste bar", 4),
+    ("TEMPO", LIME, 52, "tap tempo", 19),
     ("SCALE", PURPLE, 56, "undo", 5),
     ("ROOT", GOLD, 57, "redo", 6),
-    ("ZOOM", CYAN, 58, "SET page", 8),
-    ("LENGTH", CYAN, 59, "double", 7),
+    ("PATTERN", PERI, 59, "play it", 20),
+    ("TRACK", WHITE_RGB, 53, "mute", 2),
+    ("PAGE", WHITE_RGB, 58, "SET page", 8),
+    ("BAR", NAV, 54, "copy bar", 3),
+    ("ROWS", NAV, 55, "paste bar", 4),
 )
+# On the EUC and Taxis pages, 7 and 8 are the tab and the last setting touched.
+# Their pushes there: the tab's other half, nothing
+PAGE_PUSH = {3: 21, 4: 0}
 
 # ------------------------------------------------------------ state
 app = None          # the UIScreen while Petri is running
@@ -95,9 +106,11 @@ last_hello = -10000
 last_look = 0       # when we last looked for missing knobs
 last_tick = 0
 gen = 0             # which run of tick() is the live one
-turned = [0] * 8    # knob turns not sent yet
-pushed = []         # pushes not sent yet
-pages_tap = []      # taps on the TRACK box not sent yet
+turned = {}         # knob turns not sent yet: message: clicks
+pushed = []         # pushes not sent yet (the values of message 51)
+lit = [None] * 8    # the knob lights' colors
+pop = None          # shown over the header for a moment: title, value, part, color
+pop_end = 0
 dirty = set()       # parts of the screen to redraw
 drawn_step = -1
 touching = False
@@ -132,12 +145,16 @@ def note_name(n):
     return NOTE_NAMES[n % 12] + str(n // 12 - 1)
 
 # ------------------------------------------------------------ midi
-def to_grid(cc, v):
-    m = (0xBF, cc, v)
+def to_grid(cc, v, status=0xBF):
+    m = (status, cc, v)
     if hasattr(tulip, "usb_midi_out"):
         tulip.usb_midi_out(m)
     else:                              # older Tulip software: goes to both ports
         tulip.midi_out(m)
+
+def to_mixer(cc, v):                   # the live mixer: grid/p_mix.lua
+    if linked:
+        to_grid(cc, v, 0xBE)
 
 def to_jack(m):
     if hasattr(tulip, "trs_midi_out"):
@@ -145,8 +162,14 @@ def to_jack(m):
     else:
         tulip.midi_out(m)
 
-def from_grid(m):
+def from_midi(m, port):
     """Every MIDI message comes through here, so it has to be quick."""
+    if port == midi.USB:
+        from_grid(m)
+    elif xl:
+        xl.take(here, m)
+
+def from_grid(m):
     global where, notes, filling, clip_track, got, step, linked, last_seen
     if len(m) < 3:
         return
@@ -183,6 +206,8 @@ def from_grid(m):
                 pages.step = v if v < 127 else -1
         elif cc == 50:
             last_seen = tulip.ticks_ms()
+            if v == 2 and xl:          # it just started: its mixer is empty
+                xl.resend()
             if not linked:
                 linked = True
                 dirty.add("all")
@@ -200,6 +225,12 @@ def from_grid(m):
                 else:                  # something got lost: ask again
                     to_grid(50, 1)
                 filling = None
+        elif 60 <= cc <= 62 and st.get(cc) != v:      # patterns
+            if cc == 60 and cc in st:
+                show("PATTERN", "%d" % v, v / 16, PERI)
+            st[cc] = v
+            if S(103) < 3:
+                dirty.add("knobs")
         elif 100 <= cc <= 119 and st.get(cc) != v:
             st[cc] = v
             if cc in (103, 102):
@@ -238,6 +269,21 @@ def field(label, value, x, w, c=WHITE):
     text(label, x, 24, GREY, SMALL)
     text(value, x, 62, c, BIG)
 
+def show(title, value, part, color):
+    """Shows what a knob or fader just did, in the header."""
+    global pop, pop_end
+    pop = (title, value, part, color)
+    pop_end = tulip.ticks_ms() + 1500
+    dirty.add("pop")
+
+def draw_pop():
+    title, value, part, color = pop
+    gfx.bg_rect(236, 0, 398, 92, BLACK, 1)
+    text(title, 244, 24, WHITE, SMALL)
+    text(value, 244, 60, WHITE, BIG)
+    box(244, 72, 370, 14, LINE)
+    box(244, 72, max(4, int(370 * part)), 14, col(color))
+
 def draw_head():
     gfx.wipe(0, 0, 900, 92)
     t = track()
@@ -245,7 +291,24 @@ def draw_head():
     gfx.bg_roundrect(8, 6, 216, 80, 10, c, 1)
     i = WHITE if muted(t) else ink(TRACK_RGB[t - 1])
     text("TRACK %d" % t, 22, 42, i, BIG)
-    text("MUTED" if muted(t) else TRACK_NAMES[t - 1], 22, 70, i, SMALL)
+    text("MUTED" if muted(t) else "FADER DOWN" if xl and xl.silent(t) else TRACK_NAMES[t - 1],
+         22, 70, i, SMALL)
+    if pop_end:
+        draw_pop()
+    else:
+        draw_key()
+    if S(103) > 2:                     # EUC and Taxis use the rest themselves
+        return
+    page = 16 * zoom()
+    field("BAR" if page == 16 else "PAGE", "%d / %d" % (S(109, 1), (clip_len() + page - 1) // page),
+          640, 110, col(NAV))
+    if S(108):                         # a button: tap it to play or stop
+        gfx.bg_triangle(790, 22, 790, 70, 832, 46, GREEN, 1)
+    else:
+        box(790, 26, 40, 40, LINE)
+
+def draw_key():
+    t = track()
     if t in KIT_TRACKS:
         field("KEY", "drum kit", 244, 220)
     else:
@@ -260,15 +323,6 @@ def draw_head():
     field("BPM", str(S(105) * 128 + S(106, 120)), 520, 100, col(LIME))
     if S(119) & 2:
         text("outside clock", 520, 84, GREY, SMALL)
-    if S(103) > 2:                     # EUC and Taxis use the rest themselves
-        return
-    page = 16 * zoom()
-    field("BAR" if page == 16 else "PAGE", "%d / %d" % (S(109, 1), (clip_len() + page - 1) // page),
-          640, 110, col(NAV))
-    if S(108):
-        gfx.bg_triangle(790, 22, 790, 70, 832, 46, GREEN, 1)
-    else:
-        box(790, 26, 40, 40, LINE)
 
 def roll_rows():
     """The row (scale degree) at the bottom of the screen's clip."""
@@ -432,32 +486,40 @@ def knob_value(i):
     if i == 0:
         return str(S(105) * 128 + S(106, 120))
     if i == 1:
-        return str(track())
-    if i == 2:
-        return str(S(109, 1))
-    if i == 3:
-        n = note_for(S(110, 14))
-        return note_name(n) if n is not None else "-"
-    if i == 4:
         return SHORT[max(1, min(6, S(100, 2))) - 1]
-    if i == 5:
+    if i == 2:
         return NOTE_NAMES[S(101) % 12]
+    if i == 3:
+        return str(S(60) or S(61) or "-")
+    if i == 4:
+        return str(track())
+    if i == 5:
+        return ("Biblion", "SET", "all", "EUC", "Taxis")[min(4, S(103))]
     if i == 6:
-        return "x%d" % zoom()
-    return str(clip_len())
+        return str(S(109, 1))
+    n = note_for(S(110, 14))
+    return note_name(n) if n is not None else "-"
+
+def knob_color(i):
+    if i == 4:
+        return TRACK_RGB[track() - 1]
+    if i == 5:
+        return ENGINE_RGB[S(103) - 2 if S(103) > 2 else 0]
+    return KNOBS[i][1]
 
 def draw_knobs():
-    for i, (name, c, _, push, _) in enumerate(KNOBS):
-        x = i * KW
-        if i == 1:
-            c = TRACK_RGB[track() - 1]
+    for i, (name, _, _, push, _) in enumerate(KNOBS):
+        x, c = i * KW, knob_color(i)
         gfx.wipe(x, KY, KW, 168)
         box(x + 4, KY, KW - 8, 6, col(c))
         text(name, x + 8, KY + 28, WHITE, SMALL)
-        gfx.bg_str(knob_value(i), x, KY + 34, WHITE, BIG, KW, 40)
+        s = knob_value(i)
+        gfx.bg_str(s, x, KY + 34, WHITE, BIG if len(s) < 7 else MID, KW, 40)
         text("-", x + 14, KY + 102, GREY, BIG)
         text("+", x + KW - 32, KY + 102, GREY, BIG)
         gfx.bg_rect(x + 4, KY + 118, KW - 8, 44, col(c))
+        if i == 3 and S(62):           # waiting for the next bar
+            push = "next: %d" % S(62)
         gfx.bg_str(push, x, KY + 118, WHITE, SMALL, KW, 40)
 
 def draw_waiting():
@@ -474,7 +536,8 @@ def status():
         return "no I2C on this Tulip: tap the boxes instead"
     n = len(petri_cv.found)
     return "knobs: %s    CV: %s" % ("on" if petri_knobs.ok else "not found, tap the boxes instead",
-                                    "%d DACs" % n if n else "no DACs found")
+                                    "%d DACs" % n if n else "no DACs found") + (
+        "    XL 3: on" if xl and xl.heard else "")
 
 def redraw():
     draw_parts()
@@ -494,6 +557,8 @@ def draw_parts():
         gfx.fresh = True
     if every or "head" in parts:
         draw_head()
+    elif "pop" in parts and pop_end:
+        draw_pop()
     if S(103) > 2 and pages:           # EUC or Taxis (petri_pages.py)
         pages.draw(here, parts)
         return
@@ -507,37 +572,66 @@ def draw_parts():
         draw_knobs()
 
 # ------------------------------------------------------------ loop
+def turn(cc, d):
+    """A knob was turned: message cc, d clicks."""
+    turned[cc] = turned.get(cc, 0) + d
+
+def turn_box(i, d):
+    """Box i (0-7) at the bottom of the screen: a knob, or a tab's setting."""
+    turn(60 + i if S(103) > 2 else KNOBS[i][2], d)
+
+def push_box(i):
+    pushed.append(11 + i if S(103) > 2 else KNOBS[i][4])
+
+def push_knob(i):
+    a = KNOBS[i][4]
+    if S(103) > 2:
+        a = PAGE_PUSH.get(a, a)
+    if a:
+        pushed.append(a)
+
 def send_turns():
     """Sends what the knobs did. Turns add up, so a fast spin is one message."""
     if not linked:
-        for i in range(8):
-            turned[i] = 0
+        turned.clear()
         del pushed[:]
         return
     sent = 0
-    while pages_tap and sent < 3:
-        to_grid(51, pages_tap.pop())
-        sent += 1
     while pushed and sent < 3:
-        i = pushed.pop(0)              # on the EUC and Taxis pages: pick a tab
-        to_grid(51, 11 + i if S(103) > 2 else KNOBS[i][4])
+        to_grid(51, pushed.pop(0))
         sent += 1
+    for cc in list(turned):
+        if sent < 3:
+            d = max(-63, min(63, turned[cc]))
+            turned[cc] -= d
+            if not turned[cc]:
+                del turned[cc]
+            if d:
+                to_grid(cc, 64 + d)
+                sent += 1
+    while xl and xl.again and sent < 4:
+        to_mixer(*xl.again.pop())
+        sent += 1
+
+def lights():
+    """The knob lights: the same colors as the boxes. One change at a time."""
     for i in range(8):
-        if turned[i] and sent < 3:
-            d = max(-63, min(63, turned[i]))
-            turned[i] -= d
-            to_grid(KNOBS[i][2], 64 + d)
-            sent += 1
+        c = knob_color(i)
+        if lit[i] != c:
+            lit[i] = c
+            petri_knobs.light(i, c)
+            return
 
 def look_for_i2c():
     if petri_cv is None:
         return
     if not petri_knobs.ok:
-        if petri_knobs.start([k[1] for k in KNOBS]):
+        if petri_knobs.start():
+            lit[:] = [None] * 8
             dirty.add("main")
 
 def tick(my_gen):
-    global last_hello, last_look, last_tick, linked
+    global last_hello, last_look, last_tick, linked, pop_end
     if app is None or my_gen != gen:
         return
     if gfx.jobs and "all" in dirty:    # about to draw everything anyway
@@ -560,8 +654,15 @@ def tick(my_gen):
             look_for_i2c()
         turns, pushes = petri_knobs.read()
         for i in range(8):
-            turned[i] += turns[i]
-        pushed.extend(pushes)
+            if turns[i]:
+                turn(KNOBS[i][2], turns[i])
+        for i in pushes:
+            push_knob(i)
+        if petri_knobs.ok:
+            lights()
+    if pop_end and now > pop_end:
+        pop_end = 0
+        dirty.add("head")
     send_turns()
     if on_screen and now >= splash_end:
         if not gfx.jobs:               # the last drawing is finished
@@ -582,22 +683,25 @@ def touch(up):
         return
     x, y = tulip.touch()[:2]
     if linked and y < 92 and x < 230:  # the TRACK box: Biblion, EUC, Taxis
-        pages_tap.append(9)
+        pushed.append(9)
         return
     if linked and y < 92 and (640 <= x < 900 and S(103) > 2 or
                               x < 510 and not S(103) and S(119) >> 4 & 3):
-        pages_tap.append(10)           # use this page's engine
+        pushed.append(10)              # use this page's engine
+        return
+    if linked and y < 92 and 770 <= x < 860 and S(103) < 3:
+        pushed.append(1)               # play / stop
         return
     if linked and S(103) > 2 and 92 <= y < 132 and 0 <= x < 1024:
-        pushed.append(x // KW)         # a tab
+        pushed.append(11 + x // KW)    # a tab
         return
     if not linked or y < KY or not 0 <= x < 1024:
         return
     i = x // KW
     if y >= KY + 114:
-        pushed.append(i)
+        push_box(i)
     else:
-        turned[i] += 1 if x % KW >= KW // 2 else -1
+        turn_box(i, 1 if x % KW >= KW // 2 else -1)
 
 def activate(screen):
     global on_screen, touching, splash_end
@@ -623,12 +727,14 @@ def deactivate(screen):
 def quit(screen):
     global app
     app = None
-    midi.remove_callback(from_grid)
+    midi.remove_callback(listener)
+    if xl:
+        xl.stop()
     if petri_cv is not None:
         petri_cv.stop()
 
 def run(screen):
-    global app, gen, splash_end
+    global app, gen, splash_end, xl, listener
     app = screen
     splash_end = -1 if SPLASH else 0
     gen += 1
@@ -639,6 +745,15 @@ def run(screen):
     if petri_cv is not None:
         petri_cv.start()
         look_for_i2c()
-    midi.add_callback(from_grid)
+    try:
+        midi.add_callback(from_midi, with_port=True)
+        listener = from_midi
+        if xl:
+            xl.start()
+    except TypeError:                  # this software can't tell the jack from USB
+        print("petri: run tulip.upgrade() to use the Launch Control XL 3")
+        xl = None
+        midi.add_callback(from_grid)
+        listener = from_grid
     screen.present()
     tulip.defer(tick, gen, 300)

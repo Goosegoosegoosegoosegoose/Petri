@@ -13,13 +13,10 @@ ok = False
 _last = [0] * 8     # counter values already used
 _idle = [1] * 8     # what each button reads when it isn't pushed
 _down = [False] * 8
-_colors = None
 
-def start(colors=None):
-    """Looks for the knobs. colors: 8 (r, g, b) for the knob lights."""
-    global ok, _last, _idle, _down, _colors
-    if colors is not None:
-        _colors = colors
+def start():
+    """Looks for the knobs."""
+    global ok, _last, _idle, _down
     ok = False
     try:
         petri_cv.select(PORT)
@@ -27,16 +24,17 @@ def start(colors=None):
         _idle = enc.read_all_buttons()
         _down = [False] * 8
         ok = True
-        if _colors:
-            for i in range(8):
-                light(i, _colors[i])
     except OSError:
         ok = False
     return ok
 
 def light(i, rgb):
-    petri_cv.select(PORT)
-    enc.set_led(i, bytes([c // 5 for c in rgb]))   # full brightness is too much
+    global ok
+    try:
+        petri_cv.select(PORT)
+        enc.set_led(i, bytes([c // 5 for c in rgb]))   # full brightness is too much
+    except OSError:
+        ok = False
 
 def read():
     global ok

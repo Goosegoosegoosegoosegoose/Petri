@@ -57,6 +57,38 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
 </div>
 </div>
 
+<style>
+#xl{margin-top:16px}
+.xlhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;color:#f0eeea}
+.xlhead h2{font-size:17px;margin:0;flex:1 1 180px}
+.xlhead button,.xlrow button{background:#2c2a28;color:#f0eeea;border-color:#57534d}
+.xlhead button[aria-pressed=true]{background:#f0eeea;color:#161514}
+.xlrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0 0 8px;align-items:center}
+.xlrow>span{grid-column:1/-1;font-size:13px;line-height:1.2;color:#c9c5bd}
+.knob,.fader{touch-action:none;cursor:ns-resize;justify-self:center;position:relative}
+.knob{width:min(100%,46px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 225deg,var(--c) calc(var(--v)*270deg),#45423e 0 270deg,#0000 0)}
+.knob::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#2c2a28}
+.knob::after{content:"";position:absolute;left:calc(50% - 1.5px);top:7px;width:3px;height:30%;border-radius:2px;background:#f0eeea;transform-origin:50% calc(166.7% - 11.7px);transform:rotate(calc(var(--v)*270deg - 135deg))}
+.knob.free::after{transform:rotate(calc(var(--v)*360deg))}.knob.free{background:#8ea3c9}
+.fader{width:44px;max-width:100%;height:130px}
+.fader::before{content:"";position:absolute;left:calc(50% - 3px);top:0;bottom:0;width:6px;border-radius:3px;background:linear-gradient(to top,var(--c) calc(11px + var(--v)*(100% - 22px)),#45423e 0)}
+.fader::after{content:"";box-sizing:border-box;position:absolute;left:4px;right:4px;height:22px;bottom:calc(var(--v)*(100% - 22px));border-radius:4px;background:#f0eeea;border-block:8px solid #bdb9b1;box-shadow:0 1px 3px #000a}
+.knob:focus-visible,.fader:focus-visible{outline:3px solid #2f80ff;outline-offset:3px}
+.xlrow button{padding:0;min-width:0;width:100%}
+.xlrow button.lit{background:var(--c);color:var(--i);border-color:var(--c)}
+@media(min-width:700px){.xlrow{grid-template-columns:110px repeat(8,minmax(0,1fr))}.xlrow>span{grid-column:auto}}
+</style>
+<div class="case" id="xl">
+  <div class="xlhead">
+    <h2>Launch Control XL 3</h2>
+    <button data-cc="103" aria-label="Track left">Track ◀</button><button data-cc="102" aria-label="Track right">▶</button>
+    <button data-cc="106" aria-label="Page up">Page ▲</button><button data-cc="107" aria-label="Page down">▼</button>
+    <button data-cc="116">Play</button>
+    <button id="rel" aria-pressed="false">Bottom knobs turn the screen's boxes</button>
+  </div>
+  <div id="xlrows"></div>
+</div>
+
 <section>
 <h2>Try this</h2>
 <style>
@@ -88,6 +120,17 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 <li>PRT in row 7 writes what's playing into Biblion, the page where you write notes yourself.</li>
 </ol>
 </div>
+<div>
+<h3>The Launch Control XL 3</h3>
+<ol>
+<li>While the demo plays, pull track 6's fader down slowly. The drums thin out, and the first beat goes last.</li>
+<li>Turn up its REPEAT for a fill, then turn it back to the left.</li>
+<li>Turn up SWING or SHORTEN on track 2. All the way left is off.</li>
+<li>Press a button in the bottom row to mute a track, and again to bring it back.</li>
+<li>Press <strong>Bottom knobs turn the screen's boxes</strong>. Now those knobs change the tab that's open.</li>
+</ol>
+<p>The faders and knobs only change what plays, not your notes. With step 5 on, the bottom knobs do change the open tab's settings.</p>
+</div>
 </div>
 </section>
 
@@ -115,6 +158,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 <script src="lib/fengari-web.js"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
+let py = null;                   // the Tulip's Python, once it's loaded
 const TABS = {
   eu: [["SHP","Shape","#00dcff","steps, pulses, rotate, note length; loop length, retrigger"],
     ["REP","Repeat","#ff6e00","repeats after each pulse, their speed, pace and volume"],
@@ -215,6 +259,62 @@ function noteOff(ch, n) {
   v[1].gain.cancelScheduledValues(t); v[1].gain.setTargetAtTime(0, t, .05); v[0].stop(t + .4);
 }
 
+/* ---------- the Launch Control XL 3: sends the same messages as the real one ---------- */
+const TRK = [["#ff2a2a","#fff"],["#ff6e00","#161514"],["#ffe600","#161514"],["#00ff28","#161514"],["#00e6ff","#161514"],["#3c64ff","#fff"],["#a83cff","#fff"],["#ff2d9b","#161514"]];
+const xlSend = (cc, v) => { audio(); if (py) py.jack(0xBF, cc, v); };
+const xlBtn = {track: [], mute: []};
+let free = false;
+function control(cls, name, t, cc, start) {
+  const el = document.createElement("div");
+  let v = start, shown = start, from = null;
+  el.className = cls; el.tabIndex = 0; el.setAttribute("role", "slider");
+  el.setAttribute("aria-label", `${name}, track ${t + 1}`); el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", 127);
+  el.style.setProperty("--c", TRK[t][0]);
+  const draw = () => { el.style.setProperty("--v", shown / 127); el.setAttribute("aria-valuenow", Math.round(v)); };
+  const loose = () => free && cc >= 29;
+  const move = d => {                // d in steps
+    if (loose()) { const n = Math.trunc(d); if (!n) return 0; shown += n; for (let k = Math.abs(n); k > 0; k -= 4) xlSend(cc + 24, 64 + Math.sign(n) * Math.min(4, k)); draw(); return n; }
+    const was = Math.round(v); v = Math.max(0, Math.min(127, v + d)); shown = v; if (Math.round(v) !== was) xlSend(cc, Math.round(v)); draw(); return d;
+  };
+  el.addEventListener("pointerdown", e => { e.preventDefault(); el.focus({preventScroll: true}); el.setPointerCapture(e.pointerId); from = e.clientY; });
+  el.addEventListener("pointermove", e => { if (from === null) return; const k = cls === "fader" ? 127 / (el.clientHeight - 22) : loose() ? .5 : 1.2; const did = move((from - e.clientY) * k); if (did) from -= did / k; });
+  const up = () => { from = null; };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  el.addEventListener("wheel", e => { e.preventDefault(); move(e.deltaY < 0 ? 4 : -4); }, {passive: false});
+  el.addEventListener("keydown", e => {
+    const d = {ArrowUp: 8, ArrowRight: 8, ArrowDown: -8, ArrowLeft: -8, Home: -127, End: 127}[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); move(loose() ? Math.sign(d) * 4 : d); }
+  });
+  el.mode = () => { el.classList.toggle("free", loose()); shown = loose() ? 0 : v; draw(); };
+  draw();
+  return el;
+}
+function row(name, make) {
+  const r = document.createElement("div"), s = document.createElement("span");
+  r.className = "xlrow"; s.textContent = name; r.append(s);
+  for (let t = 0; t < 8; t++) r.append(make(t));
+  $("xlrows").append(r); return r;
+}
+const xlButton = (list, cc, t, what) => {
+  const b = document.createElement("button"); b.textContent = t + 1; b.setAttribute("aria-label", `${what} track ${t + 1}`);
+  b.style.setProperty("--c", TRK[t][0]); b.style.setProperty("--i", TRK[t][1]);
+  b.onclick = () => { xlSend(cc + t, 127); xlSend(cc + t, 0); };
+  return list[t] = b;
+};
+row("REPEAT", t => control("knob", "Repeat", t, 13 + t, 0));
+row("SWING", t => control("knob", "Swing", t, 21 + t, 0));
+const bottomRow = row("SHORTEN", t => control("knob", "Shorten", t, 29 + t, 0));
+row("NOTES", t => control("fader", "Notes", t, 5 + t, 127));
+row("TRACK", t => xlButton(xlBtn.track, 37, t, "Choose"));
+row("MUTE", t => xlButton(xlBtn.mute, 45, t, "Mute"));
+for (const b of document.querySelectorAll("[data-cc]")) b.onclick = () => { xlSend(+b.dataset.cc, 127); xlSend(+b.dataset.cc, 0); };
+$("rel").onclick = () => { free = !free; $("rel").setAttribute("aria-pressed", free); bottomRow.firstChild.textContent = free ? "BOXES 1–8" : "SHORTEN"; bottomRow.querySelectorAll(".knob").forEach(k => k.mode()); };
+function xlState(cc, v) {
+  if (cc === 102) xlBtn.track.forEach((b, i) => b.classList.toggle("lit", i + 1 === v));
+  else if (cc === 118) for (let i = 0; i < 7; i++) xlBtn.mute[i].classList.toggle("lit", !!(v >> i & 1));
+  else if (cc === 119) xlBtn.mute[7].classList.toggle("lit", !!(v & 1));
+}
+
 /* ---------- the MIDI cable between the grid and the Tulip ---------- */
 const toTulip = [], toGrid = [], metros = [];
 const PG = window.PG = {
@@ -223,6 +323,7 @@ const PG = window.PG = {
     if (a >= 0xF8) return;
     if (s === 0x90) noteOn(ch, b, c); else if (s === 0x80) noteOff(ch, b);
     else if (s === 0xB0 && ch < 9 && ac) chan(ch).frequency.setTargetAtTime(120 * 2 ** (c / 18), ac.currentTime, .02);
+    if (a === 0xBF) xlState(b, c);
     if (toTulip.length < 2000) toTulip.push([a, b, c]);
   },
   led(x, y, c) {
@@ -357,8 +458,10 @@ t.usb_midi_out = lambda m: TU.send(m[0], m[1], m[2])
 t.trs_midi_out = lambda m: None
 sys.modules['tulip'] = t
 m = Mod()
+m.TRS, m.USB = 0, 1
 cbs = []
-m.add_callback = cbs.append
+def add(f, with_port=False): cbs.append(f)
+m.add_callback = add
 m.remove_callback = cbs.remove
 m.config = Mod()
 sys.modules['midi'] = m
@@ -369,7 +472,9 @@ class Screen:
     def present(self): t.defer(self.activate_callback, self, 10)
 petri.run(Screen())
 def midi_in(a, b, c):
-    for f in cbs: f((a, b, c))
+    for f in cbs: f((a, b, c), 1)
+def jack(a, b, c):
+    for f in cbs: f((a, b, c), 0)
 def pump():
     now = TU.ms()
     for e in [e for e in later if e[0] <= now]:
@@ -377,11 +482,10 @@ def pump():
         e[1](e[2])
 def touched(up):
     if hook[0]: hook[0](up)
-def wheel(i, d): petri.turned[i] += d
+def wheel(i, d): petri.turn_box(i, d)
 `;
 
 /* ---------- start ---------- */
-let py = null;
 async function boot() {
   const list = await (await fetch("petri-files.json")).json();
   for (const f of list) files[f.file] = f.text;
@@ -402,7 +506,7 @@ async function boot() {
   for (const f of list) if (f.file.endsWith(".py")) mp.FS.writeFile("/petri/" + f.file, f.text);
   mp.runPython(PY);
   const G = mp.globals;
-  py = { midi_in: G.get("midi_in"), pump: G.get("pump"), touched: G.get("touched"), wheel: G.get("wheel") };
+  py = { midi_in: G.get("midi_in"), pump: G.get("pump"), touched: G.get("touched"), wheel: G.get("wheel"), jack: G.get("jack") };
   PG.say("Ready.");
 }
 const isPlaying = () => { lua.lua_getglobal(L, to_luastring("playing")); const p = lua.lua_toboolean(L, -1); lua.lua_pop(L, 1); return p; };

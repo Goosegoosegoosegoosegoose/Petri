@@ -305,8 +305,8 @@ GEN_TICK[#GEN_TICK + 1] = function()
         elseif k == 4 then i = random(0, n - 1)
         else i = i % n end                                      -- up, as played
         local gate = max(1, half * x.p[44] // 16)
-        if k == 6 then for _, e in ipairs(a) do gen_sound(ch, e & 127, e >> 7, gate) end   -- whole chord
-        elseif a[i + 1] & 127 < 128 then gen_sound(ch, a[i + 1] & 127, a[i + 1] >> 7, gate) end
+        if k == 6 then for _, e in ipairs(a) do gen_out(ch, e & 127, e >> 7, gate) end   -- whole chord
+        elseif a[i + 1] & 127 < 128 then gen_out(ch, a[i + 1] & 127, a[i + 1] >> 7, gate) end
       end
     end
   end

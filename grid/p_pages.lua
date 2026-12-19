@@ -122,20 +122,27 @@ function gen_set(id, v)
   v = clamp(v, lo, hi)
   P.set(id, v); changed()
 end
--- the Tulip's knobs: the 8 settings of the open tab
-function gen_knob(i, d)
+local function gen_by(id, d, faster)   -- faster: see p_link.lua
+  local lo, hi = sp_of(page().spec[id])
+  gen_set(id, page().get(id) + (faster and faster(id, d, hi - lo) or d))
+end
+-- from the Tulip: setting i (1-8) of the open tab
+function gen_knob(i, d, faster)
   local id = (gtab[gpage] - 1) * 8 + i
-  if page().spec[id] then gen_set(id, page().get(id) + d) end
+  if page().spec[id] then gen_by(id, d, faster) end
+end
+-- up / down: the last setting touched
+function gen_updown(d, faster)
+  local l = layer()
+  if type(l) == "table" and l.nav then
+    for _ = 1, math.abs(d) do l.nav(d > 0 and 1 or -1) end
+  elseif gsel then gen_by(gsel, d, faster)
+  else ps("touch a setting first, then up / down changes it") end
 end
 
 ---------------------------------------------------------------- keys
 function gen_nav(x)
-  if x == K_NAV_D or x == K_NAV_U then
-    local d = (x == K_NAV_U) and 1 or -1
-    local l = layer()
-    if type(l) == "table" and l.nav then l.nav(d)
-    elseif gsel then gen_set(gsel, page().get(gsel) + d)
-    else ps("touch a setting first, then up / down changes it") end
+  if x == K_NAV_D or x == K_NAV_U then gen_updown((x == K_NAV_U) and 1 or -1)
   else page().nav((x == K_NAV_R) and 1 or -1) end
 end
 

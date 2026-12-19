@@ -220,7 +220,7 @@ end
 link(80)
 check(CC[103] == 3 and sent[0] == 1 and sent[9] == 16 and sent[17] == 4, "the Tulip gets the page")
 check(sent[24] == 0x11, "and the pulses: " .. tostring(sent[24]))
-event_midi(0xBF, 53, 67); link(); check(eu(1).p[2] == 7 and sent[17] == 7, "knob 2 turns the pulses")
+event_midi(0xBF, 61, 67); link(); check(eu(1).p[2] == 7 and sent[17] == 7, "box 2 turns the pulses")
 event_midi(0xBF, 51, 14); link(); check(sent[0] == 4 and sent[16] == 64, "a tab from the Tulip")
 event_midi(0xBF, 51, 11); down(2, 1); link(); check(sent[13] == 2, "held step"); up(2, 1); press(2, 1)
 link(); check(sent[34] == 2, "forced step: " .. tostring(sent[34]))
