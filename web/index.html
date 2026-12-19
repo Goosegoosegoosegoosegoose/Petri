@@ -43,6 +43,23 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
   <button id="go" disabled>Loading…</button>
   <button id="duet" disabled>Play with Petri</button>
   <button id="empty" disabled>Start empty</button>
+  <button id="real" disabled aria-pressed="false">Use my real grid</button>
+</div>
+<style>
+#wire{flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
+#wire:not([hidden]){display:flex}
+#wire select{font:500 15px Geist,system-ui,sans-serif;min-height:44px;max-width:100%;border-radius:8px;border:1px solid var(--line);background:var(--key);color:var(--ink);padding:0 10px}
+#heard{flex:1 1 240px}
+.real main{max-width:none;padding:8px}
+.real .play,.real #xl,.real section,.real #go,.real #duet,.real #empty{display:none!important}
+.real .rig{display:block}
+.real .case{width:min(100%,calc((100dvh - 150px)*1024/600));margin:0 auto}
+.real h1{font-size:20px}.real .top{margin-bottom:8px}
+</style>
+<div id="wire" hidden>
+  <label>Grid <select id="port"></select></label>
+  <button id="test" aria-pressed="false">Test sounds</button>
+  <span id="heard" aria-live="polite"></span>
 </div>
 <div class="rig">
 <div class="case"><canvas id="screen" width="1024" height="600" tabindex="0" aria-label="The Tulip's screen. Tap a box to change a setting."></canvas></div>
@@ -330,8 +347,10 @@ function xlState(cc, v) {
 
 /* ---------- the MIDI cable between the grid and the Tulip ---------- */
 const toTulip = [], toGrid = [], metros = [];
+const wire = { on: false, midi: null, in: null, out: null, sound: false, seen: 0 };   // the real grid
 const PG = window.PG = {
   tx(a, b, c) {
+    if (wire.on) return;           // the real grid is playing, not this one
     const s = a & 0xF0, ch = (a & 15) + 1;
     if (a >= 0xF8) return;
     if (s === 0x90) noteOn(ch, b, c); else if (s === 0x80) noteOff(ch, b);
@@ -444,7 +463,11 @@ window.TU = {
   clear(c) { g2.fillStyle = COL[c]; g2.fillRect(0, 0, 1024, 600); },
   ms() { return performance.now() | 0; },
   sound(a, n, v) { if (v) noteOn((a & 15) + 1, n, v); else noteOff((a & 15) + 1, n); },
-  send(a, b, c) { toGrid.push([a, b, c]); },
+  send(a, b, c) {
+    if (!wire.on) { toGrid.push([a, b, c]); return true; }
+    if (!wire.out || wire.out.state === "disconnected") return false;
+    try { wire.out.send([a, b, c]); return true; } catch (e) { return false; }
+  },
   tx() { return touchAt[0]; }, ty() { return touchAt[1]; },
 };
 const PY = `
@@ -487,6 +510,17 @@ m.config.get_synth = lambda channel: Synth()
 sys.modules['midi'] = m
 sys.path.insert(0, '/petri')
 import petri
+petri.WAITING[False] = ("Can't see the grid", ("1. Plug the grid into the iPad's or computer's USB hub.",
+    "2. Pick it in the Grid list above this screen."))
+petri.WAITING[True] = ("The grid is connected, but Petri doesn't answer", ("1. Is the grid's bottom row lit? If not, start Petri on it.",
+    "2. If it's lit, upload the newest p_link.lua to the grid."))
+def fresh_link():               # another grid: forget what the last one said
+    petri.linked, petri.usb, petri.new_grid = False, None, True
+    petri.st.clear()
+    petri.notes.clear()
+    petri.filling = None
+    petri.last_hello = -10000
+    petri.dirty.add("all")
 class Screen:
     app_dir = '/petri'
     def present(self): t.defer(self.activate_callback, self, 10)
@@ -515,7 +549,7 @@ async function boot() {
   let last = 0;
   setInterval(() => {
     const t = performance.now();
-    call("PUMP");
+    if (!wire.on) call("PUMP");
     while (toGrid.length) call("event_midi", ...toGrid.shift());
     if (py) { while (toTulip.length) py.midi_in(...toTulip.shift()); if (t - last > 25) { last = t; py.pump(); } }
     else toTulip.length = 0;
@@ -528,8 +562,10 @@ async function boot() {
   for (const f of list) if (f.file.endsWith(".py")) mp.FS.writeFile("/petri/" + f.file, f.text);
   mp.runPython(PY);
   const G = mp.globals;
-  py = { midi_in: G.get("midi_in"), pump: G.get("pump"), touched: G.get("touched"), wheel: G.get("wheel"), jack: G.get("jack") };
+  py = { midi_in: G.get("midi_in"), pump: G.get("pump"), touched: G.get("touched"), wheel: G.get("wheel"), jack: G.get("jack"), fresh: G.get("fresh_link") };
   PG.say("Ready.");
+  $("real").disabled = false;
+  if (location.hash === "#grid") useGrid(true);
   $("duet").disabled = false;
 }
 const isPlaying = () => { lua.lua_getglobal(L, to_luastring("playing")); const p = lua.lua_toboolean(L, -1); lua.lua_pop(L, 1); return p; };
@@ -557,6 +593,57 @@ $("duet").onclick = () => {
 };
 setInterval(() => { if (!$("go").disabled) $("go").textContent = isPlaying() ? "Stop" : demo || !fresh ? "Play" : "Play the demo"; }, 200);
 
+/* ---------- the real grid, over Web MIDI ---------- */
+const GRIDS = /freepoet|grid|monome|iii|pico|rp2/i, MIXER = /launch control|lcxl/i;
+const heard = s => { $("heard").textContent = s; };
+function ports() {
+  const all = [...wire.midi.inputs.values()].filter(p => p.state !== "disconnected");
+  const last = (() => { try { return localStorage.getItem("petri-grid"); } catch (e) {} })();
+  const pick = (wire.in && all.find(p => p.id === wire.in.id)) || all.find(p => p.name === last) || all.find(p => GRIDS.test(p.name)) || null;
+  $("port").replaceChildren(new Option("Pick your grid", ""), ...all.map(p => new Option(p.name || p.id, p.id, false, p === pick)));
+  for (const p of all) if (MIXER.test(p.name) && p !== pick) p.onmidimessage = e => { if (wire.on && py && e.data.length === 3) py.jack(...e.data); };
+  connect(pick);
+}
+function connect(p) {
+  const out = p ? [...wire.midi.outputs.values()].find(o => o.name === p.name && o.state !== "disconnected") || null : null;
+  if (wire.in === p && wire.out === out && p) return;
+  if (wire.in) wire.in.onmidimessage = null;
+  wire.in = p; wire.out = out; wire.seen = 0; toTulip.length = 0; for (const k of voices.keys()) noteOff(k >> 7, k & 127); py.fresh();
+  if (!p) { heard("No grid picked yet."); return; }
+  heard(out ? "Waiting for " + p.name + "…" : p.name + " only sends. Petri can't talk back to it.");
+  p.onmidimessage = e => {
+    const [a, b, c] = e.data;
+    if (a >= 0xF0 || e.data.length < 3) return;
+    if (!wire.seen++) heard("Hearing " + p.name + ".");
+    if (wire.sound && a < 0xA0 && b && (a & 15) < 8) (a & 0xF0) === 0x90 && c ? noteOn((a & 15) + 1, b, c) : noteOff((a & 15) + 1, b);
+    if (toTulip.length < 4000) toTulip.push([a, b, c]);
+  };
+}
+async function useGrid(on) {
+  if (on && !wire.midi) {
+    if (!navigator.requestMIDIAccess) { PG.say("This browser can't talk to MIDI gear. On an iPad, open this page in the free app MIDIWeb. On a computer, use Chrome or Edge."); return; }
+    try { wire.midi = await navigator.requestMIDIAccess(); } catch (e) { PG.say("The browser didn't allow MIDI. Allow it, then press the button again."); return; }
+    wire.midi.onstatechange = () => wire.on && ports();
+  }
+  if (on) { if (isPlaying()) call("event_grid", 16, 8, 1); run("for t = 1, NT do note_off_all(t) end", "quiet"); }
+  wire.on = on; toGrid.length = toTulip.length = 0;
+  document.documentElement.classList.toggle("real", on);
+  $("wire").hidden = !on; $("real").setAttribute("aria-pressed", on); $("real").textContent = on ? "Back to the pretend grid" : "Use my real grid";
+  if (on) ports();
+  else { if (wire.in) wire.in.onmidimessage = null; wire.in = wire.out = null; py.fresh(); run("link_on = false; link_dirty = true", "relink"); }
+}
+$("real").onclick = () => useGrid(!wire.on);
+$("port").onchange = () => {
+  const p = wire.midi.inputs.get($("port").value) || null;
+  try { if (p) localStorage.setItem("petri-grid", p.name); } catch (e) {}
+  connect(p);
+};
+$("test").onclick = () => {
+  wire.sound = !wire.sound; $("test").setAttribute("aria-pressed", wire.sound);
+  if (wire.sound) audio(); else for (const k of voices.keys()) noteOff(k >> 7, k & 127);
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});   // works offline
+
 const down = new Map();          // pointer -> pad
 function press(el, z) { el.classList.toggle("on", !!z); call("event_grid", +el.dataset.x, +el.dataset.y, z); }
 gridEl.addEventListener("pointerdown", e => {
@@ -575,9 +662,9 @@ gridEl.addEventListener("keydown", e => {
   if (e.key === " " || e.key === "Enter") { e.preventDefault(); audio(); press(el, 1); press(el, 0); }
 });
 /* the computer's arrow keys press the grid's arrows, P plays */
-const KEYS = {ArrowLeft: 10, ArrowRight: 11, ArrowDown: 12, ArrowUp: 13, p: 16};
+const KEYS = {ArrowLeft: 12, ArrowRight: 13, ArrowDown: 14, ArrowUp: 15, p: 16};
 addEventListener("keydown", e => {
-  const x = KEYS[e.key]; if (!x || $("go").disabled || e.ctrlKey || e.metaKey || e.altKey) return;
+  const x = KEYS[e.key]; if (!x || wire.on || $("go").disabled || e.ctrlKey || e.metaKey || e.altKey) return;
   e.preventDefault(); audio(); const el = pads[800 + x]; press(el, 1); setTimeout(() => el.classList.remove("on"), 120); call("event_grid", x, 8, 0);
 });
 /* on the Response page, A to K are the white keys of a keyboard on the Tulip's MIDI IN, W to U the black ones */
