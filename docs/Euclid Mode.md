@@ -19,7 +19,7 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 2. **Fine-tune it:** up / down changes the last setting you touched by 1.
 3. **Settings that can go below 0:** key 8 is 0.
 4. **More settings:** press the open tab again. The tab blinks white.
-5. **With the Tulip:** the 8 boxes at the bottom of the screen are the tab's 8 settings: tap them, or turn the Launch Control XL 3's bottom knobs. The small knobs keep their own jobs: 7 changes the tab, 8 the last setting you touched. Tap the TRACK box to change pages.
+5. **With the Tulip:** the 8 boxes at the bottom of the screen are the tab's 8 settings: tap them, or turn the Launch Control XL 3's bottom knobs. The small knobs keep their own jobs: 7 changes the tab, 8 the last setting you touched. Tap BIBLION, EUCLID or TAXIS at the top to change pages.
 
 ## The steps (rows 1–2)
 

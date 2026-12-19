@@ -11,7 +11,7 @@ The Tulip works out the answers and the grid plays them, so it needs both. One t
 ## Start
 
 1. Choose the track that should answer.
-2. Open the SET page (press the bright page key again), then press key 13 in row 7 (magenta) twice. On the Tulip: turn knob 6, or tap the track's name until RESPONSE shows.
+2. Open the SET page (press the bright page key again), then press key 13 in row 7 (magenta) twice. On the Tulip: turn knob 6.
 3. Press play. Petri only listens while it's playing.
 4. When row 1 is cyan, it's your turn: play in rows 2 to 6, then stop.
 5. Petri answers on the next bar, and row 1 turns magenta.
