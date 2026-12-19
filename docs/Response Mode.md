@@ -31,7 +31,7 @@ Your notes sound on the answering track's instrument. To play a different one, s
 |---|---|
 | Row 1 | Whose turn: cyan = yours, magenta = Petri's, both = together, green and blinking = press play first. The bright key is the beat |
 | Rows 2–6 | A keyboard with only the notes of the scale. One key right is the next note, one row up is 3 notes higher. Brighter keys are the root. A drum track shows its six drums |
-| Row 7, key 1 | PLAY. Again: its 8 settings in rows 3–6. Once more: the other 4. Again: the keyboard |
+| Row 7, key 1 | PLAY: the keyboard. Press it again for the first 4 settings (rows 3–6), again for the other 4, and again for the keyboard |
 | Row 7, key 2 | MORE: the other settings |
 | Row 7, key 4 | NOW: answer right away, on the next beat |
 | Row 7, key 5 | AGAIN: the last answer once more |
