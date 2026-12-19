@@ -226,7 +226,7 @@ check(E.led[4] == (51, 46, 0) and E.led[5] == (46, 46, 46), "the TRACK light has
 turn(0, 5); check(g.BPM == 125 and petri.knob_value(0) == "125", "tempo knob")
 turn(0, -5); check(g.BPM == 120, "tempo knob back")
 turn(4, -1); check(g.cur == 2, "track knob"); turn(4, 1)
-turn(6, 2); check(g.view_step == 32 and petri.knob_value(6) == "3", "bar knob")
+turn(6, 2); check(g.view_step == 32 and petri.knob_value(6)[:2] == "3 ", "bar knob")
 turn(7, 3); check(g.view_deg == 17, "rows knob"); turn(7, -3)
 turn(1, 1); check(g.SCALE == 3 and petri.knob_value(1) == "dorian", "scale knob"); turn(1, -1)
 turn(2, 2); check(g.ROOT == 2 and petri.knob_value(2) == "D", "root knob"); turn(2, -2)
@@ -313,6 +313,25 @@ check(petri.S(103) == 0, "back on Biblion")
 
 # the touch screen
 def frame(i, push): return img.getpixel((i * 128 + 4, 432 + (130 if push else 60))) == rgb(255)
+# the clip: tap it, and the grid goes there
+L.execute("settings, overview, gpage = false, false, false; tracks[cur].len = 64; zoom_i = 1; view_step, view_deg = 0, 14; link_dirty = true; draw()"); run(1)
+def at(s, deg): return petri.RX + s * (896 // petri.clip_len()) + 3, petri.RY + (20 - (deg - petri.roll_rows())) * 14 + 7
+def view(): return g.view_step, g.view_deg
+check(view() == (0, 14), "starts at bar 1")
+tap(*at(37, 16)); run(0.5)
+check(view() == (32, 14), "a tap in bar 3: the grid goes there, the rows stay: %s %s" % view()); shot("roll_bar")
+tap(*at(5, 25)); run(0.5); check(view() == (0, 22), "a tap higher up: that row lands in the middle: %s %s" % view()); shot("roll_up")
+tap(*at(63, 16)); run(0.5); check(view() == (48, 13), "the last step, lower: %s %s" % view())
+for _ in range(6): tap(*at(63, petri.roll_rows())); run(0.4)
+check(view() == (48, 0), "all the way down stops at the bottom: %s %s" % view())
+for _ in range(12): tap(*at(0, petri.roll_rows() + 20)); run(0.4)
+top = view(); check(top[0] == 0 and top[1] > 40 and g.note_for(g.cur, top[1] + 6) is not None, "and at the top: %s %s" % top)
+L.execute("zoom_i = 2; view_deg = 14; clamp_view(); draw()"); run(0.5)
+tap(*at(40, 15)); run(0.5); check(view() == (32, 14), "zoomed out, the window is 32 steps: %s %s" % view())
+L.execute("zoom_i = 1; tracks[cur].len = 16; view_step = 0; draw()"); run(0.5)
+tap(*at(15, 15)); run(0.5); check(view() == (0, 14), "a short clip: nothing to do")
+n = len(petri.pushed); tap(900 + 100, 200); run(0.2); check(view() == (0, 14), "next to the clip: nothing")
+L.execute("tracks[cur].len = 64; link_dirty = true; draw()"); run(1)
 old = petri.S(100); touch_at[:] = [128 + 100, 480]; T.tcb(0); run(0.1)
 check(petri.S(100) == old + 1 and frame(1, 0), "a tap on SCALE + works, and shows a frame"); shot("tap")
 for _ in range(20): T.tcb(0); run(0.02)            # still holding

@@ -315,9 +315,9 @@ def draw_head():
         draw_key()
     if S(103) > 2:                     # EUC and Taxis use the rest themselves
         return
-    page = 16 * zoom()
-    field("BAR" if page == 16 else "PAGE", "%d / %d" % (S(109, 1), (clip_len() + page - 1) // page),
-          640, 110, col(NAV))
+    name, what = (("BIBLION", "piano roll"), ("SET", "settings"), ("TRACKS", "overview"))[S(103)]
+    text(name, 640, 44, WHITE, BIG)
+    text(what, 640, 74, WHITE, MID)
     if S(108):                         # a button: tap it to play or stop
         gfx.bg_triangle(790, 22, 790, 70, 832, 46, GREEN, 1)
     else:
@@ -514,7 +514,8 @@ def knob_value(i):
     if i == 5:
         return ("Biblion", "SET", "all", "EUC", "Taxis", "Response")[min(5, S(103))]
     if i == 6:
-        return str(S(109, 1))
+        page = 16 * zoom()
+        return "%d / %d" % (S(109, 1), (clip_len() + page - 1) // page)
     n = note_for(S(110, 14))
     return note_name(n) if n is not None else "-"
 
@@ -711,8 +712,25 @@ def tick(my_gen):
             redraw()
         gfx.run(DRAW_MS)
 
+def go_to(x, y):
+    """A tap on the clip: the grid (the blue frame) goes to that bar and those rows."""
+    w, length = RW // clip_len(), clip_len()
+    if not RX - 10 <= x < RX + length * w + 10:
+        return
+    s = max(0, min(length - 1, (x - RX) // w))
+    deg = roll_rows() + ROWS - 1 - (y - RY) // RH
+    bar = s // (16 * zoom()) - (S(109, 1) - 1)
+    rows = 0
+    if not 0 <= deg - S(110, 14) < 7:  # not on the grid yet: put it in the middle
+        rows = max(0, deg - 3) - S(110, 14)
+    for cc, d in ((54, bar), (55, rows)):
+        turned.pop(cc, None)
+        if d:
+            turn(cc, d)
+
 def touch(up):
-    """Tap a knob box: left half = down, right half = up, bottom = push."""
+    """Tap a knob box: left half = down, right half = up, bottom = push. Or tap
+    the clip: the grid moves there."""
     global touching, touched_at, tapped, untap, splash_end
     if up:
         touching = False
@@ -740,6 +758,9 @@ def touch(up):
         return
     if linked and S(103) > 2 and 92 <= y < 132 and 0 <= x < 1024:
         pushed.append(11 + x // KW)    # a tab
+        return
+    if linked and not S(103) and RY <= y < RY + ROWS * RH:
+        go_to(x, y)                    # the piano roll: move the grid there
         return
     if not linked or y < KY or not 0 <= x < 1024:
         return

@@ -88,6 +88,7 @@ Before you start: update the Tulip (`tulip.upgrade()`), upload all the grid file
 - [ ] Press play: the grey line follows the music.
 - [ ] Tap SET on the grid: the Tulip names every key.
 - [ ] Tap the right half of the TEMPO box on the Tulip: the BPM goes up.
+- [ ] Tap the notes on the Tulip (Biblion page): the blue frame, and so the grid, goes to that bar. Tap above or below the frame: the rows move too.
 
 ## 11. Tulip: knobs
 
