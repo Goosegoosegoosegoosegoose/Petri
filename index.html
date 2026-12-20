@@ -62,6 +62,8 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
 .app .top{display:none}.app .rig{order:1;flex:1;min-height:0;display:grid;place-items:center}
 .app .rig .case{width:min(100vw,calc((100dvh - 60px)*1024/600));padding:0;border-radius:0}.app #screen{border-radius:0}
 .app #wire,.app #wire[hidden]{display:flex;order:2;margin:0;padding:6px 12px;flex-wrap:nowrap}
+/* the AUv3 plugin: the host does the wiring */
+.plugin #wire{display:none!important}.plugin .rig .case{width:min(100vw,calc(100dvh*1024/600))}
 </style>
 <div id="wire" hidden>
   <label>Grid <select id="port"></select></label>
@@ -352,6 +354,7 @@ function xlState(cc, v) {
   else if (cc === 119) xlBtn.mute[7].classList.toggle("lit", !!(v & 1));
 }
 
+const APP = document.documentElement.classList.contains("app");   // ipad.html, and the iPad app
 /* ---------- the MIDI cable between the grid and the Tulip ---------- */
 const toTulip = [], toGrid = [], metros = [];
 const wire = { on: false, midi: null, in: null, out: null, sound: false, seen: 0 };   // the real grid
@@ -475,6 +478,7 @@ window.TU = {
     if (!wire.out || wire.out.state === "disconnected") return false;
     try { wire.out.send([a, b, c]); return true; } catch (e) { return false; }
   },
+  app() { return APP; }, plugin() { return document.documentElement.classList.contains("plugin"); },
   tx() { return touchAt[0]; }, ty() { return touchAt[1]; },
 };
 const PY = `
@@ -521,6 +525,15 @@ petri.WAITING[False] = ("Can't see the grid", ("1. Plug the grid into the iPad's
     "2. Pick it in the Grid list above this screen."))
 petri.WAITING[True] = ("The grid is connected, but Petri doesn't answer", ("1. Is the grid's bottom row lit? If not, start Petri on it.",
     "2. If it's lit, upload the newest p_link.lua to the grid."))
+if TU.app():                  # the iPad: there's no Tulip
+    petri.TRACK_NAMES[:] = ["MIDI channel %d" % (i + 1) for i in range(8)]
+    petri.status = lambda: ""
+    petri.WAITING[False] = ("Can't see the grid", ("1. Plug the grid into the iPad.", "2. Pick it in the Grid list at the bottom."))
+    petri.WAITING[True] = ("Waiting for the grid", ("1. Is the grid's bottom row lit? If not, unplug it and plug it back in.",
+        "2. Is the right one picked in the Grid list at the bottom?"))
+if TU.plugin():
+    petri.WAITING[True] = ("Waiting for the grid", ("1. In the host, send the grid's MIDI to Petri.",
+        "2. Send Petri's output called Grid back to the grid."))
 def fresh_link():               # another grid: forget what the last one said
     petri.linked, petri.usb, petri.new_grid = False, None, True
     petri.st.clear()
@@ -602,7 +615,6 @@ setInterval(() => { if (!$("go").disabled) $("go").textContent = isPlaying() ? "
 
 /* ---------- the real grid, over Web MIDI ---------- */
 const GRIDS = /freepoet|grid|monome|iii|pico|rp2/i, MIXER = /launch control|lcxl/i;
-const APP = document.documentElement.classList.contains("app");   // ipad.html
 if (APP) {
   const say = PG.say; PG.say = s => { say(s); if (!wire.seen) heard(s); };
   const awake = () => { if (document.visibilityState === "visible" && navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); };
@@ -647,6 +659,7 @@ async function useGrid(on) {
   if (on) ports();
   else { if (wire.in) wire.in.onmidimessage = null; wire.in = wire.out = null; py.fresh(); run("link_on = false; link_dirty = true", "relink"); }
 }
+window.petriAgain = () => { if (py) py.fresh(); };
 $("real").onclick = () => useGrid(!wire.on);
 $("port").onchange = () => {
   const p = wire.midi.inputs.get($("port").value) || null;
