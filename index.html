@@ -55,6 +55,13 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
 .real .rig{display:block}
 .real .case{width:min(100%,calc((100dvh - 150px)*1024/600));margin:0 auto}
 .real h1{font-size:20px}.real .top{margin-bottom:8px}
+/* ipad.html: only Petri's screen, as big as it goes, and one line under it */
+.app{--bg:#000;--ink:#f0eeea;--soft:#d6d1c8;--key:#2c2a28;--line:#57534d;color-scheme:dark}
+.app body{height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app main{height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+.app .top{display:none}.app .rig{order:1;flex:1;min-height:0;display:grid;place-items:center}
+.app .rig .case{width:min(100vw,calc((100dvh - 60px)*1024/600));padding:0;border-radius:0}.app #screen{border-radius:0}
+.app #wire,.app #wire[hidden]{display:flex;order:2;margin:0;padding:6px 12px;flex-wrap:nowrap}
 </style>
 <div id="wire" hidden>
   <label>Grid <select id="port"></select></label>
@@ -565,7 +572,7 @@ async function boot() {
   py = { midi_in: G.get("midi_in"), pump: G.get("pump"), touched: G.get("touched"), wheel: G.get("wheel"), jack: G.get("jack"), fresh: G.get("fresh_link") };
   PG.say("Ready.");
   $("real").disabled = false;
-  if (location.hash === "#grid") useGrid(true);
+  if (APP || location.hash === "#grid") useGrid(true);
   $("duet").disabled = false;
 }
 const isPlaying = () => { lua.lua_getglobal(L, to_luastring("playing")); const p = lua.lua_toboolean(L, -1); lua.lua_pop(L, 1); return p; };
@@ -595,6 +602,14 @@ setInterval(() => { if (!$("go").disabled) $("go").textContent = isPlaying() ? "
 
 /* ---------- the real grid, over Web MIDI ---------- */
 const GRIDS = /freepoet|grid|monome|iii|pico|rp2/i, MIXER = /launch control|lcxl/i;
+const APP = document.documentElement.classList.contains("app");   // ipad.html
+if (APP) {
+  const say = PG.say; PG.say = s => { say(s); if (!wire.seen) heard(s); };
+  const awake = () => { if (document.visibilityState === "visible" && navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); };
+  addEventListener("visibilitychange", awake); addEventListener("pointerup", awake, { once: true }); awake();
+  addEventListener("pointerup", () => { if (py && !wire.on) useGrid(true); });   // MIDI wasn't allowed at first
+  $("heard").textContent = "Loading…";
+}
 const heard = s => { $("heard").textContent = s; };
 function ports() {
   const all = [...wire.midi.inputs.values()].filter(p => p.state !== "disconnected");

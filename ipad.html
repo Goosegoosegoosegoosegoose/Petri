@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en" class="app real" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Petri</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfddd8,#1b1a19);--ink:light-dark(#161514,#f0eeea);--soft:light-dark(#55524d,#b3aea6);--case:light-dark(#2a2927,#0d0d0c);--key:light-dark(#fbfaf8,#2c2a28);--line:light-dark(#b9b5ad,#45423e);--go:light-dark(#00703a,#3ddc84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:0 auto;padding:14px 16px 48px}
+h1{font-size:30px;line-height:1.05;font-weight:600;margin:0}h2{font-size:24px;line-height:1.15;font-weight:600;margin:40px 0 8px}h3{font-size:17px;margin:20px 0 4px}
+p{margin:6px 0 10px;max-width:68ch}
+button{font:500 15px Geist,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--key);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #2f80ff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.top h1{flex:1 1 220px}
+#go{background:var(--go);color:light-dark(#fff,#06170d);border-color:transparent;min-width:130px}
+.case{background:var(--case);border-radius:14px;padding:10px}
+#screen{display:block;width:100%;aspect-ratio:1024/600;background:#000;border-radius:6px;touch-action:none;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#said{flex:1 1 200px;align-self:center;font-size:15px;color:var(--soft)}
+#grid{display:grid;grid-template-columns:repeat(var(--n,16),minmax(0,1fr));gap:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad{position:relative;aspect-ratio:1;border-radius:14%;border:1px solid #3a3835;background:#171615;cursor:pointer;overflow:hidden;padding:0;min-height:0;display:grid;place-items:center}
+.pad b{position:absolute;inset:0;display:grid;place-items:center;font:600 13px/1 Geist,system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;pointer-events:none;overflow:visible}
+.pad.on{outline:3px solid #fff;outline-offset:-3px}
+.half .l,.other .r{display:none}
+@media(min-width:1000px) and (orientation:landscape){main{max-width:1900px}.rig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:end}.play{display:flex;flex-direction:column}.bar{margin:0 0 10px}section{max-width:1240px;margin:0 auto}}
+#grid.tight .pad b{font-size:11px}#grid.tiny .pad b{display:none}#grid.tiny{gap:3px}
+</style>
+<div class="top">
+  <h1>Petri in the browser</h1>
+  <button id="go" disabled>Loading…</button>
+  <button id="duet" disabled>Play with Petri</button>
+  <button id="empty" disabled>Start empty</button>
+  <button id="real" disabled aria-pressed="false">Use my real grid</button>
+</div>
+<style>
+#wire{flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
+#wire:not([hidden]){display:flex}
+#wire select{font:500 15px Geist,system-ui,sans-serif;min-height:44px;max-width:100%;border-radius:8px;border:1px solid var(--line);background:var(--key);color:var(--ink);padding:0 10px}
+#heard{flex:1 1 240px}
+.real main{max-width:none;padding:8px}
+.real .play,.real #xl,.real section,.real #go,.real #duet,.real #empty{display:none!important}
+.real .rig{display:block}
+.real .case{width:min(100%,calc((100dvh - 150px)*1024/600));margin:0 auto}
+.real h1{font-size:20px}.real .top{margin-bottom:8px}
+/* ipad.html: only Petri's screen, as big as it goes, and one line under it */
+.app{--bg:#000;--ink:#f0eeea;--soft:#d6d1c8;--key:#2c2a28;--line:#57534d;color-scheme:dark}
+.app body{height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app main{height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+.app .top{display:none}.app .rig{order:1;flex:1;min-height:0;display:grid;place-items:center}
+.app .rig .case{width:min(100vw,calc((100dvh - 60px)*1024/600));padding:0;border-radius:0}.app #screen{border-radius:0}
+.app #wire,.app #wire[hidden]{display:flex;order:2;margin:0;padding:6px 12px;flex-wrap:nowrap}
+</style>
+<div id="wire" hidden>
+  <label>Grid <select id="port"></select></label>
+  <button id="test" aria-pressed="false">Test sounds</button>
+  <span id="heard" aria-live="polite"></span>
+</div>
+<div class="rig">
+<div class="case"><canvas id="screen" width="1024" height="600" tabindex="0" aria-label="The Tulip's screen. Tap a box to change a setting."></canvas></div>
+<div class="play">
+<div class="bar">
+  <button id="hold" aria-pressed="false">Hold a pad</button>
+  <button id="all" aria-pressed="true">All 16 columns</button>
+  <button id="left" aria-pressed="false">1 to 8</button>
+  <button id="right" aria-pressed="false">9 to 16</button>
+  <span id="said" aria-live="polite">Loading the grid's and the Tulip's code…</span>
+</div>
+<div class="case"><div id="grid" role="group" aria-label="The grid's 128 pads"></div></div>
+</div>
+</div>
+
+<style>
+#xl{margin-top:16px}
+.xlhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;color:#f0eeea}
+.xlhead h2{font-size:17px;margin:0;flex:1 1 180px}
+.xlhead button,.xlrow button{background:#2c2a28;color:#f0eeea;border-color:#57534d}
+.xlhead button[aria-pressed=true]{background:#f0eeea;color:#161514}
+.xlrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:0 0 8px;align-items:center}
+.xlrow>span{grid-column:1/-1;font-size:13px;line-height:1.2;color:#c9c5bd}
+.knob,.fader{touch-action:none;cursor:ns-resize;justify-self:center;position:relative}
+.knob{width:min(100%,46px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 225deg,var(--c) calc(var(--v)*270deg),#45423e 0 270deg,#0000 0)}
+.knob::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#2c2a28}
+.knob::after{content:"";position:absolute;left:calc(50% - 1.5px);top:7px;width:3px;height:30%;border-radius:2px;background:#f0eeea;transform-origin:50% calc(166.7% - 11.7px);transform:rotate(calc(var(--v)*270deg - 135deg))}
+.knob.free::after{transform:rotate(calc(var(--v)*360deg))}.knob.free{background:#8ea3c9}
+.fader{width:44px;max-width:100%;height:130px}
+.fader::before{content:"";position:absolute;left:calc(50% - 3px);top:0;bottom:0;width:6px;border-radius:3px;background:linear-gradient(to top,var(--c) calc(11px + var(--v)*(100% - 22px)),#45423e 0)}
+.fader::after{content:"";box-sizing:border-box;position:absolute;left:4px;right:4px;height:22px;bottom:calc(var(--v)*(100% - 22px));border-radius:4px;background:#f0eeea;border-block:8px solid #bdb9b1;box-shadow:0 1px 3px #000a}
+.knob:focus-visible,.fader:focus-visible{outline:3px solid #2f80ff;outline-offset:3px}
+.xlrow button{padding:0;min-width:0;width:100%}
+.xlrow button.lit{background:var(--c);color:var(--i);border-color:var(--c)}
+@media(min-width:700px){.xlrow{grid-template-columns:110px repeat(8,minmax(0,1fr))}.xlrow>span{grid-column:auto}}
+</style>
+<div class="case" id="xl">
+  <div class="xlhead">
+    <h2>Launch Control XL 3</h2>
+    <button data-cc="103" aria-label="Track left">Track ◀</button><button data-cc="102" aria-label="Track right">▶</button>
+    <button data-cc="106" aria-label="Page up">Page ▲</button><button data-cc="107" aria-label="Page down">▼</button>
+    <button data-cc="116">Play</button>
+    <button id="rel" aria-pressed="false">Bottom knobs turn the screen's boxes</button>
+  </div>
+  <div id="xlrows"></div>
+</div>
+
+<section>
+<h2>Try this</h2>
+<style>
+ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 36px}
+</style>
+<p>This runs the same code as the real grid and Tulip. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same, the arrow keys press the grid's arrows and P plays. An arrow that's dim has nothing to do right now.</p>
+<p><strong>Four engines</strong> can play a track, one at a time: Biblion (you write the notes), EUC (it spreads them evenly), Taxis (chords, drums, random notes) and Response (it answers you). In row 8, BIB, EUC and TAX open their pages. Press the bright one again for the SET page, then pick an engine with the last four pads in row 7.</p>
+<div class="cols">
+<div>
+<h3>Response: play with Petri</h3>
+<ol>
+<li>Press <strong>Play with Petri</strong>. A quiet beat starts, and row 1 turns cyan: it's your turn.</li>
+<li>Play a few notes in rows 2 to 6, then stop. On a computer, the keys A to K play too.</li>
+<li>Petri answers on the next bar, in magenta.</li>
+<li>On the Tulip's screen, tap the right half of STYLE for echo, canon and counter.</li>
+<li>In canon and counter, Petri plays while you play.</li>
+<li>PRT in row 7 keeps your call and the answer in Biblion.</li>
+</ol>
+</div>
+<div>
+<h3>EUC, the Torso T-1 page</h3>
+<ol>
+<li>Press <strong>Play the demo</strong>, then track 2 (orange). Its Euclid page opens.</li>
+<li>Press a key in row 4, PULSES, to change how many steps play.</li>
+<li>Row 5, ROTATE, moves them along.</li>
+<li>Press REP in row 7, then key 4 in row 3: every pulse now repeats.</li>
+<li>Press PIT and change which notes it plays.</li>
+<li>Tap a step in row 1 to force it on or off.</li>
+</ol>
+</div>
+<div>
+<h3>Taxis, the OXI One page</h3>
+<ol>
+<li>Press track 1 (red), then CHD in row 7. Row 1 picks a chord, row 3 its root.</li>
+<li>Track 2 follows those chords. That's the purple key 9 in row 7 (FOL).</li>
+<li>Press track 6 (blue): drum lanes. Tap steps in rows 1 to 6.</li>
+<li>Press track 3 (yellow): random notes. RND in row 7 makes a new loop.</li>
+<li>Press track 1, then ARP, and key 2 in row 3.</li>
+<li>PRT in row 7 writes what's playing into Biblion, the page where you write notes yourself.</li>
+</ol>
+</div>
+<div>
+<h3>The Launch Control XL 3</h3>
+<ol>
+<li>While the demo plays, pull track 6's fader down slowly. The drums thin out, and the first beat goes last.</li>
+<li>Turn up its REPEAT for a fill, then turn it back to the left.</li>
+<li>Turn up SWING or SHORTEN on track 2. All the way left is off.</li>
+<li>Press a button in the bottom row to mute a track, and again to bring it back.</li>
+<li>Press <strong>Bottom knobs turn the screen's boxes</strong>. Now those knobs change the tab that's open.</li>
+</ol>
+<p>The faders and knobs only change what plays, not your notes. With step 5 on, the bottom knobs do change the open tab's settings.</p>
+</div>
+</div>
+</section>
+
+<section>
+<style>
+.map{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 14px}
+.map th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0}
+.map td{border-bottom:1px solid var(--line);padding:7px 10px 7px 0;vertical-align:top}
+.map td:first-child{white-space:nowrap;font-weight:600}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;border:1px solid #0006}
+</style>
+<h2>EUC and Taxis have the same layout</h2>
+<table class="map"><thead><tr><th>Rows</th><th>What they do</th></tr></thead><tbody>
+<tr><td>1 and 2</td><td>What's playing: steps, chords or lanes</td></tr>
+<tr><td>3 to 6</td><td>Four settings, one per row. The bright key is the value</td></tr>
+<tr><td>7</td><td>Keys 1 to 8 open a tab. Press the open tab again for its other settings. Key 9: follow the chords (FOL). Keys 10 to 13: try it while held (TMP), new random (RND), print to Biblion (PRT), clear, twice (CLR). Keys 14 to 16 choose the track's engine: Biblion (BIB), EUC or Taxis (TAX)</td></tr>
+<tr><td>8</td><td>Tracks, pages (BIB = Biblion, EUC, TAX = Taxis), arrows, play. Press the bright page key again for the SET page. Up and down change the last setting by 1</td></tr>
+</tbody></table>
+<div class="cols">
+<div><h3>EUC tabs</h3><table class="map"><tbody id="eumap"></tbody></table></div>
+<div><h3>Taxis tabs</h3><table class="map"><tbody id="taxmap"></tbody></table></div>
+</div>
+</section>
+</main>
+<script src="lib/fengari-web.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+let py = null;                   // the Tulip's Python, once it's loaded
+const TABS = {
+  eu: [["SHP","Shape","#00dcff","steps, pulses, rotate, note length; loop length, retrigger"],
+    ["REP","Repeat","#ff6e00","repeats after each pulse, their speed, pace and volume"],
+    ["GRV","Groove","#96ff00","velocity, accent, groove, note length; swing, delay, chance"],
+    ["PIT","Pitch","#aa28ff","the notes to use; transpose, harmony, scale, root"],
+    ["VOI","Voice","#ff00c8","voicing, style, range, phrase; phrase time"],
+    ["RAN","Random","#ff1e3c","how much each setting wanders"],
+    ["CYC","Cycles","#ffb400","different settings each time around"],
+    ["PAT","Pattern","#1e5aff","save, load and chain 16 patterns"]],
+  tax: [["TRG","Trigs","#00dcff","chance, repeats, when, velocity, late: for single steps of Biblion"],
+    ["CHD","Chord","#aa3cff","up to 16 chords: root, type, inversion, length"],
+    ["MUL","Multi","#ff7800","8 drum lanes, each with its own length and speed"],
+    ["STO","Stoch","#ff0082","random notes, with a chance for each note of the scale"],
+    ["MTX","Matrix","#0050ff","8 lanes that run on their own: trig, note, velocity and more"],
+    ["ARP","Arp","#aaff00","arpeggiator for whatever the track plays"],
+    ["LFO","LFO","#ffd200","moves a control change by itself"],
+    ["SNG","Song","#00ff6e","16 slots, each a pattern and a number of bars"]],
+  rsp: [["PLY"],["MOR"],[""],["NOW"],["AGN"],["HSH"],[""],[""]]};
+for (const [id, k] of [["eumap","eu"],["taxmap","tax"]])
+  $(id).innerHTML = TABS[k].map(t => `<tr><td><span class="dot" style="background:${t[2]}"></span>${t[1]}</td><td>${t[3]}</td></tr>`).join("");
+
+/* ---------- the pads ---------- */
+const pads = [], latched = new Set();
+let holdNext = false;
+const gridEl = $("grid");
+for (let y = 1; y <= 8; y++) for (let x = 1; x <= 16; x++) {
+  const b = document.createElement("button");
+  b.className = "pad " + (x <= 8 ? "l" : "r");
+  b.dataset.x = x; b.dataset.y = y;
+  b.setAttribute("aria-label", `Row ${y}, key ${x}`);
+  b.append(document.createElement("b"));
+  gridEl.append(b); pads[y * 100 + x] = b;
+}
+const label = (x, y, s) => { const t = pads[y * 100 + x].firstChild; if (t.textContent !== s) t.textContent = s; };
+const BAR8 = {9:"BIB",10:"EUC",11:"TAX",12:"◀",13:"▶",14:"▼",15:"▲",16:"▶❚❚"};
+for (let x = 1; x <= 16; x++) label(x, 8, BAR8[x] || String(x));
+const TOOLS = {10:"TMP",11:"RND",12:"PRT",13:"CLR",9:"FOL",14:"BIB",15:"EUC",16:"TAX"};
+let labelPage = null;
+function labels(p) {
+  if (p === labelPage) return;
+  labelPage = p;
+  for (let x = 1; x <= 16; x++) label(x, 8, p === "ov" ? "" : BAR8[x] || String(x));   // the overview has no toolbar
+  if (p === "ov") p = null;
+  if (p === "set") { for (let x = 1; x <= 16; x++) label(x, 7, x === 13 ? "RSP" : x > 13 ? TOOLS[x] : ""); return; }
+  for (let x = 1; x <= 16; x++) label(x, 7, p ? (x <= 8 ? TABS[p][x - 1][0] : TOOLS[x] || "") : "");
+}
+function view(v) {
+  gridEl.className = v === "left" ? "other" : v === "right" ? "half" : gridEl.clientWidth < 440 ? "tiny" : gridEl.clientWidth < 720 ? "tight" : "";
+  gridEl.style.setProperty("--n", v === "all" ? 16 : 8);
+  for (const i of ["all","left","right"]) $(i).setAttribute("aria-pressed", i === v);
+}
+for (const i of ["all","left","right"]) $(i).onclick = () => view(i);
+addEventListener("resize", () => $("all").getAttribute("aria-pressed") === "true" && view("all"));
+view(gridEl.clientWidth < 440 ? "left" : "all");
+
+/* ---------- sound: simple stand-ins for the synths ---------- */
+let ac, out, filters = {};
+const voices = new Map();
+function audio() {
+  if (ac) { ac.resume(); return; }
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const comp = ac.createDynamicsCompressor();
+  out = ac.createGain(); out.gain.value = .5; out.connect(comp); comp.connect(ac.destination);
+}
+const WAVE = {1:["sawtooth",.1,1800],2:["square",.12,900],3:["triangle",.25,5000],4:["sawtooth",.1,1400],5:["sine",.25,6000],7:["square",.08,2000],8:["triangle",.2,4000]};
+function chan(ch) {
+  if (!filters[ch]) {
+    const f = filters[ch] = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = (WAVE[ch] || WAVE[1])[2]; f.Q.value = 3; f.connect(out);
+  }
+  return filters[ch];
+}
+let noise;
+function drum(n, v) {
+  const t = ac.currentTime, g = ac.createGain(); g.connect(out);
+  const env = (a, d) => { g.gain.setValueAtTime(a * v / 127, t); g.gain.exponentialRampToValueAtTime(.001, t + d); };
+  if (n === 36 || n === 40 || n < 36) {
+    const o = ac.createOscillator(), hi = n === 36 ? 150 : 240; o.frequency.setValueAtTime(hi, t); o.frequency.exponentialRampToValueAtTime(hi / 3, t + .12);
+    env(1, .3); o.connect(g); o.start(t); o.stop(t + .32); return;
+  }
+  if (!noise) { noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise;
+  f.type = n === 37 || n === 39 ? "bandpass" : "highpass"; f.frequency.value = n === 37 ? 1800 : n === 39 ? 1200 : 7500;
+  const d = n === 37 ? .18 : n === 39 ? .12 : n === 41 ? .6 : .05;
+  env(n === 37 || n === 39 ? .8 : .35, d); s.connect(f); f.connect(g); s.start(t); s.stop(t + d + .02);
+}
+function noteOn(ch, n, v) {
+  if (!ac) return;
+  if (ch === 6) return drum(n, v);
+  noteOff(ch, n);
+  const w = WAVE[ch] || WAVE[1], o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = w[0]; o.frequency.value = 440 * 2 ** ((n - 69) / 12);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(w[1] * v / 100, t + .006); g.gain.setTargetAtTime(w[1] * v / 180, t + .01, .15);
+  o.connect(g); g.connect(chan(ch)); o.start(t); voices.set(ch * 128 + n, [o, g]);
+}
+function noteOff(ch, n) {
+  const k = ch * 128 + n, v = voices.get(k);
+  if (!v) return;
+  voices.delete(k); const t = ac.currentTime;
+  v[1].gain.cancelScheduledValues(t); v[1].gain.setTargetAtTime(0, t, .05); v[0].stop(t + .4);
+}
+
+/* ---------- the Launch Control XL 3: sends the same messages as the real one ---------- */
+const TRK = [["#ff2a2a","#fff"],["#ff6e00","#161514"],["#ffe600","#161514"],["#00ff28","#161514"],["#00e6ff","#161514"],["#3c64ff","#fff"],["#a83cff","#fff"],["#ff2d9b","#161514"]];
+const xlSend = (cc, v) => { audio(); if (py) py.jack(0xBF, cc, v); };
+const xlBtn = {track: [], mute: []};
+let free = false;
+function control(cls, name, t, cc, start) {
+  const el = document.createElement("div");
+  let v = start, shown = start, from = null;
+  el.className = cls; el.tabIndex = 0; el.setAttribute("role", "slider");
+  el.setAttribute("aria-label", `${name}, track ${t + 1}`); el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", 127);
+  el.style.setProperty("--c", TRK[t][0]);
+  const draw = () => { el.style.setProperty("--v", shown / 127); el.setAttribute("aria-valuenow", Math.round(v)); };
+  const loose = () => free && cc >= 29;
+  const move = d => {                // d in steps
+    if (loose()) { const n = Math.trunc(d); if (!n) return 0; shown += n; for (let k = Math.abs(n); k > 0; k -= 4) xlSend(cc + 24, 64 + Math.sign(n) * Math.min(4, k)); draw(); return n; }
+    const was = Math.round(v); v = Math.max(0, Math.min(127, v + d)); shown = v; if (Math.round(v) !== was) xlSend(cc, Math.round(v)); draw(); return d;
+  };
+  el.addEventListener("pointerdown", e => { e.preventDefault(); el.focus({preventScroll: true}); el.setPointerCapture(e.pointerId); from = e.clientY; });
+  el.addEventListener("pointermove", e => { if (from === null) return; const k = cls === "fader" ? 127 / (el.clientHeight - 22) : loose() ? .5 : 1.2; const did = move((from - e.clientY) * k); if (did) from -= did / k; });
+  const up = () => { from = null; };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  el.addEventListener("wheel", e => { e.preventDefault(); move(e.deltaY < 0 ? 4 : -4); }, {passive: false});
+  el.addEventListener("keydown", e => {
+    const d = {ArrowUp: 8, ArrowRight: 8, ArrowDown: -8, ArrowLeft: -8, Home: -127, End: 127}[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); move(loose() ? Math.sign(d) * 4 : d); }
+  });
+  el.mode = () => { el.classList.toggle("free", loose()); shown = loose() ? 0 : v; draw(); };
+  draw();
+  return el;
+}
+function row(name, make) {
+  const r = document.createElement("div"), s = document.createElement("span");
+  r.className = "xlrow"; s.textContent = name; r.append(s);
+  for (let t = 0; t < 8; t++) r.append(make(t));
+  $("xlrows").append(r); return r;
+}
+const xlButton = (list, cc, t, what) => {
+  const b = document.createElement("button"); b.textContent = t + 1; b.setAttribute("aria-label", `${what} track ${t + 1}`);
+  b.style.setProperty("--c", TRK[t][0]); b.style.setProperty("--i", TRK[t][1]);
+  b.onclick = () => { xlSend(cc + t, 127); xlSend(cc + t, 0); };
+  return list[t] = b;
+};
+row("REPEAT", t => control("knob", "Repeat", t, 13 + t, 0));
+row("SWING", t => control("knob", "Swing", t, 21 + t, 0));
+const bottomRow = row("SHORTEN", t => control("knob", "Shorten", t, 29 + t, 0));
+row("NOTES", t => control("fader", "Notes", t, 5 + t, 127));
+row("TRACK", t => xlButton(xlBtn.track, 37, t, "Choose"));
+row("MUTE", t => xlButton(xlBtn.mute, 45, t, "Mute"));
+for (const b of document.querySelectorAll("[data-cc]")) b.onclick = () => { xlSend(+b.dataset.cc, 127); xlSend(+b.dataset.cc, 0); };
+$("rel").onclick = () => { free = !free; $("rel").setAttribute("aria-pressed", free); bottomRow.firstChild.textContent = free ? "BOXES 1–8" : "SHORTEN"; bottomRow.querySelectorAll(".knob").forEach(k => k.mode()); };
+function xlState(cc, v) {
+  if (cc === 102) xlBtn.track.forEach((b, i) => b.classList.toggle("lit", i + 1 === v));
+  else if (cc === 118) for (let i = 0; i < 7; i++) xlBtn.mute[i].classList.toggle("lit", !!(v >> i & 1));
+  else if (cc === 119) xlBtn.mute[7].classList.toggle("lit", !!(v & 1));
+}
+
+/* ---------- the MIDI cable between the grid and the Tulip ---------- */
+const toTulip = [], toGrid = [], metros = [];
+const wire = { on: false, midi: null, in: null, out: null, sound: false, seen: 0 };   // the real grid
+const PG = window.PG = {
+  tx(a, b, c) {
+    if (wire.on) return;           // the real grid is playing, not this one
+    const s = a & 0xF0, ch = (a & 15) + 1;
+    if (a >= 0xF8) return;
+    if (s === 0x90) noteOn(ch, b, c); else if (s === 0x80) noteOff(ch, b);
+    else if (s === 0xB0 && ch < 9 && ac) chan(ch).frequency.setTargetAtTime(120 * 2 ** (c / 18), ac.currentTime, .02);
+    if (a === 0xBF) xlState(b, c);
+    if (toTulip.length < 2000) toTulip.push([a, b, c]);
+  },
+  led(x, y, c) {
+    const el = pads[y * 100 + x], r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+    const m = Math.max(r, g, b, 1), k = 255 * (m / 255) ** .5 / m;   // LEDs look brighter than screens
+    const up = v => Math.round(v * k);
+    el.style.background = c ? `rgb(${up(r)},${up(g)},${up(b)})` : "#171615";
+  },
+  say(s) { $("said").textContent = s; },
+  now() { return performance.now() / 1000; },
+  file(f) { return files[f] ?? null; },
+  save(f, s) { files[f] = s; },
+  page(p) { labels(p || null); },
+};
+const files = {};
+
+/* ---------- the grid: Lua ---------- */
+const { lua, lauxlib, lualib, to_luastring, to_jsstring } = fengari, L = fengari.L;
+function run(src, name) {
+  if (lauxlib.luaL_loadbuffer(L, to_luastring(src), null, to_luastring(name)) || lua.lua_pcall(L, 0, 0, 0)) {
+    const e = to_jsstring(lua.lua_tostring(L, -1) || to_luastring("error")); lua.lua_pop(L, 1); throw Error(name + ": " + e);
+  }
+}
+function call(fn, ...a) {
+  lua.lua_getglobal(L, to_luastring(fn));
+  for (const v of a) lua.lua_pushinteger(L, v);
+  if (lua.lua_pcall(L, a.length, 0, 0)) { const e = to_jsstring(lua.lua_tostring(L, -1)); lua.lua_pop(L, 1); console.error(fn, e); PG.say("The grid's code stopped: " + e); }
+}
+const SHIM = `
+local J = js.global.PG
+local want, has = {}, {}
+function grid_led_rgb(x, y, r, g, b) want[y * 16 + x] = (r << 16) | (g << 8) | b end
+function grid_led() end
+function grid_intensity() end
+function grid_refresh()
+  for y = 1, 8 do for x = 1, 16 do
+    local k = y * 16 + x
+    if want[k] ~= has[k] then has[k] = want[k]; J:led(x, y, want[k]) end
+  end end
+  J:page(overview and "ov" or settings and (draw_engines and "set" or false) or gpage or false)
+end
+function midi_tx(a, b, c) J:tx(a, b or 0, c or 0) end
+function midi_note_on(n, v, ch) J:tx(0x8F + (ch or 1), n, v) end
+function midi_note_off(n, v, ch) J:tx(0x7F + (ch or 1), n, v) end
+function midi_cc(cc, v, ch) J:tx(0xAF + (ch or 1), cc, v) end
+function ps(f, ...) J:say(string.format(f, ...)) end
+function print() end
+function get_time() return J:now() end
+function fs_read_file(f) local s = J:file(f); if s ~= js.null then return s end end
+function fs_write_file(f, s) J:save(f, s) end
+function fs_remove_file() end
+function collectgarbage() return 0 end
+string.dump = nil
+METROS = {}
+ALL_PARTS = true          -- a browser has room for every engine
+metro = { init = function(f, t)
+  local m = { f = f, time = t, on = false }
+  function m.start(s, t2) s.on = true; s.time = t2 or s.time; s.due = J:now() + s.time end
+  function m.stop(s) s.on = false end
+  METROS[#METROS + 1] = m
+  return m end }
+function PUMP()
+  local now = J:now()
+  for _, m in ipairs(METROS) do
+    local n = 0
+    while m.on and m.due <= now do
+      m.due = m.due + m.time
+      n = n + 1
+      if n > 12 then m.due = now + m.time end   -- the tab was asleep
+      m.f()
+    end
+  end
+end
+`;
+/* a little song: chords, a Euclid part that follows them, random notes, drums */
+const DEMO = `
+set_bpm(112, true)
+gen_unpack(1, '{eng="tax",tax={mode=2,p={[16]=80,[15]=1},cs={{[9]=1,[10]=2},{[9]=6},{[9]=4,[10]=2,[11]=-1},{[9]=5,[10]=5}}}}')
+gen_unpack(2, '{eng="eu",follow=true,eu={p={[1]=16,[2]=7,[17]=90,[18]=3,[34]=5,[33]=1,[20]=5},pool={[16]=1,[18]=1,[20]=1},rnd={2,-3,5,0,-6,1,4,-2,7,-5,3,0,-1,6,-4,2}}}')
+gen_unpack(3, '{eng="tax",follow=true,tax={mode=4,w={4,0,3,1,4,0,2},p={[27]=2,[28]=5,[29]=3,[32]=5,[30]=12}}}')
+gen_unpack(6, '{eng="tax",tax={mode=3,lb={4369,4112,0,32768},ln={[3]={[23]=11,[22]=70},[4]={[22]=60}}}}')
+tracks[3].view = 21
+for s = 0, 15, 4 do set_note(7, s, 24, 2, 70) end
+tax(7).trg = { [12] = { [2] = 3, [3] = 5 } }
+gen_open("eu"); select_track(2); gtab.tax = 2
+draw()
+`;
+
+/* ---------- the Tulip: Python ---------- */
+const cv = $("screen"), g2 = cv.getContext("2d");
+const COL = Array.from({length: 256}, (_, p) => `rgb(${(p >> 5) * 255 / 7},${(p >> 2 & 7) * 255 / 7},${(p & 3) * 85})`);
+const FONT = {5:"600 13px Geist,system-ui,sans-serif", 1:"600 17px Geist,system-ui,sans-serif", 18:"600 27px Geist,system-ui,sans-serif"};
+const touchAt = [0, 0];
+window.TU = {
+  rect(x, y, w, h, c, f) { if (w <= 0 || h <= 0) return; if (f) { g2.fillStyle = COL[c]; g2.fillRect(x, y, w, h); } else { g2.strokeStyle = COL[c]; g2.lineWidth = 1; g2.strokeRect(x + .5, y + .5, w - 1, h - 1); } },
+  round(x, y, w, h, r, c) { g2.fillStyle = COL[c]; g2.beginPath(); g2.roundRect(x, y, w, h, r); g2.fill(); },
+  circle(x, y, r, c, f) { g2.beginPath(); g2.arc(x, y, r, 0, 7); if (f) { g2.fillStyle = COL[c]; g2.fill(); } else { g2.strokeStyle = COL[c]; g2.stroke(); } },
+  tri(a, b, c, d, e, f, p) { g2.fillStyle = COL[p]; g2.beginPath(); g2.moveTo(a, b); g2.lineTo(c, d); g2.lineTo(e, f); g2.fill(); },
+  line(a, b, c, d, p) { g2.strokeStyle = COL[p]; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(a + .5, b + .5); g2.lineTo(c + .5, d + .5); g2.stroke(); },
+  str(s, x, y, c, f, w, h) {
+    g2.fillStyle = COL[c]; g2.font = FONT[f] || FONT[1];
+    if (w < 0) { g2.textAlign = "left"; g2.textBaseline = "alphabetic"; g2.fillText(s, x, y); }
+    else { g2.textAlign = "center"; g2.textBaseline = "middle"; g2.fillText(s, x + w / 2, y + h / 2 + 1, w); }
+  },
+  clear(c) { g2.fillStyle = COL[c]; g2.fillRect(0, 0, 1024, 600); },
+  ms() { return performance.now() | 0; },
+  sound(a, n, v) { if (v) noteOn((a & 15) + 1, n, v); else noteOff((a & 15) + 1, n); },
+  send(a, b, c) {
+    if (!wire.on) { toGrid.push([a, b, c]); return true; }
+    if (!wire.out || wire.out.state === "disconnected") return false;
+    try { wire.out.send([a, b, c]); return true; } catch (e) { return false; }
+  },
+  tx() { return touchAt[0]; }, ty() { return touchAt[1]; },
+};
+const PY = `
+import sys, js
+TU = js.TU
+class Mod: pass
+t = Mod()
+t.color = lambda r, g, b: (r & 0xE0) | (g & 0xE0) >> 3 | (b & 0xC0) >> 6
+t.bg_rect = lambda x, y, w, h, c, f=0: TU.rect(x, y, w, h, c, f)
+t.bg_roundrect = lambda x, y, w, h, r, c, f=0: TU.round(x, y, w, h, r, c)
+t.bg_circle = lambda x, y, r, c, f=0: TU.circle(x, y, r, c, f)
+t.bg_triangle = lambda a, b, c, d, e, f, p, g=0: TU.tri(a, b, c, d, e, f, p)
+t.bg_line = lambda a, b, c, d, p, w=1: TU.line(a, b, c, d, p)
+t.bg_str = lambda s, x, y, c, f, w=-1, h=0: TU.str(s, x, y, c, f, w, h)
+t.bg_clear = lambda c=0: TU.clear(c)
+t.ticks_ms = lambda: TU.ms()
+later = []
+t.defer = lambda f, a, ms: later.append((TU.ms() + ms, f, a))
+t.exists = lambda f: False
+t.bg_png = lambda *a: None
+t.touch = lambda: (TU.tx(), TU.ty())
+hook = [None]
+def tcb(f=None): hook[0] = f
+t.touch_callback = tcb
+t.usb_midi_out = lambda m: TU.send(m[0], m[1], m[2])
+live = [False]             # a keyboard on the MIDI IN jack: make it sound
+t.trs_midi_out = lambda m: TU.sound(m[0], m[1], m[2]) if live[0] else None
+sys.modules['tulip'] = t
+m = Mod()
+m.TRS, m.USB = 0, 1
+cbs = []
+def add(f, with_port=False): cbs.append(f)
+m.add_callback = add
+m.remove_callback = cbs.remove
+m.config = Mod()
+class Synth:
+    def note_on(self, n, v): TU.sound(0x90, n, int(v * 127))
+    def note_off(self, n): TU.sound(0x90, n, 0)
+m.config.get_synth = lambda channel: Synth()
+sys.modules['midi'] = m
+sys.path.insert(0, '/petri')
+import petri
+petri.WAITING[False] = ("Can't see the grid", ("1. Plug the grid into the iPad's or computer's USB hub.",
+    "2. Pick it in the Grid list above this screen."))
+petri.WAITING[True] = ("The grid is connected, but Petri doesn't answer", ("1. Is the grid's bottom row lit? If not, start Petri on it.",
+    "2. If it's lit, upload the newest p_link.lua to the grid."))
+def fresh_link():               # another grid: forget what the last one said
+    petri.linked, petri.usb, petri.new_grid = False, None, True
+    petri.st.clear()
+    petri.notes.clear()
+    petri.filling = None
+    petri.last_hello = -10000
+    petri.dirty.add("all")
+class Screen:
+    app_dir = '/petri'
+    def present(self): t.defer(self.activate_callback, self, 10)
+petri.run(Screen())
+def midi_in(a, b, c):
+    for f in cbs: f((a, b, c), 1)
+def jack(a, b, c):
+    live[0] = True
+    for f in cbs: f((a, b, c), 0)
+    live[0] = False
+def pump():
+    now = TU.ms()
+    for e in [e for e in later if e[0] <= now]:
+        later.remove(e)
+        e[1](e[2])
+def touched(up):
+    if hook[0]: hook[0](up)
+def wheel(i, d): petri.turn_box(i, d)
+`;
+
+/* ---------- start ---------- */
+async function boot() {
+  const list = await (await fetch("petri-files.json", { cache: "no-cache" })).json();   // always the newest
+  for (const f of list) files[f.file] = f.text;
+  run(SHIM, "shim"); run(files["petri.lua"], "petri.lua");
+  let last = 0;
+  setInterval(() => {
+    const t = performance.now();
+    if (!wire.on) call("PUMP");
+    while (toGrid.length) call("event_midi", ...toGrid.shift());
+    if (py) { while (toTulip.length) py.midi_in(...toTulip.shift()); if (t - last > 25) { last = t; py.pump(); } }
+    else toTulip.length = 0;
+  }, 8);
+  $("go").disabled = $("empty").disabled = false; $("go").textContent = "Play the demo";
+  PG.say("Ready. The grid works. The Tulip's screen is loading…");
+  const { loadMicroPython } = await import("./lib/micropython.mjs");
+  const mp = await loadMicroPython({ url: new URL("lib/micropython.wasm", location.href).href, heapsize: 4 * 1048576, stdout: s => console.log(s) });
+  mp.FS.mkdir("/petri");
+  for (const f of list) if (f.file.endsWith(".py")) mp.FS.writeFile("/petri/" + f.file, f.text);
+  mp.runPython(PY);
+  const G = mp.globals;
+  py = { midi_in: G.get("midi_in"), pump: G.get("pump"), touched: G.get("touched"), wheel: G.get("wheel"), jack: G.get("jack"), fresh: G.get("fresh_link") };
+  PG.say("Ready.");
+  $("real").disabled = false;
+  if (APP || location.hash === "#grid") useGrid(true);
+  $("duet").disabled = false;
+}
+const isPlaying = () => { lua.lua_getglobal(L, to_luastring("playing")); const p = lua.lua_toboolean(L, -1); lua.lua_pop(L, 1); return p; };
+let demo = false, fresh = true;   // fresh: nothing to play yet but the demo
+$("go").onclick = () => {
+  audio();
+  if (!demo && fresh) { demo = true; run(DEMO, "demo"); }
+  call("event_grid", 16, 8, 1);
+};
+const clean = () => run(`if playing then stop() end; gen_open(nil); chain, song, pats, pat, song_on = {}, {}, {}, nil, false
+    for t = 1, NT do note_off_all(t); tracks[t].notes, tracks[t].eu, tracks[t].tax, tracks[t].rsp, tracks[t].eng, tracks[t].follow, tracks[t].len = {}, nil, nil, nil, nil, nil, 16 end
+    select_track(1); link_dirty = true; changed(); draw()`, "empty");
+$("empty").onclick = () => {
+  audio(); demo = false; fresh = true; clean();
+  PG.say("Everything is empty. Tap pads to write notes, or press EUC or TAX (Taxis).");
+};
+/* Response: you on track 1, Petri on track 3, and a quiet beat to keep time */
+$("duet").onclick = () => {
+  audio(); demo = fresh = false; clean();
+  run(`set_bpm(100, true)
+    for s = 0, 15, 4 do set_note(6, s, 14, 1, s == 0 and 80 or 45) end
+    for s = 2, 15, 4 do set_note(6, s, 17, 1, 40) end
+    select_track(3); set_engine("rsp"); tracks[3].rsp.p[13] = 1; gen_open("rsp"); changed(); start(false)`, "duet");
+  PG.say("Your turn: play a few notes in rows 2 to 6, or on the keys A to K. Then stop, and Petri answers.");
+};
+setInterval(() => { if (!$("go").disabled) $("go").textContent = isPlaying() ? "Stop" : demo || !fresh ? "Play" : "Play the demo"; }, 200);
+
+/* ---------- the real grid, over Web MIDI ---------- */
+const GRIDS = /freepoet|grid|monome|iii|pico|rp2/i, MIXER = /launch control|lcxl/i;
+const APP = document.documentElement.classList.contains("app");   // ipad.html
+if (APP) {
+  const say = PG.say; PG.say = s => { say(s); if (!wire.seen) heard(s); };
+  const awake = () => { if (document.visibilityState === "visible" && navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); };
+  addEventListener("visibilitychange", awake); addEventListener("pointerup", awake, { once: true }); awake();
+  addEventListener("pointerup", () => { if (py && !wire.on) useGrid(true); });   // MIDI wasn't allowed at first
+  $("heard").textContent = "Loading…";
+}
+const heard = s => { $("heard").textContent = s; };
+function ports() {
+  const all = [...wire.midi.inputs.values()].filter(p => p.state !== "disconnected");
+  const last = (() => { try { return localStorage.getItem("petri-grid"); } catch (e) {} })();
+  const pick = (wire.in && all.find(p => p.id === wire.in.id)) || all.find(p => p.name === last) || all.find(p => GRIDS.test(p.name)) || null;
+  $("port").replaceChildren(new Option("Pick your grid", ""), ...all.map(p => new Option(p.name || p.id, p.id, false, p === pick)));
+  for (const p of all) if (MIXER.test(p.name) && p !== pick) p.onmidimessage = e => { if (wire.on && py && e.data.length === 3) py.jack(...e.data); };
+  connect(pick);
+}
+function connect(p) {
+  const out = p ? [...wire.midi.outputs.values()].find(o => o.name === p.name && o.state !== "disconnected") || null : null;
+  if (wire.in === p && wire.out === out && p) return;
+  if (wire.in) wire.in.onmidimessage = null;
+  wire.in = p; wire.out = out; wire.seen = 0; toTulip.length = 0; for (const k of voices.keys()) noteOff(k >> 7, k & 127); py.fresh();
+  if (!p) { heard("No grid picked yet."); return; }
+  heard(out ? "Waiting for " + p.name + "…" : p.name + " only sends. Petri can't talk back to it.");
+  p.onmidimessage = e => {
+    const [a, b, c] = e.data;
+    if (a >= 0xF0 || e.data.length < 3) return;
+    if (!wire.seen++) heard("Hearing " + p.name + ".");
+    if (wire.sound && a < 0xA0 && b && (a & 15) < 8) (a & 0xF0) === 0x90 && c ? noteOn((a & 15) + 1, b, c) : noteOff((a & 15) + 1, b);
+    if (toTulip.length < 4000) toTulip.push([a, b, c]);
+  };
+}
+async function useGrid(on) {
+  if (on && !wire.midi) {
+    if (!navigator.requestMIDIAccess) { PG.say("This browser can't talk to MIDI gear. On an iPad, open this page in the free app MIDIWeb. On a computer, use Chrome or Edge."); return; }
+    try { wire.midi = await navigator.requestMIDIAccess(); } catch (e) { PG.say("The browser didn't allow MIDI. Allow it, then press the button again."); return; }
+    wire.midi.onstatechange = () => wire.on && ports();
+  }
+  if (on) { if (isPlaying()) call("event_grid", 16, 8, 1); run("for t = 1, NT do note_off_all(t) end", "quiet"); }
+  wire.on = on; toGrid.length = toTulip.length = 0;
+  document.documentElement.classList.toggle("real", on);
+  $("wire").hidden = !on; $("real").setAttribute("aria-pressed", on); $("real").textContent = on ? "Back to the pretend grid" : "Use my real grid";
+  if (on) ports();
+  else { if (wire.in) wire.in.onmidimessage = null; wire.in = wire.out = null; py.fresh(); run("link_on = false; link_dirty = true", "relink"); }
+}
+$("real").onclick = () => useGrid(!wire.on);
+$("port").onchange = () => {
+  const p = wire.midi.inputs.get($("port").value) || null;
+  try { if (p) localStorage.setItem("petri-grid", p.name); } catch (e) {}
+  connect(p);
+};
+$("test").onclick = () => {
+  wire.sound = !wire.sound; $("test").setAttribute("aria-pressed", wire.sound);
+  if (wire.sound) audio(); else for (const k of voices.keys()) noteOff(k >> 7, k & 127);
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});   // works offline
+
+const down = new Map();          // pointer -> pad
+function press(el, z) { el.classList.toggle("on", !!z); call("event_grid", +el.dataset.x, +el.dataset.y, z); }
+gridEl.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".pad"); if (!el || $("go").disabled) return;
+  e.preventDefault(); audio();
+  if (latched.has(el)) { latched.delete(el); press(el, 0); return; }
+  press(el, 1);
+  if (holdNext || e.shiftKey) { latched.add(el); holdNext = false; $("hold").setAttribute("aria-pressed", false); return; }
+  down.set(e.pointerId, el);
+});
+const lift = e => { const el = down.get(e.pointerId); if (el) { down.delete(e.pointerId); press(el, 0); } };
+addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
+gridEl.addEventListener("contextmenu", e => e.preventDefault());
+gridEl.addEventListener("keydown", e => {
+  const el = e.target.closest(".pad"); if (!el || e.repeat || $("go").disabled) return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); audio(); press(el, 1); press(el, 0); }
+});
+/* the computer's arrow keys press the grid's arrows, P plays */
+const KEYS = {ArrowLeft: 12, ArrowRight: 13, ArrowDown: 14, ArrowUp: 15, p: 16};
+addEventListener("keydown", e => {
+  const x = KEYS[e.key]; if (!x || wire.on || $("go").disabled || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); audio(); const el = pads[800 + x]; press(el, 1); setTimeout(() => el.classList.remove("on"), 120); call("event_grid", x, 8, 0);
+});
+/* on the Response page, A to K are the white keys of a keyboard on the Tulip's MIDI IN, W to U the black ones */
+const PIANO = "awsedftgyhujkolp;".split(""), pressed = new Map();
+addEventListener("keydown", e => {
+  const i = PIANO.indexOf(e.key); if (!py || labelPage !== "rsp" || i < 0 || e.key === "p" || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); if (pressed.has(e.key)) return;
+  audio(); pressed.set(e.key, 60 + i); py.jack(0x91, 60 + i, 100);
+});
+addEventListener("keyup", e => { const n = pressed.get(e.key); if (n) { pressed.delete(e.key); py.jack(0x91, n, 0); } });
+$("hold").onclick = () => {
+  if (latched.size) { for (const el of latched) press(el, 0); latched.clear(); holdNext = false; } else holdNext = !holdNext;
+  $("hold").setAttribute("aria-pressed", holdNext);
+};
+const at = e => { const r = cv.getBoundingClientRect(); touchAt[0] = (e.clientX - r.left) * 1024 / r.width | 0; touchAt[1] = (e.clientY - r.top) * 600 / r.height | 0; };
+cv.addEventListener("pointerdown", e => { if (!py) return; e.preventDefault(); audio(); at(e); py.touched(false); });
+addEventListener("pointerup", () => py && py.touched(true));
+cv.addEventListener("wheel", e => { if (!py) return; at(e); if (touchAt[1] < 432) return; e.preventDefault(); py.wheel(touchAt[0] >> 7, e.deltaY < 0 ? 1 : -1); }, { passive: false });
+boot().catch(e => { console.error(e); PG.say("Couldn't load the Tulip's screen: " + e.message + ". The grid may still work."); });
+</script>
+</body>
+</html>
