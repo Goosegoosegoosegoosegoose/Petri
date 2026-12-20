@@ -1,0 +1,82 @@
+# The iPad app. XcodeGen turns this into Petri.xcodeproj (see README.md).
+name: Petri
+options:
+  bundleIdPrefix: com.goose
+  deploymentTarget: { iOS: "16.4" }
+settings:
+  base:
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CLANG_ENABLE_OBJC_ARC: YES
+    CLANG_ENABLE_MODULES: YES
+    GCC_WARN_UNDECLARED_SELECTOR: YES
+targets:
+  Petri:
+    type: application
+    platform: iOS
+    sources:
+      - path: Petri
+      - path: Shared
+      - { path: ../web/ipad.html, buildPhase: resources }
+      - { path: ../web/petri-files.json, buildPhase: resources }
+      - { path: ../web/lib, type: folder, buildPhase: resources }
+    info:
+      path: Petri/Info.plist
+      properties:
+        CFBundleDisplayName: Petri
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: "" }
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: true
+        UISupportedInterfaceOrientations: &o [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: *o
+        ITSAppUsesNonExemptEncryption: false
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.goose.petri, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon } }
+    dependencies:
+      - target: PetriAU
+      - sdk: CoreMIDI.framework
+      - sdk: WebKit.framework
+  PetriAU:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PetriAU
+      - path: Shared
+      - { path: ../web/ipad.html, buildPhase: resources }
+      - { path: ../web/petri-files.json, buildPhase: resources }
+      - { path: ../web/lib, type: folder, buildPhase: resources }
+    info:
+      path: PetriAU/Info.plist
+      properties:
+        CFBundleDisplayName: Petri
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.AudioUnit-UI
+          NSExtensionPrincipalClass: PetriAUViewController
+          NSExtensionAttributes:
+            AudioComponents:
+              - { name: "Goose: Petri", description: "Petri", manufacturer: Goos, type: aumi, subtype: Ptri, version: 1, sandboxSafe: true, tags: [MIDI] }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.goose.petri.au } }
+    dependencies:
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: WebKit.framework
+  PetriTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    info: { path: Tests/Info.plist }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.goose.petri.tests } }
+    dependencies:
+      - target: Petri
+      - sdk: CoreMIDI.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreAudioKit.framework
+schemes:
+  Petri:
+    build: { targets: { Petri: all, PetriTests: [test] } }
+    test: { targets: [PetriTests] }

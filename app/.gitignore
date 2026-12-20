@@ -1,0 +1,6 @@
+build/
+out/
+*.xcodeproj/
+Petri/Info.plist
+PetriAU/Info.plist
+Tests/Info.plist

@@ -1,0 +1,24 @@
+# Builds and tests the iPad app on GitHub's Mac when app/ or web/ changes.
+# The results, with Petri.ipa, go to the branch app-build.
+name: iPad app
+on:
+  push:
+    branches: [pages]
+    paths: ["app/**", "web/**", "grid/**", "tulip/**", ".github/workflows/app.yml"]
+permissions:
+  contents: write
+concurrency: { group: app, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: app/build.sh
+      - if: always()
+        run: |
+          cp -R app/out "$RUNNER_TEMP/out"; cd "$RUNNER_TEMP/out"
+          echo "$GITHUB_SHA" > commit.txt
+          git init -q -b app-build; git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build of $GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" app-build
