@@ -39,7 +39,7 @@ grid_led_all(0) for x=1,16 do for y=1,8 do grid_led_rgb(x,y,(x*16)%256,(y*32)%25
 - The official file is about 11 KB bigger, from their different toolchain and SDK, but it fills the same flash block.
 - **Tested on hardware (Dec 15, 2026):** `device_version()` prints `v260503-iii-rgb`, and the gradient test lights every key in its own color.
 
-## Petri firmware (test 2; works in the simulator, not yet run on a real grid)
+## Petri firmware (test 2; runs on the real grid since Dec 19, 2026, first look only)
 
 `Petri-Grid-test2.uf2` has Petri built in. Its code runs from flash, so every
 engine fits: 8 tracks with 1024 notes use 141 of 225 KB. A failed memory request
