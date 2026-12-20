@@ -10,15 +10,21 @@ permissions:
 concurrency: { group: app, cancel-in-progress: true }
 jobs:
   build:
-    runs-on: macos-14    # has iPads with version 17 to test on
-    timeout-minutes: 45
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix: { ios: [newest, "17.5"] }     # 17 is what the Petri iPad runs
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: app/build.sh
+      - if: matrix.ios != 'newest'
+        run: xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.ios }} | tail -3
+      - run: app/build.sh ${{ matrix.ios }}
       - if: always()
         run: |
           cp -R app/out "$RUNNER_TEMP/out"; cd "$RUNNER_TEMP/out"
           echo "$GITHUB_SHA" > commit.txt
-          git init -q -b app-build; git add -A
+          B=app-build; [ "${{ matrix.ios }}" = newest ] || B=app-build-17
+          git init -q -b $B; git add -A
           git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build of $GITHUB_SHA"
-          git push -fq "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" app-build
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" $B

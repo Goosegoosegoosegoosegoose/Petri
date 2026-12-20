@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs on a Mac (GitHub's): tests the app on a simulated iPad, then makes Petri.ipa.
-# Everything worth keeping goes into app/out.
+# Everything worth keeping goes into app/out.   build.sh [iPadOS version to test on]
 set -o pipefail
 cd "$(dirname "$0")"; rm -rf out; mkdir -p out
 python3 ../web/build.py
@@ -11,7 +11,8 @@ xcodegen generate || exit 1
 ID=$(xcrun simctl list devices available -j | python3 -c "
 import json,sys
 d=[(k,x) for k,v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in k for x in v if 'iPad' in x['name']]
-k,x=([i for i in d if 'iOS-17' in i[0]] or d)[-1]      # 17 is what the Petri iPad runs
+want='$1'.replace('.','-')
+k,x=[i for i in d if want in ('','newest') or 'iOS-'+want in i[0]][-1]
 open('out/versions.txt','a').write(x['name']+' '+k.split('.')[-1]+'\\n'); print(x['udid'])")
 xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
 xcodebuild test -project Petri.xcodeproj -scheme Petri -destination "id=$ID" -derivedDataPath build CODE_SIGN_IDENTITY=- > out/test.log 2>&1 &
