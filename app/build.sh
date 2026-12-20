@@ -10,8 +10,9 @@ xcodegen generate || exit 1
 
 ID=$(xcrun simctl list devices available -j | python3 -c "
 import json,sys
-d=[x for k,v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in k for x in v if 'iPad' in x['name']]
-print(d[-1]['udid']); print(d[-1]['name'], file=sys.stderr)")
+d=[(k,x) for k,v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in k for x in v if 'iPad' in x['name']]
+k,x=([i for i in d if 'iOS-17' in i[0]] or d)[-1]      # 17 is what the Petri iPad runs
+open('out/versions.txt','a').write(x['name']+' '+k.split('.')[-1]+'\\n'); print(x['udid'])")
 xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
 xcodebuild test -project Petri.xcodeproj -scheme Petri -destination "id=$ID" -derivedDataPath build CODE_SIGN_IDENTITY=- > out/test.log 2>&1 &
 JOB=$!

@@ -10,7 +10,7 @@ permissions:
 concurrency: { group: app, cancel-in-progress: true }
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-14    # has iPads with version 17 to test on
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

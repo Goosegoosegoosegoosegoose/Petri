@@ -37,7 +37,7 @@
 - (void)test1_App {
     WKWebView *web = [self webIn:self.window.rootViewController.view];
     XCTAssertNotNil(web);
-    BOOL up = [self until:60 :^{ return [[self ask:web :@"typeof py !== 'undefined' && !!py && wire.on ? 'yes' : 'no'"] isEqual:@"yes"]; }];
+    BOOL up = [self until:60 :^{ return [[self ask:web :@"document.getElementById('heard').textContent"] isEqual:@"No grid picked yet."]; }];
     XCTAssertTrue(up, @"Petri starts: %@", [self ask:web :@"document.getElementById('heard').textContent"]);
     [self picture:@"1 no grid"];
 

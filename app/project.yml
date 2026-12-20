@@ -29,6 +29,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: { UIColorName: "" }
         UIStatusBarHidden: true
+        UIBackgroundModes: [audio]      # iPadOS only allows MIDI ports of one's own with this
         UIViewControllerBasedStatusBarAppearance: true
         UISupportedInterfaceOrientations: &o [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: *o
