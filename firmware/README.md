@@ -39,19 +39,24 @@ grid_led_all(0) for x=1,16 do for y=1,8 do grid_led_rgb(x,y,(x*16)%256,(y*32)%25
 - The official file is about 11 KB bigger, from their different toolchain and SDK, but it fills the same flash block.
 - **Tested on hardware (Dec 15, 2026):** `device_version()` prints `v260503-iii-rgb`, and the gradient test lights every key in its own color.
 
-## Petri firmware (test 1, not yet run on a real grid)
+## Petri firmware (test 2; works in the simulator, not yet run on a real grid)
 
-`Petri-Grid-test1-UNTESTED.uf2` has Petri built in. Its code runs from flash, so
-all four engines fit (about 50 KB to spare in the heap simulator, where last
-night's files left almost nothing), and a failed memory request no longer
-restarts the grid.
+`Petri-Grid-test2.uf2` has Petri built in. Its code runs from flash, so every
+engine fits: 8 tracks with 1024 notes use 141 of 225 KB. A failed memory request
+no longer restarts the grid, and the MIDI outbox holds 512 messages instead of
+16 (the rest of a busy step was lost before).
 
 - Petri starts by itself, unless `init.lua` names another script.
-- Uploaded `p_*.lua` files are ignored. Own settings go in `my_conf.lua`.
+- Uploaded `petri.lua` and `p_*.lua` files are ignored. Own settings go in
+  `my_conf.lua`.
 - Scripts and songs are kept at a fixed place (1 MB into the flash). The first
-  install therefore starts with an empty file system and default colors.
+  install therefore starts with no files and the default colors; later ones keep them.
+- Response is on the grid, but its answers come from outside (the Tulip before,
+  the iPad app later). On its own it only lets you play.
 - Way back: `FP-Grid-260826-rgb.uf2`, then upload the files again.
 
 Build: apply `grid_led_rgb.patch`, then `petri_firmware.patch`; make the code file
 with `python3 tools/petri_parts.py LUA32 .../iii/resource/petri_parts.c` (LUA32 is
 the firmware's Lua built as a 32-bit program); build as described above.
+
+Test: `tools/rp2040/grid_emu.ts` runs the .uf2 on an emulated RP2040 (rp2040js).

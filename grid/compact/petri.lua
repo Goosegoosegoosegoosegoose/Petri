@@ -87,7 +87,7 @@ for name, files in pairs({ euclid = "euclid eupage", taxis = "taxis taxpage", re
   end
 end
 local TRY, tries = "petri_try.txt", 0
-if not ALL_PARTS then
+if not ALL_PARTS and not petri_code then
   tries = tonumber((fs_read_file and fs_read_file(TRY) or ""):match("%d+")) or 0
   pcall(fs_write_file, TRY, tostring(math.min(tries + 1, 9)))
   if tries > 0 then
@@ -152,7 +152,7 @@ blinker = metro.init(function()
   pulse = not pulse
   if started and get_time() - started > 3 then
     started = nil
-    if not ALL_PARTS then pcall(fs_write_file, TRY, "0") end
+    if not ALL_PARTS and not petri_code then pcall(fs_write_file, TRY, "0") end
   end
   make_room()
   collectgarbage("step")

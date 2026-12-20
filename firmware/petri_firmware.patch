@@ -42,6 +42,23 @@ index 21e3fc0..cc15710 100644
    }
  }
  
+diff --git a/firmware/freepoet_iii/iii/midi.c b/firmware/freepoet_iii/iii/midi.c
+index 008e49f..97bd814 100644
+--- a/firmware/freepoet_iii/iii/midi.c
++++ b/firmware/freepoet_iii/iii/midi.c
+@@ -29,7 +29,11 @@ void midi_tx(uint8_t data1, uint8_t data2, uint8_t data3) {
+   //filter, etc
+   static const uint8_t cable_number = 0;
+   uint8_t packet[3] = {data1, data2, data3};
+-  tud_midi_stream_write(cable_number, packet, 3);
++  // Petri: short messages go out without the unused bytes behind them
++  uint32_t len = 3;
++  if (data1 >= 0xF8) len = 1;
++  else if ((data1 & 0xF0) == 0xC0 || (data1 & 0xF0) == 0xD0) len = 2;
++  tud_midi_stream_write(cable_number, packet, len);
+ #else
+   //-- seems more efficient for limited use cases
+   // (i guess a trailing zero in this packet?)
 diff --git a/firmware/freepoet_iii/iii/petri_parts.h b/firmware/freepoet_iii/iii/petri_parts.h
 new file mode 100644
 index 0000000..d9f480e
@@ -53,7 +70,7 @@ index 0000000..d9f480e
 +typedef struct { const char *name; const uint8_t *data; uint32_t size; } petri_part_t;
 +extern const petri_part_t petri_parts[];   // ends with an empty name
 diff --git a/firmware/freepoet_iii/iii/vm.c b/firmware/freepoet_iii/iii/vm.c
-index 61d37a8..5f933b3 100644
+index 61d37a8..e0ddc6b 100644
 --- a/firmware/freepoet_iii/iii/vm.c
 +++ b/firmware/freepoet_iii/iii/vm.c
 @@ -14,6 +14,7 @@
@@ -121,8 +138,20 @@ index 61d37a8..5f933b3 100644
      const char *path = "init.lua";
      const int flags = LFS_O_RDONLY;
      lfs_file_t file;
+@@ -456,8 +485,9 @@ bool vm_test_script(const char *buf) {
+   if (res != LUA_OK) {
+     serial("-- lua error:\r\n");
+     const char *err = lua_tostring(L, -1);
+-    err = strchr(err + 10, '"');
+-    err += 3;
++    // Petri: not every message has a quote in it ("not enough memory")
++    const char *quote = strlen(err) > 10 ? strchr(err + 10, '"') : NULL;
++    if (quote && strlen(quote) > 3) err = quote + 3;
+     serial("%s\r\n", (const uint8_t *)err);
+     // pop the error message
+     lua_pop(L, 1);
 diff --git a/firmware/freepoet_iii/src/device_freepoet.cpp b/firmware/freepoet_iii/src/device_freepoet.cpp
-index bac6477..6e417ba 100644
+index bac6477..4dd508c 100644
 --- a/firmware/freepoet_iii/src/device_freepoet.cpp
 +++ b/firmware/freepoet_iii/src/device_freepoet.cpp
 @@ -374,7 +374,7 @@ extern "C" const char *device_id() {
@@ -130,7 +159,21 @@ index bac6477..6e417ba 100644
  
  extern "C" const char *device_version() {
 -    return "v260503-iii-rgb";
-+    return "v260503-iii-rgb-petri1";
++    return "v260503-iii-rgb-petri2";
  }
  
  extern "C" const char *device_str1() {
+diff --git a/firmware/freepoet_iii/src/usb/tusb_config.h b/firmware/freepoet_iii/src/usb/tusb_config.h
+index df38fbc..9320498 100644
+--- a/firmware/freepoet_iii/src/usb/tusb_config.h
++++ b/firmware/freepoet_iii/src/usb/tusb_config.h
+@@ -41,7 +41,8 @@ extern "C" {
+ #define CFG_TUD_CDC_EP_BUFSIZE (TUD_OPT_HIGH_SPEED ? 512 : 64)
+ 
+ #define CFG_TUD_MIDI_RX_BUFSIZE (TUD_OPT_HIGH_SPEED ? 512 : 64)
+-#define CFG_TUD_MIDI_TX_BUFSIZE (TUD_OPT_HIGH_SPEED ? 512 : 64)
++// Petri: room for 512 messages (was 16; the rest of a busy step was lost)
++#define CFG_TUD_MIDI_TX_BUFSIZE 2048
+ 
+ #ifdef __cplusplus
+ }

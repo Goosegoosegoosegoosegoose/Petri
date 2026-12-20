@@ -211,8 +211,9 @@ end
 -- The firmware restarts the grid when memory runs out, so a start that fails
 -- would repeat forever. Count starts that don't last 3 seconds and leave more
 -- out each time: Taxis, then Euclid and the mixer, then the saved song.
+-- (Petri's own firmware doesn't restart then, so it needs no counting.)
 local TRY, tries = "petri_try.txt", 0
-if not ALL_PARTS then
+if not ALL_PARTS and not petri_code then
   tries = tonumber((fs_read_file and fs_read_file(TRY) or ""):match("%d+")) or 0
   pcall(fs_write_file, TRY, tostring(math.min(tries + 1, 9)))
   if tries > 0 then
@@ -285,7 +286,7 @@ blinker = metro.init(function()
   pulse = not pulse
   if started and get_time() - started > 3 then    -- this start worked
     started = nil
-    if not ALL_PARTS then pcall(fs_write_file, TRY, "0") end
+    if not ALL_PARTS and not petri_code then pcall(fs_write_file, TRY, "0") end
   end
   make_room()
   collectgarbage("step")   -- keep cleaning up even when nothing is happening
