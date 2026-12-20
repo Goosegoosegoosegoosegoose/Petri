@@ -1,6 +1,6 @@
 """Tests "Use my real grid": a second browser page plays the part of the real grid
 (its own Lua grid code), joined to the first by stand-in MIDI ports. Then offline."""
-import http.server, threading, functools, sys
+import http.server, threading, functools, sys, time
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -55,6 +55,17 @@ with sync_playwright() as p:
     check(ipad.input_value("#port") == "g" and page() == "tax" and "Hearing" in ipad.inner_text("#heard"), "comes back when it's plugged in again")
     ipad.click("#real"); ipad.wait_for_timeout(3000); check(ipad.is_visible("#grid"), "back to the pretend grid")
     check(not errs, "no errors " + str(errs[:2]))
+    # ipad.html: opens by itself, only the screen
+    app = ctx.new_page(); app.add_init_script(PORTS); app.on("pageerror", lambda e: errs.append("app " + str(e))); app.goto(URL.replace("index", "ipad"))
+    app.wait_for_function("()=>document.getElementById('port').value=='g'", timeout=30000); old, ipad = ipad, app; join(3500)
+    check("Hearing" in app.inner_text("#heard") and not app.is_visible("h1") and not app.is_visible("#grid"), "ipad.html connects by itself")
+    app.screenshot(path="/tmp/app1.png"); tap(772, 24); check(page() == "eu", "ipad.html: tapping EUCLID opens it on the grid"); app.screenshot(path="/tmp/app2.png")
+    for w, h, n in ((834, 1194, "tall"), (1366, 1024, "13"), (744, 600, "split")):
+        app.set_viewport_size({"width": w, "height": h}); app.wait_for_timeout(200); app.screenshot(path=f"/tmp/app_{n}.png")
+        check(app.evaluate("()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&document.getElementById('wire').getBoundingClientRect().bottom<=innerHeight+1"), f"fits {w} x {h}")
+    ipad = old; check(not errs, "no errors " + str(errs[:2]))
+    n = ctx.new_page(); n.add_init_script("navigator.requestMIDIAccess=async()=>{if(!window.yes)throw 1;return {inputs:new Map(),outputs:new Map()}}"); n.goto(URL.replace("index", "ipad")); n.wait_for_function("()=>/didn't allow/.test(document.getElementById('heard').textContent)", timeout=30000)
+    n.evaluate("()=>{window.yes=1}"); n.mouse.click(300, 300); n.wait_for_timeout(500); check("No grid" in n.inner_text("#heard"), "ipad.html: a tap asks for MIDI again"); n.close()
     # no Web MIDI
     q = b.new_page(); q.add_init_script("delete Navigator.prototype.requestMIDIAccess"); q.goto(URL); q.wait_for_function("()=>!document.getElementById('real').disabled", timeout=30000); q.click("#real"); check("MIDIWeb" in q.inner_text("#said"), "says which app to use when there's no MIDI")
     # offline
@@ -62,5 +73,7 @@ with sync_playwright() as p:
     s.shutdown(); s.server_close(); ctx.set_offline(True)
     ipad.goto(URL + "#grid"); ipad.reload(); ipad.wait_for_function("()=>!document.getElementById('real').disabled", timeout=40000)
     check(ipad.is_visible("#wire"), "opens without internet, straight into the real grid")
+    t0 = time.time(); app.goto(URL.replace("index", "ipad")); app.wait_for_function("()=>document.getElementById('port').value=='g'", timeout=40000)
+    check(True, "ipad.html opens without internet, in %.1f s" % (time.time() - t0))
     b.close()
 print(len(bad), "failed"); sys.exit(bool(bad))
