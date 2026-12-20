@@ -115,7 +115,14 @@ end
 -- numbers and variable names) before it runs: that saves several KB of
 -- memory. Set STRIP = false to get line numbers back in error messages.
 local STRIP = true
+-- The Petri firmware (firmware/README.md) has the compiled files built in, and
+-- runs them from flash, so they take almost no memory. Uploaded p_ files are
+-- ignored then; to change settings, upload a my_conf.lua.
 local function compile(file)
+  if petri_code then
+    local f = petri_code(file:match("^(.*)%.lua$"))
+    if f then return f end
+  end
   local src = fs_read_file and fs_read_file(file)
   if not src then return nil end
   -- an uploaded file can have stray bytes after a 0 byte at its end: drop them
@@ -183,6 +190,16 @@ local function prepare(part)
 end
 prepare("conf")
 if not need("conf") then return end
+
+if petri_code then
+  PARTS = { euclid = true, taxis = true, response = true, mixer = true }
+  local mine = fs_read_file("my_conf.lua")
+  if mine then
+    local f, err = load((mine:gsub("%z.*", "")), "=my_conf.lua")
+    if f then f, err = pcall(f) end
+    if not f then print("petri: my_conf.lua: " .. tostring(err)) end
+  end
+end
 
 -- Which parts to leave out: PARTS in p_conf.lua. (ALL_PARTS: on a computer.)
 local skip = {}

@@ -8,6 +8,10 @@ else
 end
 local STRIP = true
 local function compile(file)
+  if petri_code then
+    local f = petri_code(file:match("^(.*)%.lua$"))
+    if f then return f end
+  end
   local src = fs_read_file and fs_read_file(file)
   if not src then return nil end
   local z = src:find("\0", 1, true)
@@ -67,6 +71,15 @@ local function prepare(part)
 end
 prepare("conf")
 if not need("conf") then return end
+if petri_code then
+  PARTS = { euclid = true, taxis = true, response = true, mixer = true }
+  local mine = fs_read_file("my_conf.lua")
+  if mine then
+    local f, err = load((mine:gsub("%z.*", "")), "=my_conf.lua")
+    if f then f, err = pcall(f) end
+    if not f then print("petri: my_conf.lua: " .. tostring(err)) end
+  end
+end
 local skip = {}
 for name, files in pairs({ euclid = "euclid eupage", taxis = "taxis taxpage", response = "resp", mixer = "mix" }) do
   if PARTS and not PARTS[name] and not ALL_PARTS then

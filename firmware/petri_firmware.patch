@@ -1,0 +1,136 @@
+diff --git a/firmware/freepoet_iii/CMakeLists.txt b/firmware/freepoet_iii/CMakeLists.txt
+index daa120c..7bf6d16 100644
+--- a/firmware/freepoet_iii/CMakeLists.txt
++++ b/firmware/freepoet_iii/CMakeLists.txt
+@@ -67,6 +67,7 @@ add_executable(freepoet-iii
+     iii/serial.c
+     iii/util.c
+     iii/vm.c
++    iii/resource/petri_parts.c
+     iii/resource/lib_lua.c
+ )
+ 
+diff --git a/firmware/freepoet_iii/iii/flash.c b/firmware/freepoet_iii/iii/flash.c
+index 21e3fc0..cc15710 100644
+--- a/firmware/freepoet_iii/iii/flash.c
++++ b/firmware/freepoet_iii/iii/flash.c
+@@ -9,6 +9,7 @@
+ #include "serial.h"
+ 
+ #define FLASH_OK 0x33
++#define PETRI_DATA_OFFSET (1024 * 1024)
+ 
+ #define FLASH_INDEX_SIZE FLASH_SECTOR_SIZE
+ // FLASH_SECTOR_SIZE on rp2040 is 4096
+@@ -34,6 +35,10 @@ void flash_init() {
+   flash_program_end_offset = (uint32_t)&__flash_binary_end - flash_start;
+   flash_status_offset = flash_program_end_offset + 1;
+ 
++  // Petri: a fixed place behind the firmware, so scripts and songs stay where
++  // they are when the firmware grows (they moved with its size before).
++  if (flash_status_offset < PETRI_DATA_OFFSET) flash_status_offset = PETRI_DATA_OFFSET;
++
+   // block alignment makes prog/erase faster
+   if (flash_status_offset % FLASH_BLOCK_SIZE) {
+     flash_status_offset +=
+@@ -56,7 +61,7 @@ void flash_init() {
+   // otherwise the vm will choke on the noise and fail usb enum
+   uint8_t *v = (uint8_t *)(flash_status_offset + flash_start);
+   if (*v != FLASH_OK) {
+-    flash_write_mode(1); // also writes FLASH_OK status field; default to monome grid mode
++    flash_write_mode(0); // also writes FLASH_OK status field; Petri: default to iii mode
+   }
+ }
+ 
+diff --git a/firmware/freepoet_iii/iii/petri_parts.h b/firmware/freepoet_iii/iii/petri_parts.h
+new file mode 100644
+index 0000000..d9f480e
+--- /dev/null
++++ b/firmware/freepoet_iii/iii/petri_parts.h
+@@ -0,0 +1,4 @@
++#pragma once
++#include <stdint.h>
++typedef struct { const char *name; const uint8_t *data; uint32_t size; } petri_part_t;
++extern const petri_part_t petri_parts[];   // ends with an empty name
+diff --git a/firmware/freepoet_iii/iii/vm.c b/firmware/freepoet_iii/iii/vm.c
+index 61d37a8..5f933b3 100644
+--- a/firmware/freepoet_iii/iii/vm.c
++++ b/firmware/freepoet_iii/iii/vm.c
+@@ -14,6 +14,7 @@
+ #include "metro.h"
+ #include "midi.h"
+ #include "serial.h"
++#include "petri_parts.h"
+ #include "vm.h"
+ 
+ #include "resource/lib_lua.h"
+@@ -307,7 +308,21 @@ int l_fs_reformat(lua_State *l) {
+ 
+ //////////////////////////////////////////////////////////////////
+ 
+-static const struct luaL_Reg main_lib[] = {{"help", l_help},
++// Petri: the compiled scripts are built in (tools/petri_parts.py). "B" makes Lua
++// run them where they are, in flash, instead of copying them into memory.
++static int l_petri_code(lua_State *l) {
++  const char *name = luaL_checkstring(l, 1);
++  for (const petri_part_t *p = petri_parts; p->name; p++) {
++    if (strcmp(p->name, name) == 0) {
++      if (luaL_loadbufferx(l, (const char *)p->data, p->size, p->name, "B") == LUA_OK) return 1;
++      return lua_error(l);
++    }
++  }
++  return 0;
++}
++
++static const struct luaL_Reg main_lib[] = {{"petri_code", l_petri_code},
++                                           {"help", l_help},
+                                            {"print", l_my_print},
+                                            {"dostring", l_dostring},
+                                            {"midi_tx", l_midi_tx},
+@@ -337,9 +352,8 @@ void *my_alloc(void *ud, void *ptr, size_t osize, size_t nsize) {
+   } else {
+     void *x = realloc(ptr, nsize);
+     if (x == NULL) {
+-      serial("-- out of memory!\r\n");
+-      watchdog_reboot(0, 0, 1000);
+-      // TODO: actually do something else?
++      // Petri: no restart. Lua cleans up and tries again, and if that isn't
++      // enough it raises an error that a script can catch.
+     }
+     return x;
+   }
+@@ -417,6 +431,21 @@ void vm_init(bool run_script) {
+ 
+   if (run_script) {
+     // run init.lua if present
++    // Petri: it starts by itself, unless init.lua names another script
++    bool petri = true;
++    if (fs_file_open(&f, "init.lua", LFS_O_RDONLY) == 0) {
++      char buf[48] = {0};
++      fs_file_read(&f, buf, sizeof(buf) - 1);
++      fs_file_close(&f);
++      petri = strstr(buf, "petri.lua") != NULL;
++    }
++    if (petri) {
++      serial("-- init: running Petri\r\n");
++      if (luaL_dostring(L, "petri_code('petri')()") != LUA_OK) {
++        serial("-- init: error running Petri\r\n%s\r\n", lua_tostring(L, -1));
++      }
++      return;
++    }
+     const char *path = "init.lua";
+     const int flags = LFS_O_RDONLY;
+     lfs_file_t file;
+diff --git a/firmware/freepoet_iii/src/device_freepoet.cpp b/firmware/freepoet_iii/src/device_freepoet.cpp
+index bac6477..6e417ba 100644
+--- a/firmware/freepoet_iii/src/device_freepoet.cpp
++++ b/firmware/freepoet_iii/src/device_freepoet.cpp
+@@ -374,7 +374,7 @@ extern "C" const char *device_id() {
+ }
+ 
+ extern "C" const char *device_version() {
+-    return "v260503-iii-rgb";
++    return "v260503-iii-rgb-petri1";
+ }
+ 
+ extern "C" const char *device_str1() {
