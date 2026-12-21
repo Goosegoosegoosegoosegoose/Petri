@@ -37,7 +37,21 @@ with sync_playwright() as p:
     pad(1,8); shot('03_overview',[(1,8,'One row\nper track.\nTrack 8 on\ntop, track 1\nat the\nbottom.\nTap to jump\nthere')]); pad(1,8)
     pg.click('#empty'); pg.wait_for_timeout(300)
     pad(10,8); pad(5,4); shot('04_euc',[(1,2,'Steps'),(3,3,'Steps: 16'),(4,4,'Pulses: 5'),(5,5,'Rotate: 0'),(6,6,'Division: 1/16'),TAB,BOT],wait=1500)
-    pad(4,7); pad(3,5); pad(5,5); shot('05_pitch',[(1,2,'Steps'),(3,6,'The notes\nit may use.\nOne row =\none octave'),TAB,BOT])
+    pad(4,7); pad(3,5); pad(5,5); shot('05_pitch',[(1,2,'Steps'),(3,6,'The notes\nit may use.\nEach row\nstarts on\nthe root,\nan octave up'),TAB,BOT])
+    # AUTO: lane A turns the pattern
+    pad(1,7); pad(3,4); pad(8,7); pad(8,7); pad(1,3); pad(3,4); pad(4,5); pad(15,6)
+    pad(16,8); pg.wait_for_timeout(5200)
+    shot('12_auto',[(1,2,'The steps,\nturning'),(3,3,'What: rotate'),(4,4,'Shape:\nramp up'),(5,5,'Rate: 4 bars'),(6,6,'Depth: +7'),TAB,BOT],wait=200)
+    pad(16,8); pg.wait_for_timeout(300)
+    # Track MIDI
+    pg.evaluate("""()=>{const R=window.petriRoutes, mk=n=>({name:n,state:'connected',send(){}});
+      R.wire.midi={outputs:new Map([['a',mk('MIDI interface 1')],['b',mk('MIDI interface 2')],['c',mk('USB synth')]]),inputs:new Map()};
+      const set=[['MIDI interface 1',1],['MIDI interface 1',2],['MIDI interface 2',1],['USB synth',1],['sound',5],['MIDI interface 2',10],['MIDI interface 2',3],['off',8]];
+      set.forEach(([to,ch],i)=>{R.routes[i].to=to;R.routes[i].ch=ch;});}""")
+    pg.click('.top .routebtn'); pg.wait_for_timeout(500)
+    greek.render_panel(Image.open(io.BytesIO(pg.locator('#routes').screenshot())).convert('RGB'), OUT+'14_trackmidi.png', 'COMPANION APP \u00b7 TRACK MIDI')
+    pg.click('#routedone'); pg.wait_for_timeout(200)
+    greek.render_xl(OUT+'15_xl.png')
     # the demo for Taxis
     pg.click('#go'); pg.wait_for_timeout(400); pg.click('#go'); pg.wait_for_timeout(300)
     pad(1,8); pg.wait_for_timeout(300)
