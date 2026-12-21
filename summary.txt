@@ -1,0 +1,7 @@
+Test Case '-[PetriTests test1_App]' started.
+/Users/runner/work/Petri/Petri/app/Tests/PetriTests.m:68: error: -[PetriTests test1_App] : ((red.intValue) greater than (5000)) failed: ("0") is not greater than ("5000") - shows track 1
+Test Case '-[PetriTests test1_App]' failed (17.422 seconds).
+Test Case '-[PetriTests test2_Plugin]' started.
+Test Case '-[PetriTests test2_Plugin]' passed (20.800 seconds).
+** TEST FAILED **
+test 65, ipa 0

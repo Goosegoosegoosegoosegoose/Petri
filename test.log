@@ -1,0 +1,1391 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test -project Petri.xcodeproj -scheme Petri -destination id=27F000DF-1BD8-443E-9AA6-35614959EEFC -derivedDataPath build CODE_SIGN_IDENTITY=-
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = -
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:27F000DF-1BD8-443E-9AA6-35614959EEFC, OS:26.2, name:iPad (10th generation) }
+{ platform:iOS Simulator, arch:x86_64, id:27F000DF-1BD8-443E-9AA6-35614959EEFC, OS:26.2, name:iPad (10th generation) }
+note: Using codesigning identity override: -
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'PetriTests' in project 'Petri'
+        ➜ Explicit dependency on target 'Petri' in project 'Petri'
+    Target 'Petri' in project 'Petri'
+        ➜ Explicit dependency on target 'PetriAU' in project 'Petri'
+    Target 'PetriAU' in project 'Petri' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x objective-c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/Petri/Petri/app/Petri/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: caa4741a1a06ac1ef4087b86a9c991c9
+Build description path: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/XCBuildData/caa4741a1a06ac1ef4087b86a9c991c9.xcbuilddata
+CreateBuildDirectory /Users/runner/work/Petri/Petri/app/build/Build/Products
+    cd /Users/runner/work/Petri/Petri/app/Petri.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Petri/Petri/app/build/Build/Products
+
+CreateBuildDirectory /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex
+    cd /Users/runner/work/Petri/Petri/app/Petri.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/Petri/Petri/app/Petri.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/Petri/Petri/app/Petri.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri-cac19f042366482877a5d406bb5ec087-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/Petri/Petri/app/Petri.xcodeproj
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri-cac19f042366482877a5d406bb5ec087-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/Petri/Petri/app/Petri.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests.hmap (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests.DependencyStaticMetadataFileList (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests.DependencyMetadataFileList (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-project-headers.hmap (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-own-target-headers.hmap (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-generated-files.hmap (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-all-target-headers.hmap (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-all-non-framework-target-headers.hmap (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+-target arm64-apple-ios16.4-simulator '-std=gnu11' -fobjc-arc -fobjc-weak -fmodules -gmodules '-fmodules-cache-path=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex' -fpascal-strings -O0 -fno-common '-DDEBUG=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -g '-fobjc-abi-version=2' -fobjc-legacy-dispatch -iquote /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-generated-files.hmap -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-own-target-headers.hmap -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-all-target-headers.hmap -iquote /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/PetriTests-project-headers.hmap -I/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/include -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/DerivedSources-normal/arm64 -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/DerivedSources/arm64 -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/DerivedSources -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.LinkFileList (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.hmap (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.DependencyStaticMetadataFileList (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.DependencyMetadataFileList (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-project-headers.hmap (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-own-target-headers.hmap (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-generated-files.hmap (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-all-target-headers.hmap (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-all-non-framework-target-headers.hmap (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-DebugEntryPoint-normal-arm64.txt (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-DebugEntryPoint-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-DebugDylibPath-normal-arm64.txt (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-DebugDylibInstallName-normal-arm64.txt (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+-target arm64-apple-ios16.4-simulator '-std=gnu11' -fobjc-arc -fobjc-weak -fmodules -gmodules '-fmodules-cache-path=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex' -fapplication-extension -fpascal-strings -O0 -fno-common '-DDEBUG=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -g '-fobjc-abi-version=2' -fobjc-legacy-dispatch -iquote /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-generated-files.hmap -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-own-target-headers.hmap -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-all-target-headers.hmap -iquote /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-project-headers.hmap -I/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/include -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/DerivedSources-normal/arm64 -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/DerivedSources/arm64 -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/DerivedSources -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.LinkFileList (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/DerivedSources/Entitlements-Simulated.plist (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/DerivedSources/Entitlements-Simulated.plist
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.hmap (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.DependencyStaticMetadataFileList (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.DependencyMetadataFileList (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-project-headers.hmap (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-own-target-headers.hmap (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-generated-files.hmap (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-all-target-headers.hmap (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-all-non-framework-target-headers.hmap (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-DebugDylibPath-normal-arm64.txt (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-DebugDylibInstallName-normal-arm64.txt (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+-target arm64-apple-ios16.4-simulator '-std=gnu11' -fobjc-arc -fobjc-weak -fmodules -gmodules '-fmodules-cache-path=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex' -fpascal-strings -O0 -fno-common '-DDEBUG=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -g '-fobjc-abi-version=2' -fobjc-legacy-dispatch -iquote /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-generated-files.hmap -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-own-target-headers.hmap -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-all-target-headers.hmap -iquote /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-project-headers.hmap -I/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/include -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/DerivedSources-normal/arm64 -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/DerivedSources/arm64 -I/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/DerivedSources -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/Petri.LinkFileList (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/Petri.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/DerivedSources/Entitlements-Simulated.plist (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    write-file /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/DerivedSources/Entitlements-Simulated.plist
+
+MkDir /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /bin/mkdir -p /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest
+
+MkDir /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /bin/mkdir -p /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex
+
+MkDir /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /bin/mkdir -p /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns
+
+MkDir /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /bin/mkdir -p /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+MkDir /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /bin/mkdir -p /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app
+
+ProcessProductPackaging "" /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "FAKETEAMID.com.goose.petri.au";
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent
+
+ProcessProductPackaging "" /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "FAKETEAMID.com.goose.petri";
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent
+
+ProcessProductPackagingDER /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent.der (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /usr/bin/derq query -f xml -i /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent.der --raw
+
+ProcessProductPackagingDER /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent.der (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /usr/bin/derq query -f xml -i /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent.der --raw
+
+Ld /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/__preview.dylib normal (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.4-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -install_name @rpath/PetriAU.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/__preview.dylib
+
+ProcessInfoPlistFile /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/Info.plist /Users/runner/work/Petri/Petri/app/PetriAU/Info.plist (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-infoPlistUtility /Users/runner/work/Petri/Petri/app/PetriAU/Info.plist -producttype com.apple.product-type.app-extension -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/Info.plist
+
+CpResource /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/petri-files.json /Users/runner/work/Petri/Petri/web/petri-files.json (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Petri/Petri/web/petri-files.json /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex
+
+CpResource /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/lib /Users/runner/work/Petri/Petri/web/lib (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Petri/Petri/web/lib /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex
+
+CpResource /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/ipad.html /Users/runner/work/Petri/Petri/web/ipad.html (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Petri/Petri/web/ipad.html /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex
+
+MkDir /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/unthinned (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /bin/mkdir -p /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/thinned (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /bin/mkdir -p /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/Petri/Petri/app/Petri/Assets.xcassets (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/Petri/Petri/app/Petri/Assets.xcassets --compile /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 16.4 --platform iphonesimulator --bundle-identifier com.goose.petri --generate-objc-asset-symbols /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/DerivedSources/GeneratedAssetSymbols.h
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app /Users/runner/work/Petri/Petri/app/Petri/Assets.xcassets (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/Petri/Petri/app/Petri/Assets.xcassets --compile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPad13,18 --filter-for-device-os-version 26.2 --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 16.4 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/thinned/Assets.car
+
+
+ScanDependencies /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.o /Users/runner/work/Petri/Petri/app/Tests/PetriTests.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    builtin-ScanDependencies -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.o.scan -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.dia -c /Users/runner/work/Petri/Petri/app/Tests/PetriTests.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.o
+
+ScanDependencies /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.o /Users/runner/work/Petri/Petri/app/Shared/PetriView.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    builtin-ScanDependencies -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.o.scan -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.dia -c /Users/runner/work/Petri/Petri/app/Shared/PetriView.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.o
+
+ScanDependencies /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.o /Users/runner/work/Petri/Petri/app/PetriAU/PetriAU.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    builtin-ScanDependencies -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.o.scan -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.dia -c /Users/runner/work/Petri/Petri/app/PetriAU/PetriAU.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.o
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/TargetConditionals-6HC05JEJ1RFOFKGVBBXP99QCW.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/TargetConditionals-6HC05JEJ1RFOFKGVBBXP99QCW.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_float-DV41WI5RP1XXFIHNUXX1MB8HA.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_float-DV41WI5RP1XXFIHNUXX1MB8HA.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/TargetConditionals-26LX52MONOYQAKCKH6H0G5QXA.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/TargetConditionals-26LX52MONOYQAKCKH6H0G5QXA.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_iso646-7CVYUXMP9IE5ZZGOQ8TQ9LG9R.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_iso646-7CVYUXMP9IE5ZZGOQ8TQ9LG9R.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-6SI9V539WJ1GCUW16K4L4RRKX.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-6SI9V539WJ1GCUW16K4L4RRKX.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability_internal-67J05IQ877PDOVF87DHH4YX96.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability_internal-67J05IQ877PDOVF87DHH4YX96.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_float-AVJFQ4KP3QXQBRKKP23OPZ7ZB.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_float-AVJFQ4KP3QXQBRKKP23OPZ7ZB.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-E3VZ9DIYMCYCQLDRZY1ZUQRM5.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-E3VZ9DIYMCYCQLDRZY1ZUQRM5.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_fenv-E8UX1DBA7N617O1QBWEWMYDUM.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_fenv-E8UX1DBA7N617O1QBWEWMYDUM.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_float-9GT4BIEHM77ZW3AOF59ICAD9X.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_float-9GT4BIEHM77ZW3AOF59ICAD9X.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability_internal-A03ONT02AM73LNIBWVCPY19MR.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability_internal-A03ONT02AM73LNIBWVCPY19MR.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-1R34KIYK6FW9MYUDFAQOQX8TP.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-1R34KIYK6FW9MYUDFAQOQX8TP.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_float-ECATQ5WPOPUOEN4O0AMO3UXB5.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_float-ECATQ5WPOPUOEN4O0AMO3UXB5.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_iso646-658FWZYKQYCISDCZW9G3DGAG8.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_iso646-658FWZYKQYCISDCZW9G3DGAG8.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability-42JGHTTOZRJQIG0UA0JHJN47N.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability-42JGHTTOZRJQIG0UA0JHJN47N.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability-21R6BO1MDM15WM109HN1YVDOV.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_availability-21R6BO1MDM15WM109HN1YVDOV.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-6NBSN0XMFMS9SJMR1GAG37QPH.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-6NBSN0XMFMS9SJMR1GAG37QPH.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AvailabilityMacros-9XGE3EJTUMYXYAY8ZY4J3KX7G.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AvailabilityMacros-9XGE3EJTUMYXYAY8ZY4J3KX7G.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrauth-TK62ZFWWTWG38JE1QE0PD7UO.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrauth-TK62ZFWWTWG38JE1QE0PD7UO.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_fenv-7UDYWWIZ0A8B2RKEQYZTHZFPB.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_fenv-7UDYWWIZ0A8B2RKEQYZTHZFPB.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-9TSQXH9JQ07R4YU30G6TYN2H4.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-9TSQXH9JQ07R4YU30G6TYN2H4.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-B6QJWHQ82ZGKD2FR3PZWZUINR.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-B6QJWHQ82ZGKD2FR3PZWZUINR.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-BNSG4UAT1E8HBQMR9GXW9IY3Q.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-BNSG4UAT1E8HBQMR9GXW9IY3Q.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AvailabilityMacros-7MLB46MON29OMPAR8G9E8GAY9.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AvailabilityMacros-7MLB46MON29OMPAR8G9E8GAY9.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/DarwinFoundation-4COWDRI863RATX3NQCXSMRN4.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/DarwinFoundation-4COWDRI863RATX3NQCXSMRN4.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrauth-D45GBFKB1DPZ7GV46QC8Y8OX7.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrauth-D45GBFKB1DPZ7GV46QC8Y8OX7.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-7FPOOOJDZODU6HC7TB01083WO.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-7FPOOOJDZODU6HC7TB01083WO.scan
+
+ScanDependencies /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.o /Users/runner/work/Petri/Petri/app/Petri/main.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    builtin-ScanDependencies -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.o.scan -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.dia -c /Users/runner/work/Petri/Petri/app/Petri/main.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.o
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/DarwinFoundation-75QM97O9LV258ED49216KHTVX.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/DarwinFoundation-75QM97O9LV258ED49216KHTVX.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_locale-A9NTVET8QJGO56KNW48SQQWS0.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_locale-A9NTVET8QJGO56KNW48SQQWS0.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-3E5QO2OECD9D903MP74S0IVNX.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-3E5QO2OECD9D903MP74S0IVNX.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_strings-6T6H0KUPZWNVBO365G37Z771L.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_strings-6T6H0KUPZWNVBO365G37Z771L.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-6EXMRTUU3OWLHO4SFDNT670SG.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-6EXMRTUU3OWLHO4SFDNT670SG.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-3FVAWR0DO7PU8NKXV9SW7KBDB.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-3FVAWR0DO7PU8NKXV9SW7KBDB.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_limits-7MEF2YAMBRK2MWSVSH7W4L7D2.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_limits-7MEF2YAMBRK2MWSVSH7W4L7D2.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-8ASDQAW83E8MBHHT820HGHXID.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-8ASDQAW83E8MBHHT820HGHXID.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-9QGZJVXJVMV9WZ75RNQ3QHEY6.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-9QGZJVXJVMV9WZ75RNQ3QHEY6.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_complex-3QBGQL7XJQWNR69OSP51OK6ZN.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_complex-3QBGQL7XJQWNR69OSP51OK6ZN.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_complex-F7ROAVL5VXQMF3TNMGWLDUF9.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_complex-F7ROAVL5VXQMF3TNMGWLDUF9.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-6PNV16ZTNT2VNKSLAZTUJAMSK.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-6PNV16ZTNT2VNKSLAZTUJAMSK.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_tgmath-8I06T575DRLO589C3DILBQ2QM.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_tgmath-8I06T575DRLO589C3DILBQ2QM.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_setjmp-2X23SFT2USYCP0T5IJA5LNEC7.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_setjmp-2X23SFT2USYCP0T5IJA5LNEC7.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_tgmath-CZ0KRGRNJ39N9PQ1VETBUC3AL.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_tgmath-CZ0KRGRNJ39N9PQ1VETBUC3AL.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/uuid-EKIAQBD3CVVR953E77QF6L55F.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/uuid-EKIAQBD3CVVR953E77QF6L55F.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-1QZYLP2FDSFUZVCC0970JWOHW.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_math-1QZYLP2FDSFUZVCC0970JWOHW.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-6X3SCUPW8FU04K70BT444NQVI.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-6X3SCUPW8FU04K70BT444NQVI.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_setjmp-2G6WR5GNYYAXGK918D417653I.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_setjmp-2G6WR5GNYYAXGK918D417653I.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-6BFGYGA5J0J60MMB14GP6IFS9.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/netinet_in-6BFGYGA5J0J60MMB14GP6IFS9.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/uuid-4T97J6NKES8EWMVFEIGNSHY2Q.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/uuid-4T97J6NKES8EWMVFEIGNSHY2Q.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_assert-9R95VASQHNN1ET0YN0HWD0Z05.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_assert-9R95VASQHNN1ET0YN0HWD0Z05.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_tgmath-8MLM1Z2ABI7OKWQ9G10NHVHUD.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_tgmath-8MLM1Z2ABI7OKWQ9G10NHVHUD.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-V71TJR6TJ8IYGAK0TLNTNH8M.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_sys_select-V71TJR6TJ8IYGAK0TLNTNH8M.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_tgmath-BMPAQ2CML2BWYF7ZI1R3MS5LX.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_tgmath-BMPAQ2CML2BWYF7ZI1R3MS5LX.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-9T9CY7FBIG971T8EOK16FUAZ4.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-9T9CY7FBIG971T8EOK16FUAZ4.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_assert-BBZ7CAXHH6TKEHYIDS4BHFZ98.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_assert-BBZ7CAXHH6TKEHYIDS4BHFZ98.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/xlocale-6GFUVKHG389FJ4EORKEIVK6X.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/xlocale-6GFUVKHG389FJ4EORKEIVK6X.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-39QHK1CUTMTEW1TVSWLNB55DP.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-39QHK1CUTMTEW1TVSWLNB55DP.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_locale-759WFFHRJKLVTMHEF41NM6W7F.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_locale-759WFFHRJKLVTMHEF41NM6W7F.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-5M83WYC7S3MURNN1PHVK1QXI2.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdint-5M83WYC7S3MURNN1PHVK1QXI2.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_inttypes-3G6FRB0B2TZBXOBZQM4B5T9YB.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_inttypes-3G6FRB0B2TZBXOBZQM4B5T9YB.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/xlocale-5Y4XKQ8ERNVP2HAF61K9EOVZS.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/xlocale-5Y4XKQ8ERNVP2HAF61K9EOVZS.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-BGDCJ4BKHBM5W9J95O0V5ZK0U.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-BGDCJ4BKHBM5W9J95O0V5ZK0U.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-8OHAEEVP3YLN78NLQS3OU4RFJ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-8OHAEEVP3YLN78NLQS3OU4RFJ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/runetype-10GOTIOADV43R43JLSMY5QBGG.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/runetype-10GOTIOADV43R43JLSMY5QBGG.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_intrinsics-8XKGAICYIWRWMLI320UIO4YSP.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_intrinsics-8XKGAICYIWRWMLI320UIO4YSP.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_inttypes-AWY2GFTZWFRJQ50ZSD98FWC4C.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_inttypes-AWY2GFTZWFRJQ50ZSD98FWC4C.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-JU0CJJQVA7WJDU5X453ZCJZ6.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-JU0CJJQVA7WJDU5X453ZCJZ6.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-2FW55VDO5YJJOG0E6M7KTZJW2.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-2FW55VDO5YJJOG0E6M7KTZJW2.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-30PZD2796BU864H108WR4518D.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_time-30PZD2796BU864H108WR4518D.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_limits-7OQUSGLMUE7WPZM2WSCQAV7DH.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_limits-7OQUSGLMUE7WPZM2WSCQAV7DH.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/runetype-CGUNSDNSMYQ0DYNINOR1RSY30.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/runetype-CGUNSDNSMYQ0DYNINOR1RSY30.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-C3775P84KUNC3LXAS2F9AYHZL.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-C3775P84KUNC3LXAS2F9AYHZL.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/simd-7BN8SCJ2Z2TC0OT3SESXJVQMF.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/simd-7BN8SCJ2Z2TC0OT3SESXJVQMF.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_ctype-5DVMPDSUMCSYTA0RLQWGXBI16.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_ctype-5DVMPDSUMCSYTA0RLQWGXBI16.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-AWQB2R3YU9R0EO9ANQCKU9VJY.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdatomic-AWQB2R3YU9R0EO9ANQCKU9VJY.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/__wctype-6FKBMEWK4I589UUEBR1I7IEAJ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/__wctype-6FKBMEWK4I589UUEBR1I7IEAJ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-599FZR2Y2FRM9SBD35RHMDUNK.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_useconds_t-599FZR2Y2FRM9SBD35RHMDUNK.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wctype-1BWCC6F0K8N8YYO89M70Z6E1U.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wctype-1BWCC6F0K8N8YYO89M70Z6E1U.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-5QFV4CYU7SZWNMLHVMIWVX0CK.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-5QFV4CYU7SZWNMLHVMIWVX0CK.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_ctype-1P6SNMR2KOI1XM7JCWQ4SLK5C.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_ctype-1P6SNMR2KOI1XM7JCWQ4SLK5C.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdio-1FI7X7L6JLO1GW0SQYI74B3XJ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdio-1FI7X7L6JLO1GW0SQYI74B3XJ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_time-D6SGYR86BJY9A8JB9XNF5VTX7.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_time-D6SGYR86BJY9A8JB9XNF5VTX7.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/__wctype-BZZW6VT43GCGI5I9XE3PB46Z0.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/__wctype-BZZW6VT43GCGI5I9XE3PB46Z0.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/gethostuuid-3FU03LK4NV0I3IBX68TLXSBVT.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/gethostuuid-3FU03LK4NV0I3IBX68TLXSBVT.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wctype-6N164C095DHC9JHS8BJVLP39F.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wctype-6N164C095DHC9JHS8BJVLP39F.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wchar-9BG34R46RGDU7WGBHGG08NXN5.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wchar-9BG34R46RGDU7WGBHGG08NXN5.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-5ZGOQT5IDCLQK8GQQPDIHP1X1.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-5ZGOQT5IDCLQK8GQQPDIHP1X1.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/nl_types-BRU02M5OVRLIQMNSH1IXSDV3T.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/nl_types-BRU02M5OVRLIQMNSH1IXSDV3T.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-4JNI84490UM0MJJ42SPA7IPGE.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_errno-4JNI84490UM0MJJ42SPA7IPGE.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-8DGRSKY57DETJCCBDP22L0BGU.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-8DGRSKY57DETJCCBDP22L0BGU.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_intrinsics-AZLBEK0ZWZN7Z75IU8YBWMUWZ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_intrinsics-AZLBEK0ZWZN7Z75IU8YBWMUWZ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-4ABHV5016MAVJUX88G9LITCW1.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_types-4ABHV5016MAVJUX88G9LITCW1.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-5B0MDDEYR9V1GPE6CT6WDKIJQ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/alloca-5B0MDDEYR9V1GPE6CT6WDKIJQ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_string-CYJ0GJRZC3QQA7ILR00W06JS7.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_string-CYJ0GJRZC3QQA7ILR00W06JS7.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdio-9NGL89RC04WTB9DTCKLS04R3E.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdio-9NGL89RC04WTB9DTCKLS04R3E.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_time-7GQ16YQSX3Y9YER29VCVMFELO.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_time-7GQ16YQSX3Y9YER29VCVMFELO.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-C3XGMK3FR7R9ZNNY1HSGN8ZUO.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_resource-C3XGMK3FR7R9ZNNY1HSGN8ZUO.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wchar-9Z6LUDO89CWS30DG68IMIUF64.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_wchar-9Z6LUDO89CWS30DG68IMIUF64.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/simd-BX26EA2UDW9IHKSS2W2XL0NFV.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/simd-BX26EA2UDW9IHKSS2W2XL0NFV.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/gethostuuid-3MNA9GPU5W9V6I4UL07ACQSAH.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/gethostuuid-3MNA9GPU5W9V6I4UL07ACQSAH.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_strings-YTFNJ847PMK0BE7AABOINHYB.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_strings-YTFNJ847PMK0BE7AABOINHYB.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/mach-9680M1LCVH7UHJL9PZS3TW64F.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/mach-9680M1LCVH7UHJL9PZS3TW64F.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_string-3XHC45BBM60UVIQ2GYVNJHJ08.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_string-3XHC45BBM60UVIQ2GYVNJHJ08.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-DR22EZ20ANAOFUP6KMVWL4G6L.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-DR22EZ20ANAOFUP6KMVWL4G6L.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/nl_types-ED33QTKK7I2DDIK1E17R5WCHM.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/nl_types-ED33QTKK7I2DDIK1E17R5WCHM.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_select-9JUL33EWFOIN71531ZQL7PUE9.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_select-9JUL33EWFOIN71531ZQL7PUE9.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-8DBT2RHUTPB8DH9Y96CJLNT91.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-8DBT2RHUTPB8DH9Y96CJLNT91.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/unistd-6M2BQ6BMRKUH0QH5QUDA17Q3V.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/unistd-6M2BQ6BMRKUH0QH5QUDA17Q3V.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/pthread-6TDF6CKMOS1BVNTIACZNBMRT6.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/pthread-6TDF6CKMOS1BVNTIACZNBMRT6.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-9IKXCEH6O66V882EY8SGVRZRY.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-9IKXCEH6O66V882EY8SGVRZRY.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/mach-O10YUSM4JZHG8CDXHPDUG80I.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/mach-O10YUSM4JZHG8CDXHPDUG80I.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-6MOYG12KVPG94ZBZ2QIMB3TYM.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-6MOYG12KVPG94ZBZ2QIMB3TYM.scan
+
+ScanDependencies /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.o /Users/runner/work/Petri/Petri/app/Shared/PetriView.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    builtin-ScanDependencies -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.o.scan -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.dia -c /Users/runner/work/Petri/Petri/app/Shared/PetriView.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.o
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-3SL7ZIA73T3MO6L5O16ZK5C6J.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_signal-3SL7ZIA73T3MO6L5O16ZK5C6J.scan
+
+LinkAssetCatalog /Users/runner/work/Petri/Petri/app/Petri/Assets.xcassets (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-linkAssetCatalog --thinned /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app --plist-output /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/AppIcon76x76@2x~ipad.png (in target 'Petri' from project 'Petri')
+note: Emplaced /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Assets.car (in target 'Petri' from project 'Petri')
+note: Emplaced /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/AppIcon60x60@2x.png (in target 'Petri' from project 'Petri')
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_select-D14IQMBPP85U6ZCQLSK7R5Z5Z.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_select-D14IQMBPP85U6ZCQLSK7R5Z5Z.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/pthread-22VORRWFAO6COREZJ4VHE83CH.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/pthread-22VORRWFAO6COREZJ4VHE83CH.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-CSMM2K4ES4LLLT4PIGY4ZT42X.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/sys_wait-CSMM2K4ES4LLLT4PIGY4ZT42X.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/unistd-4D48WCGKDYXD7ZXJUHYPE2O2D.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/unistd-4D48WCGKDYXD7ZXJUHYPE2O2D.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-296T5YAB5N7UWZH3D3B444C0R.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/_stdlib-296T5YAB5N7UWZH3D3B444C0R.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-BROZPWJD4R70P10AM1PUBK0V6.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-BROZPWJD4R70P10AM1PUBK0V6.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-9KC0C9ZZQWD84P2BIM7SY1JO3.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-9KC0C9ZZQWD84P2BIM7SY1JO3.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-7UMPBH47UFHF5MSTJ7OP0FSMA.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-7UMPBH47UFHF5MSTJ7OP0FSMA.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-51KQIYUNUSY48D1L4MRAAW817.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-51KQIYUNUSY48D1L4MRAAW817.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-29XZOJMDIU7EZ0FGQUK0PM4CV.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-29XZOJMDIU7EZ0FGQUK0PM4CV.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-6HLBJ9VY4IOKY8WB86SX2017D.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-6HLBJ9VY4IOKY8WB86SX2017D.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-DU9RG2I2GPCBTQT0TSQTF6BYP.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-DU9RG2I2GPCBTQT0TSQTF6BYP.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-3W5GKXOOHURSB4ID250SGH3YM.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-3W5GKXOOHURSB4ID250SGH3YM.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-C5YVS4PKZ4UDKMTNYNP08SACQ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-C5YVS4PKZ4UDKMTNYNP08SACQ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-DZYHJPGNZ5AR1K6LMD25YBOQF.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-DZYHJPGNZ5AR1K6LMD25YBOQF.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-3FRVBDF5J6GQSX38Q1HUOGR43.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-3FRVBDF5J6GQSX38Q1HUOGR43.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/dnssd-9H6JS21Q1E5GMK4C01UEB2NPZ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/dnssd-9H6JS21Q1E5GMK4C01UEB2NPZ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-8RQU1UPRBRXA4VDWJ7ZHYMBJI.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-8RQU1UPRBRXA4VDWJ7ZHYMBJI.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/dnssd-EEPI94OKIAHV7JD9QGMVFYQE8.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/dnssd-EEPI94OKIAHV7JD9QGMVFYQE8.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-D46TUCHCFM1SC6995H3P4EBRJ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-D46TUCHCFM1SC6995H3P4EBRJ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreGraphics-22GVWD0XYE8MEB8XGCLGCCCEY.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreGraphics-22GVWD0XYE8MEB8XGCLGCCCEY.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-9XNR1DE4CX334CE1PBUO3DC4Z.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-9XNR1DE4CX334CE1PBUO3DC4Z.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-ETAE91K5C043XJLSKS947JB5.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-ETAE91K5C043XJLSKS947JB5.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-MNUKIAWJGKCJLM8W2AP4X5H5.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-MNUKIAWJGKCJLM8W2AP4X5H5.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudioTypes-EM2YJLM7Y3T9320QXBEPVC9YR.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudioTypes-EM2YJLM7Y3T9320QXBEPVC9YR.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-4YNJWZD93JN41ZP25Y5ZTLSO5.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-4YNJWZD93JN41ZP25Y5ZTLSO5.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudioTypes-EAI9UNC47QKX4VZVQE4UIDME7.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudioTypes-EAI9UNC47QKX4VZVQE4UIDME7.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudio-3D8B6Y130TLL104SGOW279AT.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudio-3D8B6Y130TLL104SGOW279AT.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreText-QNQRGKUSBUWG3ZDRO0987LEL.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreText-QNQRGKUSBUWG3ZDRO0987LEL.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-9X43UTAL247LIKV4W9RKZI0RM.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-9X43UTAL247LIKV4W9RKZI0RM.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ImageIO-9U2D9LPSCSV979YP4N2XOYH0I.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ImageIO-9U2D9LPSCSV979YP4N2XOYH0I.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudio-ERY6PGSQFCSJHOTCA71F4BWSZ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudio-ERY6PGSQFCSJHOTCA71F4BWSZ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreGraphics-7NMVHSYKTHU9ID2Z2DCWH5IB9.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreGraphics-7NMVHSYKTHU9ID2Z2DCWH5IB9.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-C0BVRNBSZSB3PQ3MEZ7XPMT3B.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-C0BVRNBSZSB3PQ3MEZ7XPMT3B.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ImageIO-85BF04VYB7V2TOTO9J0T7ZXMX.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/ImageIO-85BF04VYB7V2TOTO9J0T7ZXMX.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreText-C4MC1PBY08ZXE0GZGE91XPOY3.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreText-C4MC1PBY08ZXE0GZGE91XPOY3.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Symbols-C0KXLIZMCZ5V6VLJRMCCPGTLD.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Symbols-C0KXLIZMCZ5V6VLJRMCCPGTLD.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/OpenGLES-2GIT21DDUE69PNG4XHRXDTAM7.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/OpenGLES-2GIT21DDUE69PNG4XHRXDTAM7.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UniformTypeIdentifiers-40I4BNK8FKV0ZRSKQIE7ERCKF.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UniformTypeIdentifiers-40I4BNK8FKV0ZRSKQIE7ERCKF.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Network-1M3NB13BB7NO8JA0BR64JT13G.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Network-1M3NB13BB7NO8JA0BR64JT13G.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UniformTypeIdentifiers-4Z0WVMVQ88BHOMZB9KCQT3FLT.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UniformTypeIdentifiers-4Z0WVMVQ88BHOMZB9KCQT3FLT.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/OpenGLES-35PP8ZKC8NPZB1VO63DCABJQK.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/OpenGLES-35PP8ZKC8NPZB1VO63DCABJQK.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Symbols-87NMYCVQSRJHTKRBSHEUCJ7MK.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Symbols-87NMYCVQSRJHTKRBSHEUCJ7MK.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Network-1PP8R3KEJ77TQEMLHKF1VHCJD.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Network-1PP8R3KEJ77TQEMLHKF1VHCJD.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UserNotifications-61B4Z4MAAO2ZPN6N4HIOC7QDL.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UserNotifications-61B4Z4MAAO2ZPN6N4HIOC7QDL.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/IOSurface-CNL5UX1R9QJL6RD0HE1HLCFJE.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/IOSurface-CNL5UX1R9QJL6RD0HE1HLCFJE.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/FileProvider-5YN3IG87V3XWQJM1SAFNON50.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/FileProvider-5YN3IG87V3XWQJM1SAFNON50.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreMIDI-K4BA7OD2U47WJJBOK7KCY5YR.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreMIDI-K4BA7OD2U47WJJBOK7KCY5YR.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreMIDI-9RU102B1XSQASEQNLLWPM2PIO.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreMIDI-9RU102B1XSQASEQNLLWPM2PIO.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UserNotifications-EXDBND3S8AARZWK44JXS8F7QM.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UserNotifications-EXDBND3S8AARZWK44JXS8F7QM.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/IOSurface-GST8M90ELSNK0MK452DS1OCZ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/IOSurface-GST8M90ELSNK0MK452DS1OCZ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AudioToolbox-C5H0BH4XFK6H6TRFKMT82QK9I.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AudioToolbox-C5H0BH4XFK6H6TRFKMT82QK9I.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AudioToolbox-CTHJDHXCPOGK42YBUU7NNMACS.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AudioToolbox-CTHJDHXCPOGK42YBUU7NNMACS.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/FileProvider-EUFJDVLEE1O9VUKL8PRAQAFFB.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/FileProvider-EUFJDVLEE1O9VUKL8PRAQAFFB.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Metal-6IMNJ8Y0UDFEXDQW541OOEIR9.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Metal-6IMNJ8Y0UDFEXDQW541OOEIR9.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Metal-AX81I26N72XG4Q80MMX7T1CNJ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/Metal-AX81I26N72XG4Q80MMX7T1CNJ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AudioUnit-AEZA347A5IRDKSMXYT4LCM03E.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AudioUnit-AEZA347A5IRDKSMXYT4LCM03E.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AudioUnit-7X7QJMYS8VZU2B93GBJD78YVQ.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AudioUnit-7X7QJMYS8VZU2B93GBJD78YVQ.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreVideo-RLAO5ABCXFME4VWA1YI7YF6C.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreVideo-RLAO5ABCXFME4VWA1YI7YF6C.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreVideo-1TLUN2SV4ZNQGOMD8HW59L075.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreVideo-1TLUN2SV4ZNQGOMD8HW59L075.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreMedia-4YEK8OVT20VYGNP7DOIEFYQRR.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreMedia-4YEK8OVT20VYGNP7DOIEFYQRR.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreImage-9MLZGA22WZ1UQHCOZKSB7JB8R.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreImage-9MLZGA22WZ1UQHCOZKSB7JB8R.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/QuartzCore-B05BTQECBG5YJ0KMEENCPGMLS.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/QuartzCore-B05BTQECBG5YJ0KMEENCPGMLS.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreImage-CKGPX8S49QEJLNKLJSRP2IVOI.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreImage-CKGPX8S49QEJLNKLJSRP2IVOI.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/QuartzCore-BNP0FH6I54QTFH3GNE7PPYG98.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/QuartzCore-BNP0FH6I54QTFH3GNE7PPYG98.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UIKit-9BFPB0BM6MOMIECB8N7G7DI4C.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UIKit-9BFPB0BM6MOMIECB8N7G7DI4C.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AVFAudio-AK9QIX463FM6MP3JLA3WBO7L0.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AVFAudio-AK9QIX463FM6MP3JLA3WBO7L0.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/MediaToolbox-CC1A72BL807N8GVU9701D0GZR.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/MediaToolbox-CC1A72BL807N8GVU9701D0GZR.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UIKit-2JPJN6S72RTNZM84TVC1Y2N66.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/UIKit-2JPJN6S72RTNZM84TVC1Y2N66.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreMedia-CRBTT399T56H16B5HL8FVUMNS.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreMedia-CRBTT399T56H16B5HL8FVUMNS.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AVFoundation-DQCYV49YAQPZMJEWS9R7J03CG.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AVFoundation-DQCYV49YAQPZMJEWS9R7J03CG.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/MediaToolbox-7BPFV53OJN6WJT7JLQCXPJXMF.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/MediaToolbox-7BPFV53OJN6WJT7JLQCXPJXMF.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AVFAudio-1K3L41HO6GP342706CF6G0P6V.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AVFAudio-1K3L41HO6GP342706CF6G0P6V.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudioKit-CX6DWABMFI0BCW0B9CHK0NFAF.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudioKit-CX6DWABMFI0BCW0B9CHK0NFAF.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/WebKit-131B2JSLSXGHLKVQJV6MIUOW.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/WebKit-131B2JSLSXGHLKVQJV6MIUOW.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/WebKit-DBYFZ8R7H1ET6QNK6KNTUBTEE.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/WebKit-DBYFZ8R7H1ET6QNK6KNTUBTEE.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/XCUIAutomation-E2CMTCEKQ8GOGNTF3ZFEAN17.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/XCUIAutomation-E2CMTCEKQ8GOGNTF3ZFEAN17.scan
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AVFoundation-E6UPGYR39QHZRTDWOGYBEJLDK.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/AVFoundation-E6UPGYR39QHZRTDWOGYBEJLDK.scan
+
+CompileC /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.o /Users/runner/work/Petri/Petri/app/Petri/main.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.dia -c /Users/runner/work/Petri/Petri/app/Petri/main.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/main.o
+
+CompileC /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.o /Users/runner/work/Petri/Petri/app/Shared/PetriView.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.dia -c /Users/runner/work/Petri/Petri/app/Shared/PetriView.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/PetriView.o
+
+CompileC /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.o /Users/runner/work/Petri/Petri/app/Shared/PetriView.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.dia -c /Users/runner/work/Petri/Petri/app/Shared/PetriView.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriView.o
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/XCTest-EV8PMGRHGB5SRF9BDBQX89X1A.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/XCTest-EV8PMGRHGB5SRF9BDBQX89X1A.scan
+
+CompileC /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.o /Users/runner/work/Petri/Petri/app/Tests/PetriTests.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.dia -c /Users/runner/work/Petri/Petri/app/Tests/PetriTests.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.o
+
+PrecompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudioKit-476GLYCEFEOGXBD7PS27LLNYP.scan
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-precompileModule /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreAudioKit-476GLYCEFEOGXBD7PS27LLNYP.scan
+
+CompileC /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.o /Users/runner/work/Petri/Petri/app/PetriAU/PetriAU.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Using response file: /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/Petri/Petri/app/build/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/Petri/Petri/app/build/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/Petri/Petri/app/build/Index.noindex/DataStore @/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.d --serialize-diagnostics /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.dia -c /Users/runner/work/Petri/Petri/app/PetriAU/PetriAU.m -o /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.o -index-unit-output-path /Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.o
+
+Ld /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/PetriAU.debug.dylib normal (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.4-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU.LinkFileList -install_name @rpath/PetriAU.debug.dylib -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/../../Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/Objects-normal/arm64/PetriAU_dependency_info.dat -fobjc-arc -fobjc-link-runtime -fapplication-extension -Xlinker -alias -Xlinker _NSExtensionMain -Xlinker ___debug_main_executable_dylib_entry_point -framework AudioToolbox -framework AVFoundation -framework CoreAudioKit -framework WebKit -Xlinker -no_adhoc_codesign -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/PetriAU.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-ExecutorLinkFileList-normal-arm64.txt (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    construct-stub-executor-link-file-list /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/PetriAU.debug.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library without Swift entry point. (in target 'PetriAU' from project 'Petri')
+
+Ld /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/PetriAU normal (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.4-simulator -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/../../Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_entry -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-DebugEntryPoint-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriAU.build/PetriAU.appex-Simulated.xcent.der /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/PetriAU.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/PetriAU
+
+CodeSign /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/PetriAU.debug.dylib (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/PetriAU.debug.dylib
+
+CodeSign /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/__preview.dylib (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex/__preview.dylib
+
+CodeSign /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex
+
+RegisterExecutionPolicyException /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex
+
+Touch /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex (in target 'PetriAU' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /usr/bin/touch -c /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex
+
+Ld /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/__preview.dylib normal (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.4-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -install_name @rpath/Petri.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/Petri_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/__preview.dylib
+
+Ld /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri.debug.dylib normal (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.4-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/Petri.LinkFileList -install_name @rpath/Petri.debug.dylib -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/Petri_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Objects-normal/arm64/Petri_dependency_info.dat -fobjc-arc -fobjc-link-runtime -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -framework CoreMIDI -framework WebKit -Xlinker -no_adhoc_codesign -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri.debug.dylib
+
+CpResource /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/petri-files.json /Users/runner/work/Petri/Petri/web/petri-files.json (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Petri/Petri/web/petri-files.json /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app
+
+CpResource /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/lib /Users/runner/work/Petri/Petri/web/lib (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Petri/Petri/web/lib /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app
+
+CpResource /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/ipad.html /Users/runner/work/Petri/Petri/web/ipad.html (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Petri/Petri/web/ipad.html /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks/libXCTestBundleInject.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks/XCUnit.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks/XCTestSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks/XCTestCore.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks/XCTest.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks/Testing.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Frameworks
+
+ConstructStubExecutorLinkFileList /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-ExecutorLinkFileList-normal-arm64.txt (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    construct-stub-executor-link-file-list /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri.debug.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library without Swift entry point. (in target 'Petri' from project 'Petri')
+
+Ld /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri normal (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.4-simulator -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/Petri.app-Simulated.xcent.der /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri
+
+Copy /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriAU.appex /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/PetriAU.appex /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns
+
+ProcessInfoPlistFile /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Info.plist /Users/runner/work/Petri/Petri/app/Petri/Info.plist (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-infoPlistUtility /Users/runner/work/Petri/Petri/app/Petri/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/Petri.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriAU.appex -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Info.plist
+
+ProcessInfoPlistFile /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest/Info.plist /Users/runner/work/Petri/Petri/app/Tests/Info.plist (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-infoPlistUtility /Users/runner/work/Petri/Petri/app/Tests/Info.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest/Info.plist
+
+Ld /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest/PetriTests normal (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.4-simulator -bundle -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -bundle_loader /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri -Xlinker -object_path_lto -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Petri/Petri/app/build/Build/Intermediates.noindex/Petri.build/Debug-iphonesimulator/PetriTests.build/Objects-normal/arm64/PetriTests_dependency_info.dat -fobjc-arc -fobjc-link-runtime -framework XCTest -lXCTestSwiftSupport -framework CoreMIDI -framework AVFoundation -framework CoreAudioKit /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest/PetriTests
+
+CpResource /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest/grid.json /Users/runner/work/Petri/Petri/app/Tests/grid.json (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Petri/Petri/app/Tests/grid.json /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest
+
+CodeSign /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest
+
+Touch /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest (in target 'PetriTests' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /usr/bin/touch -c /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriTests.xctest
+
+CodeSign /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri.debug.dylib (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Petri.debug.dylib
+
+CodeSign /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/__preview.dylib (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/__preview.dylib
+
+CodeSign /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app
+
+ValidateEmbeddedBinary /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriAU.appex (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/PlugIns/PetriAU.appex -signing-cert - -info-plist-path /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app/Info.plist
+
+RegisterExecutionPolicyException /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app
+
+Validate /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    builtin-validationUtility /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app (in target 'Petri' from project 'Petri')
+    cd /Users/runner/work/Petri/Petri/app
+    /usr/bin/touch -c /Users/runner/work/Petri/Petri/app/build/Build/Products/Debug-iphonesimulator/Petri.app
+
+2026-12-21 08:59:09.514918+0000 Petri[19983:55471] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-21 08:59:09.768826+0000 Petri[19983:56599] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: C8519C96-9E68-455E-BD43-60F8A352B4D8])
+2026-12-21 08:59:10.827251+0000 Petri[19983:55471] [Process] WebContent process (0x1120c40c0) took 1.150195 seconds to launch
+2026-12-21 08:59:10.864683+0000 Petri[19983:55471] [Process] GPU process (0x11210c1e0) took 1.133695 seconds to launch
+2026-12-21 08:59:11.547493+0000 Petri[19983:55471] [Process] Networking process (0x1120e34c0) took 1.780247 seconds to launch
+2026-12-21 08:59:12.208542+0000 Petri[19983:55471] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-21 08:59:12.208767+0000 Petri[19983:55471] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-21 08:59:12.209322+0000 Petri[19983:55471] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-21 08:59:12.209952+0000 Petri[19983:55471] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-21 08:59:12.213170+0000 Petri[19983:56677] [ResourceLoadStatistics] WebContent[20411] Unable to filter tracking query parameters (missing data)
+Test Suite 'All tests' started at 2026-12-21 08:59:18.109.
+Test Suite 'PetriTests.xctest' started at 2026-12-21 08:59:18.110.
+Test Suite 'PetriTests' started at 2026-12-21 08:59:18.110.
+Test Case '-[PetriTests test1_App]' started.
+2026-12-21 08:59:18.128477+0000 Petri[19983:56677] [ResourceLoadStatistics] WebContent[20411] Unable to hide query parameters from script (missing data)
+2026-12-21 08:59:18.144483+0000 Petri[19983:55471] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-21 08:59:18.741687+0000 Petri[19983:55471] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+PICTURE 1 no grid
+2026-12-21 08:59:19.329576+0000 Petri[19983:55471] PICTURE 1 no grid
+/Users/runner/work/Petri/Petri/app/Tests/PetriTests.m:68: error: -[PetriTests test1_App] : ((red.intValue) greater than (5000)) failed: ("0") is not greater than ("5000") - shows track 1
+PICTURE 2 grid
+2026-12-21 08:59:28.982381+0000 Petri[19983:55471] PICTURE 2 grid
+Test Case '-[PetriTests test1_App]' failed (17.422 seconds).
+Test Case '-[PetriTests test2_Plugin]' started.
+2026-12-21 08:59:39.428210+0000 Petri[19983:58338] [Render] fence tx observer d303 timed out after 0.600000
+PICTURE 3 plugin waiting
+2026-12-21 08:59:42.523833+0000 Petri[19983:55471] PICTURE 3 plugin waiting
+PICTURE 4 plugin
+2026-12-21 08:59:50.096423+0000 Petri[19983:55471] PICTURE 4 plugin
+Test Case '-[PetriTests test2_Plugin]' passed (20.800 seconds).
+Test Suite 'PetriTests' failed at 2026-12-21 08:59:56.360.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 38.222 (38.250) seconds
+Test Suite 'PetriTests.xctest' failed at 2026-12-21 08:59:56.360.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 38.222 (38.250) seconds
+Test Suite 'All tests' failed at 2026-12-21 08:59:56.360.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 38.222 (38.251) seconds
+2026-12-21 09:00:28.056 xcodebuild[3089:13659] [MT] IDETestOperationsObserverDebug: 376.822 elapsed -- Testing started completed.
+2026-12-21 09:00:28.057 xcodebuild[3089:13659] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-21 09:00:28.057 xcodebuild[3089:13659] [MT] IDETestOperationsObserverDebug: 376.823 sec, +376.823 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Petri/Petri/app/build/Logs/Test/Test-Petri-2026.12.21_08-53-39-+0000.xcresult
+
+Failing tests:
+	-[PetriTests test1_App]
+
+** TEST FAILED **
+
+Testing started
