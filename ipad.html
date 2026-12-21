@@ -17,6 +17,38 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #2f80ff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try { if ((localStorage.getItem("petri-theme") || "greek") === "greek") document.documentElement.classList.add("greek"); } catch (e) { document.documentElement.classList.add("greek"); }</script>
+<style>
+/* the Greek theme: ink on papyrus, a pottery palette, a meander border (button: Theme) */
+@font-face{font-family:Herolith;src:url(fonts/Herolith.ttf)}
+@font-face{font-family:Cinzel;src:url(fonts/Cinzel.ttf)}
+@font-face{font-family:"Patrick Hand";src:url(fonts/PatrickHand.ttf)}
+html.greek{--bg:#f1e4c8;--ink:#2b2118;--soft:#6b5640;--case:#e2cfa6;--key:#f8eedb;--line:#8c6a44;--go:#7d8f3a;color-scheme:light}
+html.greek body{background:#f1e4c8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28' viewBox='0 0 32 28'%3E%3Cg fill='none' stroke='%238c3a1f' stroke-width='2'%3E%3Cpath d='M0 2H32M0 26H32'/%3E%3Cpath d='M4 22V6H22V18H10V12H16'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 6px;padding-top:30px;font-family:"Patrick Hand",Geist,system-ui,sans-serif;font-size:18px}
+html.greek h1,html.greek h2,html.greek h3,html.greek button,html.greek select,html.greek label{font-family:Herolith,Cinzel,serif;letter-spacing:.02em}
+html.greek h1{color:#8c3a1f}
+html.greek button{background:#f8eedb;color:#2b2118;border:2px solid #2b2118;border-radius:12px 9px 13px 8px}
+html.greek button[aria-pressed=true]{background:#2b2118;color:#f1e4c8}
+html.greek #go{background:#7d8f3a;color:#f8eedb;border-color:#2b2118}
+html.greek .case{background:#e2cfa6;border:3px solid #2b2118;border-radius:22px 16px 24px 15px;box-shadow:inset 0 0 0 4px #f1e4c8}
+html.greek #screen{border-radius:10px;border:2px solid #8c3a1f;background:#f1e4c8}
+html.greek .pad{border:2px solid #8a765e;background:#f6ecd6;border-radius:28% 22% 30% 20%}
+html.greek .pad b{color:#2b2118;text-shadow:none;font-family:"Patrick Hand",sans-serif;font-size:15px}
+html.greek .pad.dark b{color:#f8eedb}
+html.greek .pad.on{outline:3px solid #2b2118}
+html.greek #wire select,html.greek .route select,html.greek #routes select{background:#f8eedb;color:#2b2118;border:2px solid #2b2118}
+html.greek #routes{background:#f1e4c8;border:3px solid #2b2118}
+html.greek #said,html.greek #heard{color:#6b5640}
+html.greek .xlhead,html.greek .xlrow>span{color:#2b2118}
+html.greek .xlhead button,html.greek .xlrow button{background:#f8eedb;color:#2b2118;border-color:#2b2118}
+html.greek .xlhead button[aria-pressed=true]{background:#2b2118;color:#f1e4c8}
+html.greek .knob{background:conic-gradient(from 225deg,var(--c) calc(var(--v)*270deg),#b9a585 0 270deg,#0000 0)}
+html.greek .knob::before{background:#f8eedb;border:2px solid #2b2118}
+html.greek .knob::after{background:#2b2118}
+html.greek .fader::before{background:linear-gradient(to top,var(--c) calc(11px + var(--v)*(100% - 22px)),#b9a585 0)}
+html.greek .fader::after{background:#f8eedb;border-block:8px solid #8c6a44;border-inline:2px solid #2b2118}
+html.greek .app body,html.app.greek body{background:#f1e4c8}
+</style>
 </head>
 <body>
 <main>
@@ -42,6 +74,8 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
   <button id="duet" disabled>Play with Petri</button>
   <button id="empty" disabled>Start empty</button>
   <button id="real" disabled aria-pressed="false">Use my real grid</button>
+  <button class="routebtn">Track MIDI</button>
+  <button class="themebtn">Theme</button>
 </div>
 <style>
 #wire{flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
@@ -66,17 +100,40 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
 <div id="wire" hidden>
   <label>Grid <select id="port"></select></label>
   <button id="test" aria-pressed="false">Test sounds</button>
+  <button class="routebtn">Track MIDI</button>
+  <button class="themebtn">Theme</button>
   <span id="heard" aria-live="polite"></span>
 </div>
+<style>
+#routes{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+#routes::backdrop{background:#000a}
+#routes h2{font-size:20px;margin:0 0 4px}
+#routes p{font-size:14px;color:var(--soft);margin:0 0 12px}
+.route{display:grid;grid-template-columns:20px 64px minmax(0,1fr) 92px;gap:8px;align-items:center;margin:6px 0}
+.route i{width:20px;height:20px;border-radius:5px}
+.route select,#routes select{font:500 15px Geist,system-ui,sans-serif;min-height:44px;width:100%;border-radius:8px;border:1px solid var(--line);background:var(--key);color:var(--ink);padding:0 8px}
+.routeall{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.routeall span{flex:1 1 160px;font-size:14px;color:var(--soft)}
+</style>
+<dialog id="routes" aria-labelledby="routes-h">
+  <h2 id="routes-h">Track MIDI</h2>
+  <p>Pick where each track's notes go and on which MIDI channel. Petri remembers this on this device.</p>
+  <div id="routelist"></div>
+  <div class="routeall">
+    <span id="routenote"></span>
+    <button id="routeone">All to one output</button>
+    <button id="routedone">Done</button>
+  </div>
+</dialog>
 <div class="rig">
-<div class="case"><canvas id="screen" width="1024" height="600" tabindex="0" aria-label="The Tulip's screen. Tap a box to change a setting."></canvas></div>
+<div class="case"><canvas id="screen" width="1024" height="600" tabindex="0" aria-label="The Companion App. Tap a box to change a setting."></canvas></div>
 <div class="play">
 <div class="bar">
   <button id="hold" aria-pressed="false">Hold a pad</button>
   <button id="all" aria-pressed="true">All 16 columns</button>
   <button id="left" aria-pressed="false">1 to 8</button>
   <button id="right" aria-pressed="false">9 to 16</button>
-  <span id="said" aria-live="polite">Loading the grid's and the Tulip's code…</span>
+  <span id="said" aria-live="polite">Loading the grid's and the Companion App's code…</span>
 </div>
 <div class="case"><div id="grid" role="group" aria-label="The grid's 128 pads"></div></div>
 </div>
@@ -120,7 +177,7 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
 ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 36px}
 </style>
-<p>This runs the same code as the real grid and Tulip. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same, the arrow keys press the grid's arrows and P plays. An arrow that's dim has nothing to do right now.</p>
+<p>This runs the same code as the real grid and the Companion App. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same, the arrow keys press the grid's arrows and P plays. An arrow that's dim has nothing to do right now.</p>
 <p><strong>Four engines</strong> can play a track, one at a time: Biblion (you write the notes), EUC (it spreads them evenly), Taxis (chords, drums, random notes) and Response (it answers you). In row 8, BIB, EUC and TAX open their pages. Press the bright one again for the SET page, then pick an engine with the last four pads in row 7.</p>
 <div class="cols">
 <div>
@@ -129,7 +186,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 <li>Press <strong>Play with Petri</strong>. A quiet beat starts, and row 1 turns cyan: it's your turn.</li>
 <li>Play a few notes in rows 2 to 6, then stop. On a computer, the keys A to K play too.</li>
 <li>Petri answers on the next bar, in magenta.</li>
-<li>On the Tulip's screen, tap the right half of STYLE for echo, canon and counter.</li>
+<li>On the Companion App, tap the right half of STYLE for echo, canon and counter.</li>
 <li>In canon and counter, Petri plays while you play.</li>
 <li>PRT in row 7 keeps your call and the answer in Biblion.</li>
 </ol>
@@ -297,7 +354,26 @@ function noteOff(ch, n) {
 }
 
 /* ---------- the Launch Control XL 3: sends the same messages as the real one ---------- */
-const TRK = [["#ff2a2a","#fff"],["#ff6e00","#161514"],["#ffe600","#161514"],["#00ff28","#161514"],["#00e6ff","#161514"],["#3c64ff","#fff"],["#a83cff","#fff"],["#ff2d9b","#161514"]];
+const GREEK = document.documentElement.classList.contains("greek");
+/* the Greek theme's colors: dark becomes papyrus, light becomes ink, colors become pottery */
+const PAPER = [241, 228, 200], INK = [43, 33, 24];
+const POTS = [[0, [196, 79, 41]], [28, [217, 130, 43]], [48, [219, 173, 56]], [100, [120, 140, 56]],
+              [180, [56, 148, 148]], [225, [51, 82, 143]], [275, [107, 61, 115]], [330, [184, 74, 107]]];
+function pottery(r, g, b) {             // -> [color, how lit 0-1, true if a grey]
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx / 255;
+  if (!mx || (mx - mn) / mx < 0.2) return [null, v, true];
+  let h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4;
+  h = (h * 60 + 360) % 360;
+  const d = p => Math.min(Math.abs(p[0] - h), 360 - Math.abs(p[0] - h));
+  return [POTS.reduce((a, p) => d(p) < d(a) ? p : a)[1], v, false];
+}
+const mixc = (a, c, t) => a.map((x, i) => Math.round(x + (c[i] - x) * t));
+function greekRGB(r, g, b) {
+  const [pot, v, grey] = pottery(r, g, b);
+  return grey ? mixc(PAPER, INK, v) : mixc(PAPER, pot, Math.min(1, v * 1.1));
+}
+const css = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+const TRK = GREEK ? POTS.map(p => [css(p[1]), "#f8eedb"]) : [["#ff2a2a","#fff"],["#ff6e00","#161514"],["#ffe600","#161514"],["#00ff28","#161514"],["#00e6ff","#161514"],["#3c64ff","#fff"],["#a83cff","#fff"],["#ff2d9b","#161514"]];
 const xlSend = (cc, v) => { audio(); if (py) py.jack(0xBF, cc, v); };
 const xlBtn = {track: [], mute: []};
 let free = false;
@@ -361,8 +437,11 @@ const PG = window.PG = {
     if (wire.on) return;           // the real grid is playing, not this one
     const s = a & 0xF0, ch = (a & 15) + 1;
     if (a >= 0xF8) return;
-    if (s === 0x90) noteOn(ch, b, c); else if (s === 0x80) noteOff(ch, b);
-    else if (s === 0xB0 && ch < 9 && ac) chan(ch).frequency.setTargetAtTime(120 * 2 ** (c / 18), ac.currentTime, .02);
+    if (ch <= NT && s < 0xF0) {
+      route(ch, s, b, c, true);
+      if (s === 0xB0 && ac && routes[ch - 1].to === "sound") chan(ch).frequency.setTargetAtTime(120 * 2 ** (c / 18), ac.currentTime, .02);
+    }
+    else if (s === 0x90) noteOn(ch, b, c); else if (s === 0x80) noteOff(ch, b);
     if (a === 0xBF) xlState(b, c);
     if (toTulip.length < 2000) toTulip.push([a, b, c]);
   },
@@ -370,6 +449,14 @@ const PG = window.PG = {
     const el = pads[y * 100 + x], r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
     const m = Math.max(r, g, b, 1), k = 255 * (m / 255) ** .5 / m;   // LEDs look brighter than screens
     const up = v => Math.round(v * k);
+    if (GREEK) {                   // solid = lit, hatched = dim, outlined = faint
+      const [pot, v, grey] = pottery(r, g, b), col = css(grey ? mixc(PAPER, INK, Math.max(v, .35)) : pot);
+      el.classList.toggle("dark", c && v >= .5 && (!grey || v < .75));
+      el.style.borderColor = !c ? "" : v >= .5 ? "#2b2118" : col;
+      el.style.background = !c ? "" : v >= .5 ? (grey && v > .75 ? "#fdf7ea" : col)
+        : v < .09 ? "#f6ecd6" : `repeating-linear-gradient(45deg,${col} 0 2px,#f6ecd6 2px ${v < .2 ? 9 : 5}px)`;
+      return;
+    }
     el.style.background = c ? `rgb(${up(r)},${up(g)},${up(b)})` : "#171615";
   },
   say(s) { $("said").textContent = s; },
@@ -454,8 +541,12 @@ draw()
 
 /* ---------- the Tulip: Python ---------- */
 const cv = $("screen"), g2 = cv.getContext("2d");
-const COL = Array.from({length: 256}, (_, p) => `rgb(${(p >> 5) * 255 / 7},${(p >> 2 & 7) * 255 / 7},${(p & 3) * 85})`);
-const FONT = {5:"600 13px Geist,system-ui,sans-serif", 1:"600 17px Geist,system-ui,sans-serif", 18:"600 27px Geist,system-ui,sans-serif"};
+const COL = Array.from({length: 256}, (_, p) => {
+  const c = [Math.round((p >> 5) * 255 / 7), Math.round((p >> 2 & 7) * 255 / 7), (p & 3) * 85];
+  return css(GREEK ? greekRGB(...c) : c);
+});
+const FONT = GREEK ? {5: "15px 'Patrick Hand',sans-serif", 1: "17px Herolith,Cinzel,serif", 18: "28px Herolith,Cinzel,serif"}
+  : {5:"600 13px Geist,system-ui,sans-serif", 1:"600 17px Geist,system-ui,sans-serif", 18:"600 27px Geist,system-ui,sans-serif"};
 const touchAt = [0, 0];
 window.TU = {
   rect(x, y, w, h, c, f) { if (w <= 0 || h <= 0) return; if (f) { g2.fillStyle = COL[c]; g2.fillRect(x, y, w, h); } else { g2.strokeStyle = COL[c]; g2.lineWidth = 1; g2.strokeRect(x + .5, y + .5, w - 1, h - 1); } },
@@ -523,8 +614,8 @@ petri.WAITING[False] = ("Can't see the grid", ("1. Plug the grid into the iPad's
     "2. Pick it in the Grid list above this screen."))
 petri.WAITING[True] = ("The grid is connected, but Petri doesn't answer", ("1. Is the grid's bottom row lit? If not, start Petri on it.",
     "2. If it's lit, upload the newest p_link.lua to the grid."))
-if TU.app():                  # the iPad: there's no Tulip
-    petri.TRACK_NAMES[:] = ["MIDI channel %d" % (i + 1) for i in range(8)]
+petri.status = lambda: "XL 3: on" if petri.xl and petri.xl.heard else ""
+if TU.app():                  # the iPad
     petri.status = lambda: ""
     petri.WAITING[False] = ("Can't see the grid", ("1. Plug the grid into the iPad.", "2. Pick it in the Grid list at the bottom."))
     petri.WAITING[True] = ("Waiting for the grid", ("1. Is the grid's bottom row lit? If not, unplug it and plug it back in.",
@@ -557,6 +648,9 @@ def pump():
 def touched(up):
     if hook[0]: hook[0](up)
 def wheel(i, d): petri.turn_box(i, d)
+def names(s):                   # the page says where each track goes
+    petri.TRACK_NAMES[:] = s.split("|")
+    petri.dirty.add("all")
 `;
 
 /* ---------- start ---------- */
@@ -573,14 +667,16 @@ async function boot() {
     else toTulip.length = 0;
   }, 8);
   $("go").disabled = $("empty").disabled = false; $("go").textContent = "Play the demo";
-  PG.say("Ready. The grid works. The Tulip's screen is loading…");
+  PG.say("Ready. The grid works. The Companion App is loading…");
+  if (GREEK) await Promise.race([Promise.all(["17px Herolith", "15px 'Patrick Hand'"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   const { loadMicroPython } = await import("./lib/micropython.mjs");
   const mp = await loadMicroPython({ url: new URL("lib/micropython.wasm", location.href).href, heapsize: 4 * 1048576, stdout: s => console.log(s) });
   mp.FS.mkdir("/petri");
   for (const f of list) if (f.file.endsWith(".py")) mp.FS.writeFile("/petri/" + f.file, f.text);
   mp.runPython(PY);
   const G = mp.globals;
-  py = { midi_in: G.get("midi_in"), pump: G.get("pump"), touched: G.get("touched"), wheel: G.get("wheel"), jack: G.get("jack"), fresh: G.get("fresh_link") };
+  py = { midi_in: G.get("midi_in"), pump: G.get("pump"), touched: G.get("touched"), wheel: G.get("wheel"), jack: G.get("jack"), fresh: G.get("fresh_link"), names: G.get("names") };
+  showRoutes();
   PG.say("Ready.");
   $("real").disabled = false;
   if (APP || location.hash === "#grid") useGrid(true);
@@ -611,6 +707,83 @@ $("duet").onclick = () => {
 };
 setInterval(() => { if (!$("go").disabled) $("go").textContent = isPlaying() ? "Stop" : demo || !fresh ? "Play" : "Play the demo"; }, 200);
 
+/* ---------- where each track's notes go ---------- */
+const NT = 8, SWATCH = ["#ff0000", "#ff6e00", "#ffe600", "#00ff28", "#00e6ff", "#0032ff", "#a000ff", "#ff0096"];
+const routes = (() => {
+  let r = null; try { r = JSON.parse(localStorage.getItem("petri-routes")); } catch (e) {}
+  return Array.from({ length: NT }, (_, i) => ({ to: (r && r[i] && r[i].to) || "sound", ch: (r && r[i] && r[i].ch) || i + 1 }));
+})();
+const sounding = new Map();      // track * 128 + note -> [output or null for the test sound, channel]
+const outPort = name => (wire.midi && [...wire.midi.outputs.values()].find(o => o.name === name && o.state !== "disconnected")) || null;
+function put(p, m) { try { p.send(m); } catch (e) {} }
+function route(t, s, b, c, stand) {           // t: track 1 to 8, s: the message type without its channel
+  const r = routes[t - 1], k = t * 128 + b;
+  if (s === 0x90 || s === 0x80) {
+    const old = sounding.get(k);
+    if (old) { sounding.delete(k); if (old[0]) put(old[0], [0x80 | old[1] - 1, b, 0]); else noteOff(t, b); }
+    if (s === 0x80 || !c || r.to === "off") return;
+    if (r.to === "sound") { if (stand && ac) { noteOn(t, b, c); sounding.set(k, [null, t]); } return; }
+    const p = outPort(r.to);
+    if (p) { put(p, [0x90 | r.ch - 1, b, c]); sounding.set(k, [p, r.ch]); }
+    return;
+  }
+  if (r.to !== "sound" && r.to !== "off") { const p = outPort(r.to); if (p) put(p, s >= 0xC0 && s < 0xE0 ? [s | r.ch - 1, b] : [s | r.ch - 1, b, c]); }
+}
+function silence(t, soundOnly) {               // end the notes still sounding (all tracks, or track t)
+  for (const [k, o] of sounding) {
+    if ((t && k >> 7 !== t) || (soundOnly && o[0])) continue;
+    sounding.delete(k);
+    if (o[0]) put(o[0], [0x80 | o[1] - 1, k & 127, 0]); else noteOff(k >> 7, k & 127);
+  }
+}
+function saveRoutes() {
+  try { localStorage.setItem("petri-routes", JSON.stringify(routes)); } catch (e) {}
+  if (py && py.names) py.names(routes.map((r, i) => r.to === "off" ? "Track " + (i + 1) + " · off" : r.to === "sound" ? "Track " + (i + 1) : "Track " + (i + 1) + " · ch " + r.ch).join("|"));
+}
+function showRoutes() {
+  saveRoutes();
+  if (!$("routes").open) return;
+  const outs = wire.midi ? [...wire.midi.outputs.values()].filter(o => o.state !== "disconnected" && !(wire.out && o === wire.out)).map(o => o.name) : [];
+  $("routenote").textContent = !wire.midi ? "Can't see MIDI outputs in this browser." : outs.length ? "" : "No MIDI outputs found. Plug in your synths or interface.";
+  $("routelist").replaceChildren(...routes.map((r, i) => {
+    const row = document.createElement("div"); row.className = "route";
+    const sw = document.createElement("i"); sw.style.background = SWATCH[i];
+    const name = document.createElement("span"); name.textContent = "Track " + (i + 1);
+    const to = document.createElement("select"); to.setAttribute("aria-label", "Track " + (i + 1) + " output");
+    const names = [...outs]; if (r.to !== "sound" && r.to !== "off" && !names.includes(r.to)) names.push(r.to);
+    to.append(new Option("Test sound", "sound", false, r.to === "sound"), new Option("Off", "off", false, r.to === "off"),
+      ...names.map(n => new Option(outs.includes(n) ? n : n + " (not plugged in)", n, false, r.to === n)));
+    const ch = document.createElement("select"); ch.setAttribute("aria-label", "Track " + (i + 1) + " MIDI channel");
+    for (let c = 1; c <= 16; c++) ch.append(new Option("Ch " + c, c, false, r.ch === c));
+    ch.disabled = r.to === "sound" || r.to === "off";
+    to.onchange = () => { silence(i + 1); r.to = to.value; ch.disabled = r.to === "sound" || r.to === "off"; saveRoutes(); };
+    ch.onchange = () => { silence(i + 1); r.ch = +ch.value; saveRoutes(); };
+    row.append(sw, name, to, ch); return row;
+  }));
+}
+async function openRoutes() {
+  if (!wire.midi && navigator.requestMIDIAccess) {
+    try { wire.midi = await navigator.requestMIDIAccess(); wire.midi.onstatechange = () => { if (wire.on) ports(); if ($("routes").open) showRoutes(); }; } catch (e) {}
+  }
+  $("routes").showModal(); showRoutes();
+}
+document.querySelectorAll(".routebtn").forEach(b => b.onclick = openRoutes);
+document.querySelectorAll(".themebtn").forEach(b => {
+  b.textContent = GREEK ? "Theme: Greek" : "Theme: Night";
+  b.onclick = () => { try { localStorage.setItem("petri-theme", GREEK ? "night" : "greek"); } catch (e) {} location.reload(); };
+});
+window.petriRoutes = { routes, wire, show: showRoutes, save: saveRoutes };   // for testing
+$("routedone").onclick = () => $("routes").close();
+$("routeone").onclick = () => {
+  const first = routes.find(r => r.to !== "sound" && r.to !== "off");
+  const sel = $("routelist").querySelector("select");
+  const to = first ? first.to : sel && sel.options[2] ? sel.options[2].value : null;
+  if (!to) return;
+  silence();
+  routes.forEach((r, i) => { r.to = to; r.ch = i + 1; });
+  showRoutes();
+};
+
 /* ---------- the real grid, over Web MIDI ---------- */
 const GRIDS = /freepoet|grid|monome|iii|pico|rp2/i, MIXER = /launch control|lcxl/i;
 if (APP) {
@@ -633,14 +806,14 @@ function connect(p) {
   const out = p ? [...wire.midi.outputs.values()].find(o => o.name === p.name && o.state !== "disconnected") || null : null;
   if (wire.in === p && wire.out === out && p) return;
   if (wire.in) wire.in.onmidimessage = null;
-  wire.in = p; wire.out = out; wire.seen = 0; toTulip.length = 0; for (const k of voices.keys()) noteOff(k >> 7, k & 127); py.fresh();
+  wire.in = p; wire.out = out; wire.seen = 0; toTulip.length = 0; silence(); for (const k of voices.keys()) noteOff(k >> 7, k & 127); py.fresh();
   if (!p) { heard("No grid picked yet."); return; }
   heard(out ? "Waiting for " + p.name + "…" : p.name + " only sends. Petri can't talk back to it.");
   p.onmidimessage = e => {
     const [a, b, c] = e.data;
     if (a >= 0xF0 || e.data.length < 3) return;
     if (!wire.seen++) heard("Hearing " + p.name + ".");
-    if (wire.sound && a < 0xA0 && b && (a & 15) < 8) (a & 0xF0) === 0x90 && c ? noteOn((a & 15) + 1, b, c) : noteOff((a & 15) + 1, b);
+    if ((a & 15) < NT) route((a & 15) + 1, a & 0xF0, b, c, wire.sound);
     if (toTulip.length < 4000) toTulip.push([a, b, c]);
   };
 }
@@ -648,7 +821,7 @@ async function useGrid(on) {
   if (on && !wire.midi) {
     if (!navigator.requestMIDIAccess) { PG.say("This browser can't talk to MIDI gear. On an iPad, open this page in the free app MIDIWeb. On a computer, use Chrome or Edge."); return; }
     try { wire.midi = await navigator.requestMIDIAccess(); } catch (e) { PG.say("The browser didn't allow MIDI. Allow it, then press the button again."); return; }
-    wire.midi.onstatechange = () => wire.on && ports();
+    wire.midi.onstatechange = () => { if (wire.on) ports(); if ($("routes").open) showRoutes(); };
   }
   if (on) { if (isPlaying()) call("event_grid", 16, 8, 1); run("for t = 1, NT do note_off_all(t) end", "quiet"); }
   wire.on = on; toGrid.length = toTulip.length = 0;
@@ -666,7 +839,7 @@ $("port").onchange = () => {
 };
 $("test").onclick = () => {
   wire.sound = !wire.sound; $("test").setAttribute("aria-pressed", wire.sound);
-  if (wire.sound) audio(); else for (const k of voices.keys()) noteOff(k >> 7, k & 127);
+  if (wire.sound) audio(); else { silence(0, true); for (const k of voices.keys()) noteOff(k >> 7, k & 127); }
 };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});   // works offline
 
@@ -709,7 +882,7 @@ const at = e => { const r = cv.getBoundingClientRect(); touchAt[0] = (e.clientX 
 cv.addEventListener("pointerdown", e => { if (!py) return; e.preventDefault(); audio(); at(e); py.touched(false); });
 addEventListener("pointerup", () => py && py.touched(true));
 cv.addEventListener("wheel", e => { if (!py) return; at(e); if (touchAt[1] < 432) return; e.preventDefault(); py.wheel(touchAt[0] >> 7, e.deltaY < 0 ? 1 : -1); }, { passive: false });
-boot().catch(e => { console.error(e); PG.say("Couldn't load the Tulip's screen: " + e.message + ". The grid may still work."); });
+boot().catch(e => { console.error(e); PG.say("Couldn't load the Companion App: " + e.message + ". The grid may still work."); });
 </script>
 </body>
 </html>
