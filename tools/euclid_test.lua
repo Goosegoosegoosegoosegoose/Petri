@@ -247,5 +247,17 @@ for _, e in ipairs(log) do if e[2] < 0 or e[2] > 127 or e[3] < 1 or e[3] > 127 o
 check(#log > 0 and bad == 0, "random settings on all tracks: " .. #log .. " notes, " .. bad .. " bad")
 save(); gen_load()
 
+---------------------------------------------------------------- hold a page key
+select_track(4); set_engine(nil); gen_open(nil); settings = false
+down(K_EUC, 8); check(gpage == "eu" and tracks[4].eng == nil, "a short press only opens the page")
+wait(0.3); check(tracks[4].eng == nil, "not yet")
+wait(0.6); check(tracks[4].eng == "eu", "held: the track plays Euclid")
+up(K_EUC, 8); check(gpage == "eu" and not settings, "letting go doesn't open SET")
+press(K_EUC, 8); check(settings, "a short press on the page you're on: SET")
+press(K_EUC, 8); check(not settings, "and back")
+local tp = page_of(K_TAX)    -- Taxis, if this test loaded it
+if PAGES[tp] then down(K_TAX, 8); wait(1); up(K_TAX, 8); check(tracks[4].eng == tp and gpage == tp, "hold the third page key: its engine plays") end
+down(K_BIB, 8); wait(1); up(K_BIB, 8); check(tracks[4].eng == nil and gpage == nil, "hold BIB: back to Biblion")
+
 collectgarbage(); collectgarbage()
 print(checks .. " checks, " .. fails .. " failed")

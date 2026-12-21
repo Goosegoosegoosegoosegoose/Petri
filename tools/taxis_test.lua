@@ -233,6 +233,13 @@ for t = 1, 8 do tracks[t].mute = false; press(t, 8); if gpage ~= "tax" then pres
 for _ = 1, 800 do clock_tick() end
 stop()
 check(true, "no errors")
+-- hold TAX: the track plays Taxis
+select_track(5); set_engine(nil); gen_open(nil); settings = false
+local t0 = get_time
+down(K_TAX, 8); check(gpage == "tax" and tracks[5].eng == nil, "TAX tapped: only opens the page")
+get_time = function() return t0() + 1 end; page_hold(); up(K_TAX, 8); get_time = t0
+check(tracks[5].eng == "tax" and gpage == "tax" and not settings, "TAX held: the track plays Taxis")
+
 local fails, checks = result()
 print(checks .. " checks, " .. fails .. " failed")
 os.exit(fails == 0 and 0 or 1)

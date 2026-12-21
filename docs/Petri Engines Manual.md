@@ -24,8 +24,9 @@ Each of the 8 tracks has one engine at a time. Switching keeps everything: the o
 **Give a track an engine**
 
 1. Press the track's key: row 8, keys 1–8.
-2. Press the engine's page: row 8, key 9 (Biblion), 10 (Euclid) or 11 (Taxis). You're now looking at it. Nothing has changed yet. (If its key is already bright, skip this: pressing it again opens SET.)
-3. Press row 7, key 14 (Biblion), 15 (Euclid) or 16 (Taxis). Now it plays the track. Changing a setting on a Euclid page, or on Taxis' CHORD, MULTI, STOCH or MATRIX tab, does this too.
+2. **Hold** the engine's page key for about a second: row 8, key 9 (Biblion), 10 (Euclid) or 11 (Taxis). Its page opens and it plays the track.
+
+A quick tap on a page key only opens the page to look at: the track keeps its engine. (Tapping the bright one again opens SET.) Other ways to make an engine active: row 7, key 14 (Biblion), 15 (Euclid) or 16 (Taxis), or change a setting on a Euclid page, or on Taxis' CHORD, MULTI, STOCH or MATRIX tab.
 
 On the Tulip: tap BIBLION, EUCLID or TAXIS at the top, then MAKE ACTIVE.
 

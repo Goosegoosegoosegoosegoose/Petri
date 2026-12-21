@@ -23,6 +23,7 @@ y=8       T1 T2 T3 T4 T5 T6 T7 T8 BIB EUC TAX ◀  ▶  ▼  ▲ ▶   toolbar
 | EUC | row 8, x10 | mint | the Euclid page (`Euclid Mode.md`) |
 | Taxis | row 8, x11 | orange | the Taxis page (`Taxis Mode.md`). Dark if its files aren't uploaded |
 | SET | the bright one of x9–11, again | blinks amber while it's open | open / close the settings page |
+| Make active | hold any of x9–11 for about a second | the engine key on row 7 lights | the track plays that page's engine (BIB = Biblion) |
 | PLAY | row 8, x16 | green | play / stop; flashes white on the beat |
 
 Rows 1–7 are notes of the scale, highest at the top. Root-note rows have a faint white band, 5th rows a fainter one. Kit tracks (track 6) play a fixed note per row instead, with their kit rows banded.

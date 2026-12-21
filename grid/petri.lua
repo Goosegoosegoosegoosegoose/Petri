@@ -289,6 +289,7 @@ blinker = metro.init(function()
     if not ALL_PARTS and not petri_code then pcall(fs_write_file, TRY, "0") end
   end
   make_room()
+  if page_hold then page_hold() end
   collectgarbage("step")   -- keep cleaning up even when nothing is happening
   if clear_armed and get_time() - clear_armed > 2 then clear_armed = nil end
   if dirty and not playing and get_time() - last_edit > 1.5 then save() end

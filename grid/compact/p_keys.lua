@@ -31,10 +31,8 @@ local function toolbar(x)
   elseif x >= K_BIB and x <= K_TAX then
     local p = page_of(x)
     clear_armed = nil
-    if gpage == p then
-      settings = not settings
-      held = nil
-    elseif gen_open then gen_open(p) end
+    page_held = { x = x, t = get_time(), here = gpage == p and not overview }
+    if gpage ~= p and gen_open then gen_open(p) end
   elseif gpage and not settings and x >= K_NAV_L and x <= K_NAV_U then
     gen_nav(x)
   elseif x == K_NAV_L or x == K_NAV_R then
@@ -117,6 +115,18 @@ local function overview_key(x, y)
   show_cue("bar")
   info()
 end
+function page_hold()
+  local h = page_held
+  if not h or h.done or get_time() - h.t < HOLD_ACTIVE then return end
+  h.done = true
+  local p = page_of(h.x)
+  if p and not PAGES[p] then return end
+  set_engine(p)
+  if gpage ~= p then gen_open(p) end
+  settings = false
+  ps("track %d plays %s", cur, p == "eu" and "Euclid" or p == "tax" and "Taxis" or p == "rsp" and "Response" or "Biblion")
+  changed()
+end
 event_grid = function(x, y, z)
   if z == 0 and resp_up and resp_up(x, y) then draw(); return end
   if overview then
@@ -125,7 +135,14 @@ event_grid = function(x, y, z)
     return
   end
   if y == 8 then
-    if z == 1 then toolbar(x) end
+    if z == 1 then toolbar(x)
+    elseif page_held and page_held.x == x then
+      if page_held.here and not page_held.done then
+        settings = not settings
+        held = nil
+      end
+      page_held = nil
+    end
     draw()
     return
   end

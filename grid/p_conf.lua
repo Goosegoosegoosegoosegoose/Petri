@@ -86,6 +86,7 @@ OV_REVERSE = true  -- overview page: track 8 on top, track 1 on the bottom
 
 -- toolbar keys (row 8)
 K_BIB, K_EUC, K_TAX = 9, 10, 11   -- the pages. The one you're on again = SET
+HOLD_ACTIVE = 0.8                  -- hold a page key this long (seconds): its engine plays the track
 K_NAV_L, K_NAV_R, K_NAV_D, K_NAV_U = 12, 13, 14, 15
 K_PLAY = 16
 K_ENGINE = 14          -- row 7, also on the SET page: Biblion, EUC, Taxis
