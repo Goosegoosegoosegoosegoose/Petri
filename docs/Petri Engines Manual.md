@@ -2,13 +2,13 @@
 
 How each engine thinks, then every function: what it does, the steps, a picture, and something to try.
 
-**How to read the steps.** Rows count from the top (1–8), keys from the left (1–16). "Row 3, key 5" is the third row down, fifth key over. Yellow numbers in the pictures match the numbers in the text. Every setting on the grid is also a box on the Tulip's screen: tap its right half for more, its left half for less.
+**How to read the steps.** Rows count from the top (1–8), keys from the left (1–16). "Row 3, key 5" is the third row down, fifth key over. Yellow numbers in the pictures match the numbers in the text. Every setting on the grid is also a box on the Companion App: tap its right half for more, its left half for less.
 
-This matches the grid files and the Tulip version of December 19, 2026.
+This matches grid firmware test 3 and the Companion App (the Petri app on the iPad, or Petri in the browser) of December 21, 2026.
 
 ## 1. What an engine is
 
-An engine decides **when a track plays and which notes**. The instrument (Tulip, a synth, the drum kit) only makes the sound.
+An engine decides **when a track plays and which notes**. The instrument (a synth, the drum kit) only makes the sound.
 
 Each of the 8 tracks has one engine at a time. Switching keeps everything: the other engines' notes and settings wait where you left them.
 
@@ -28,7 +28,7 @@ Each of the 8 tracks has one engine at a time. Switching keeps everything: the o
 
 A quick tap on a page key only opens the page to look at: the track keeps its engine. (Tapping the bright one again opens SET.) Other ways to make an engine active: row 7, key 14 (Biblion), 15 (Euclid) or 16 (Taxis), or change a setting on a Euclid page, or on Taxis' CHORD, MULTI, STOCH or MATRIX tab.
 
-On the Tulip: tap BIBLION, EUCLID or TAXIS at the top, then MAKE ACTIVE.
+On the Companion App: tap BIBLION, EUCLID or TAXIS at the top, then MAKE ACTIVE.
 
 **How to read the pictures of notes**
 
@@ -44,7 +44,7 @@ Biblion is a piano roll. Time goes left to right, pitch goes bottom to top, and 
 
 The grid shows only the notes of your scale, so there are no wrong keys. With a 7-note scale, 7 rows are one octave. The lighter rows are the root note.
 
-![Biblion on the Tulip and the grid](img/manual/s01_biblion.png)
+![Biblion on the Companion App and the grid](img/manual/s01_biblion.png)
 
 1. The track you're editing
 2. A note: bright where it starts, darker while it's held
@@ -119,7 +119,7 @@ Every pulse then passes through the tabs, in this order:
 
 ![The keys every engine page shares](img/manual/s05_tools.png)
 
-- **1. Tabs:** row 7, keys 1–8. Press the open tab again for its second half. On the Tulip you see both halves at once.
+- **1. Tabs:** row 7, keys 1–8. Press the open tab again for its second half. On the Companion App you see both halves at once.
 - **2–7. Tool keys:** they're in chapter 6.
 - **8. ▼ ▲** change the last setting you touched by 1.
 
@@ -228,7 +228,7 @@ Row 6: key 8 is 100 %, until the next step. Key 2 is short and dry. Key 16 is 20
 
 ![The PITCH tab](img/manual/s13_pitch.png)
 
-**1. The note pool** is the set of notes Euclid may use. Rows 3–6 are four octaves, and the keys are the notes of your scale. ▼ ▲ show other octaves. How the pool is played is decided on the VOICE tab.
+**1. The note pool** is the set of notes Euclid may use. Every key in rows 3–6 is a note of your scale. Each row starts on the root, an octave above the row below it, and runs on up the scale across all 16 keys, so the same note can show on two rows. ▼ ▲ show other octaves. How the pool is played is decided on the VOICE tab.
 
 1. Row 5, key 1 (the root) is already on. Add keys 3 and 5: that's a chord.
 2. Tap a note again to take it out. With an empty pool the track is silent.
@@ -317,6 +317,8 @@ For parts longer than a bar, use Taxis' SONG tab.
 ### AUTO (tab 8, pressed again): settings that move by themselves
 
 Press PATTERN again and the key blinks: rows 3–6 are now **lane A**. Press again for **lane B**, again to get back to the patterns. Each lane moves one setting while the track plays, like an LFO.
+
+![AUTO lane A turning the pattern: rotate, ramp up, 4 bars, depth +7](img/manual/s19_auto.jpg)
 
 | Row | Setting | Keys |
 |---|---|---|
@@ -516,7 +518,7 @@ An LFO is a number that goes up and down in time with the music. Petri sends it 
 
 ## 5. Response: you play, Petri answers
 
-**It's switched off on your grid for now,** to leave room for Taxis in its memory. You can try it in the [browser version](https://goosegoosegoosegoosegoose.github.io/Petri/). To swap it in, see [Response Mode](Response%20Mode.md).
+**The Companion App works out the answers,** so Response only answers while it's connected. On the grid alone it only lets you play. Try it now in Petri in the browser: press **Play with Petri**.
 
 ### How it works
 
