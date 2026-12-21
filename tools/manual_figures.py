@@ -7,6 +7,7 @@ OUTDIR = sys.argv[1]; sys.argv = sys.argv[:1]
 src = open("tools/tulip_test.py").read().split("# ------------------------------------------------------------ tests")[0]
 exec(src.replace('DIR = "grid/compact/"', 'DIR = "grid/"'))
 from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, 'tools'); import greek
 os.makedirs(OUTDIR, exist_ok=True)
 L.execute('dofile = nil; math.randomseed(4); local f = assert(load(fs_read_file("petri.lua"), "=petri.lua")); f()')
 L.execute('''
@@ -43,8 +44,10 @@ def tax(setup, ticks=96):
 B, W, G, D = (14, 13, 12), (245, 243, 238), (170, 166, 158), (62, 60, 57)
 RED, ORA, YEL, GRN, CYA, BLU, PUR, PNK = (255, 60, 50), (255, 130, 30), (255, 225, 0), (60, 235, 100), (0, 220, 255), (90, 140, 255), (190, 110, 255), (255, 70, 170)
 MINT, LIME, GOLD, MAG = (60, 255, 150), (170, 255, 0), (255, 190, 0), (255, 90, 255)
-F = lambda n: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", n)
-R_ = lambda n: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", n)
+# Greek style (tools/greek.py): Herolith titles, a hand-drawn font, recolored at save
+GREEKFONT = os.path.expanduser("~/.fonts/Herolith-Regular.ttf")
+F = lambda n: ImageFont.truetype(GREEKFONT if os.path.exists(GREEKFONT) else "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", n)
+R_ = lambda n: ImageFont.truetype(os.path.expanduser("~/.fonts/PatrickHand-Regular.ttf"), int(n * 1.15))
 class Fig:
     def __init__(s, h, w=1400): s.i = Image.new("RGB", (w, h), B); s.d = ImageDraw.Draw(s.i); s.w, s.h = w, h
     def t(s, x, y, txt, c=W, n=28, a="lm", f=F): s.d.text((x, y), txt, font=f(n), fill=c, anchor=a)
@@ -53,7 +56,8 @@ class Fig:
         s.d.line((x0, y0, x1, y1), fill=c, width=5)
         a = math.atan2(y1 - y0, x1 - x0)
         s.d.polygon([(x1, y1)] + [(x1 - 20 * math.cos(a + k), y1 - 20 * math.sin(a + k)) for k in (0.45, -0.45)], fill=c)
-    def save(s, n): s.i.save(os.path.join(OUTDIR, n + ".png")); print(n, s.i.size)
+    def save(s, n):
+        p = os.path.join(OUTDIR, n + ".png"); s.i.save(p); greek.greekify(p); print(n, s.i.size)
 X0 = 330                               # labels are left of this
 def ruler(f, x, y, w, h, ticks, step=6):
     for k in range(0, ticks + 1, step):

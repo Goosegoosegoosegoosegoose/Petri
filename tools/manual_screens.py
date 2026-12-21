@@ -8,12 +8,13 @@ OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 s = http.server.ThreadingHTTPServer(("127.0.0.1", 8129), functools.partial(H, directory="web")); threading.Thread(target=s.serve_forever, daemon=True).start()
-F = lambda n: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", n)
+F = lambda n: ImageFont.truetype(os.path.expanduser("~/.fonts/Herolith-Regular.ttf"), n)
+sys.path.insert(0, "tools"); import greek     # recolored in the Greek style at save
 Y = (255, 225, 0)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
     pg = b.new_page(viewport={"width": 1100, "height": 1500}, device_scale_factor=1.25)
-    pg.goto("http://127.0.0.1:8129/index.html"); pg.wait_for_timeout(5000)
+    pg.goto("http://127.0.0.1:8129/index.html"); pg.evaluate('localStorage.setItem("petri-theme","night")'); pg.reload(); pg.wait_for_timeout(5000)
     def pad(x, y, n=1):
         for _ in range(n): pg.click(f'.pad[data-x="{x}"][data-y="{y}"]'); pg.wait_for_timeout(120)
     def im(sel): pg.mouse.move(5, 5); return Image.open(io.BytesIO(pg.locator(sel).screenshot())).convert("RGB")
@@ -37,7 +38,7 @@ with sync_playwright() as p:
         for x, y, n in tul:
             if y == 480: num(d, 20 + (x + 72) * tw / 1024, 20 + 436 * th / 600, n, 18)     # a box: its top right corner
             else: num(d, 20 + x * tw / 1024, 20 + y * th / 600, n)
-        c.save(os.path.join(OUT, name + ".png")); print(name, c.size)
+        c.save(os.path.join(OUT, name + ".png")); greek.greekify(os.path.join(OUT, name + ".png")); print(name, c.size)
     R7, R8 = (7, 7, "Tabs, tools,\nengine", None), (8, 8, "Tracks, pages,\narrows", None)
     start = lambda: (pg.click("#empty"), pg.wait_for_timeout(300), ev("set_bpm(112,true); SCALE, ROOT = 2, 0; draw()"))
 
@@ -56,7 +57,7 @@ with sync_playwright() as p:
             pics.append((txt, c))
         W = pics[0][1].width + 40; H = sum(c.height + 78 for _, c in pics) + 10; o = Image.new("RGB", (W, H), (24, 23, 22)); d = ImageDraw.Draw(o); y = 10
         for txt, c in pics: d.text((22, y + 28), txt, fill=(245, 243, 238), font=F(30), anchor="lm"); o.paste(c, (20, y + 58)); y += c.height + 78
-        o.save(os.path.join(OUT, name + ".png")); print(name, o.size)
+        o.save(os.path.join(OUT, name + ".png")); greek.greekify(os.path.join(OUT, name + ".png")); print(name, o.size)
     g = lambda *k: lambda: [ev("event_grid(%d,%d,%d)" % q) for q in k]
     start()
     panels("s03_edit", [("1  Tap a key: a note", 4, 7, g((3, 6, 1), (3, 6, 0)), [(3, 6, 1)]),

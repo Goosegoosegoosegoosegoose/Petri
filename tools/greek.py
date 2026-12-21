@@ -335,3 +335,34 @@ def render_map(out, seed=17):
     arrow(pen, [(636, 775), (456, 775)])
     surf.write_to_png(out)
     return W, H
+
+
+def greekify(path, out=None, seed=5):
+    """Recolors a dark picture in the Greek style (dark -> papyrus, light -> ink,
+    colors -> pottery) and puts it on papyrus between two meander bands."""
+    import numpy as np
+    im = np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255
+    mx, mn = im.max(2), im.min(2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    d = np.maximum(mx - mn, 1e-6)
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    pots = np.array([p[0] for p in POTS], np.float32)
+    cols = np.array([p[1] for p in POTS], np.float32)
+    dist = np.abs(h[..., None] - pots); dist = np.minimum(dist, 360 - dist)
+    pot = cols[dist.argmin(-1)]
+    paper_, ink = np.array(PAPER, np.float32), np.array(INK, np.float32)
+    grey = (sat < 0.2)[..., None]
+    t = mx[..., None]
+    col = np.where(grey, paper_ + (ink - paper_) * t, paper_ + (pot - paper_) * np.minimum(1, t * 1.1))
+    pic = Image.fromarray((col * 255).clip(0, 255).astype(np.uint8))
+    W, H = pic.width + 60, pic.height + 120
+    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
+    ctx = cairo.Context(surf)
+    paper(ctx, W, H, seed)
+    pen = Pen(ctx, seed)
+    meander(pen, 20, 28, W - 20)
+    meander(pen, 20, H - 28, W - 20)
+    buf = io.BytesIO(); pic.save(buf, "PNG"); buf.seek(0)
+    ctx.set_source_surface(cairo.ImageSurface.create_from_png(buf), 30, 60); ctx.paint()
+    surf.write_to_png(out or path)
