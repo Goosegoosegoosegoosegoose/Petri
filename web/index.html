@@ -19,6 +19,38 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #2f80ff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try { if ((localStorage.getItem("petri-theme") || "greek") === "greek") document.documentElement.classList.add("greek"); } catch (e) { document.documentElement.classList.add("greek"); }</script>
+<style>
+/* the Greek theme: ink on papyrus, a pottery palette, a meander border (button: Theme) */
+@font-face{font-family:Herolith;src:url(fonts/Herolith.ttf)}
+@font-face{font-family:Cinzel;src:url(fonts/Cinzel.ttf)}
+@font-face{font-family:"Patrick Hand";src:url(fonts/PatrickHand.ttf)}
+html.greek{--bg:#f1e4c8;--ink:#2b2118;--soft:#6b5640;--case:#e2cfa6;--key:#f8eedb;--line:#8c6a44;--go:#7d8f3a;color-scheme:light}
+html.greek body{background:#f1e4c8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28' viewBox='0 0 32 28'%3E%3Cg fill='none' stroke='%238c3a1f' stroke-width='2'%3E%3Cpath d='M0 2H32M0 26H32'/%3E%3Cpath d='M4 22V6H22V18H10V12H16'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 6px;padding-top:30px;font-family:"Patrick Hand",Geist,system-ui,sans-serif;font-size:18px}
+html.greek h1,html.greek h2,html.greek h3,html.greek button,html.greek select,html.greek label{font-family:Herolith,Cinzel,serif;letter-spacing:.02em}
+html.greek h1{color:#8c3a1f}
+html.greek button{background:#f8eedb;color:#2b2118;border:2px solid #2b2118;border-radius:12px 9px 13px 8px}
+html.greek button[aria-pressed=true]{background:#2b2118;color:#f1e4c8}
+html.greek #go{background:#7d8f3a;color:#f8eedb;border-color:#2b2118}
+html.greek .case{background:#e2cfa6;border:3px solid #2b2118;border-radius:22px 16px 24px 15px;box-shadow:inset 0 0 0 4px #f1e4c8}
+html.greek #screen{border-radius:10px;border:2px solid #8c3a1f;background:#f1e4c8}
+html.greek .pad{border:2px solid #8a765e;background:#f6ecd6;border-radius:28% 22% 30% 20%}
+html.greek .pad b{color:#2b2118;text-shadow:none;font-family:"Patrick Hand",sans-serif;font-size:15px}
+html.greek .pad.dark b{color:#f8eedb}
+html.greek .pad.on{outline:3px solid #2b2118}
+html.greek #wire select,html.greek .route select,html.greek #routes select{background:#f8eedb;color:#2b2118;border:2px solid #2b2118}
+html.greek #routes{background:#f1e4c8;border:3px solid #2b2118}
+html.greek #said,html.greek #heard{color:#6b5640}
+html.greek .xlhead,html.greek .xlrow>span{color:#2b2118}
+html.greek .xlhead button,html.greek .xlrow button{background:#f8eedb;color:#2b2118;border-color:#2b2118}
+html.greek .xlhead button[aria-pressed=true]{background:#2b2118;color:#f1e4c8}
+html.greek .knob{background:conic-gradient(from 225deg,var(--c) calc(var(--v)*270deg),#b9a585 0 270deg,#0000 0)}
+html.greek .knob::before{background:#f8eedb;border:2px solid #2b2118}
+html.greek .knob::after{background:#2b2118}
+html.greek .fader::before{background:linear-gradient(to top,var(--c) calc(11px + var(--v)*(100% - 22px)),#b9a585 0)}
+html.greek .fader::after{background:#f8eedb;border-block:8px solid #8c6a44;border-inline:2px solid #2b2118}
+html.greek .app body,html.app.greek body{background:#f1e4c8}
+</style>
 </head>
 <body>
 <main>
@@ -45,6 +77,7 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
   <button id="empty" disabled>Start empty</button>
   <button id="real" disabled aria-pressed="false">Use my real grid</button>
   <button class="routebtn">Track MIDI</button>
+  <button class="themebtn">Theme</button>
 </div>
 <style>
 #wire{flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
@@ -70,6 +103,7 @@ button:focus-visible,.pad:focus-visible,canvas:focus-visible{outline:3px solid #
   <label>Grid <select id="port"></select></label>
   <button id="test" aria-pressed="false">Test sounds</button>
   <button class="routebtn">Track MIDI</button>
+  <button class="themebtn">Theme</button>
   <span id="heard" aria-live="polite"></span>
 </div>
 <style>
@@ -322,7 +356,26 @@ function noteOff(ch, n) {
 }
 
 /* ---------- the Launch Control XL 3: sends the same messages as the real one ---------- */
-const TRK = [["#ff2a2a","#fff"],["#ff6e00","#161514"],["#ffe600","#161514"],["#00ff28","#161514"],["#00e6ff","#161514"],["#3c64ff","#fff"],["#a83cff","#fff"],["#ff2d9b","#161514"]];
+const GREEK = document.documentElement.classList.contains("greek");
+/* the Greek theme's colors: dark becomes papyrus, light becomes ink, colors become pottery */
+const PAPER = [241, 228, 200], INK = [43, 33, 24];
+const POTS = [[0, [196, 79, 41]], [28, [217, 130, 43]], [48, [219, 173, 56]], [100, [120, 140, 56]],
+              [180, [56, 148, 148]], [225, [51, 82, 143]], [275, [107, 61, 115]], [330, [184, 74, 107]]];
+function pottery(r, g, b) {             // -> [color, how lit 0-1, true if a grey]
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx / 255;
+  if (!mx || (mx - mn) / mx < 0.2) return [null, v, true];
+  let h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4;
+  h = (h * 60 + 360) % 360;
+  const d = p => Math.min(Math.abs(p[0] - h), 360 - Math.abs(p[0] - h));
+  return [POTS.reduce((a, p) => d(p) < d(a) ? p : a)[1], v, false];
+}
+const mixc = (a, c, t) => a.map((x, i) => Math.round(x + (c[i] - x) * t));
+function greekRGB(r, g, b) {
+  const [pot, v, grey] = pottery(r, g, b);
+  return grey ? mixc(PAPER, INK, v) : mixc(PAPER, pot, Math.min(1, v * 1.1));
+}
+const css = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+const TRK = GREEK ? POTS.map(p => [css(p[1]), "#f8eedb"]) : [["#ff2a2a","#fff"],["#ff6e00","#161514"],["#ffe600","#161514"],["#00ff28","#161514"],["#00e6ff","#161514"],["#3c64ff","#fff"],["#a83cff","#fff"],["#ff2d9b","#161514"]];
 const xlSend = (cc, v) => { audio(); if (py) py.jack(0xBF, cc, v); };
 const xlBtn = {track: [], mute: []};
 let free = false;
@@ -398,6 +451,14 @@ const PG = window.PG = {
     const el = pads[y * 100 + x], r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
     const m = Math.max(r, g, b, 1), k = 255 * (m / 255) ** .5 / m;   // LEDs look brighter than screens
     const up = v => Math.round(v * k);
+    if (GREEK) {                   // solid = lit, hatched = dim, outlined = faint
+      const [pot, v, grey] = pottery(r, g, b), col = css(grey ? mixc(PAPER, INK, Math.max(v, .35)) : pot);
+      el.classList.toggle("dark", c && v >= .5 && (!grey || v < .75));
+      el.style.borderColor = !c ? "" : v >= .5 ? "#2b2118" : col;
+      el.style.background = !c ? "" : v >= .5 ? (grey && v > .75 ? "#fdf7ea" : col)
+        : v < .09 ? "#f6ecd6" : `repeating-linear-gradient(45deg,${col} 0 2px,#f6ecd6 2px ${v < .2 ? 9 : 5}px)`;
+      return;
+    }
     el.style.background = c ? `rgb(${up(r)},${up(g)},${up(b)})` : "#171615";
   },
   say(s) { $("said").textContent = s; },
@@ -482,8 +543,12 @@ draw()
 
 /* ---------- the Tulip: Python ---------- */
 const cv = $("screen"), g2 = cv.getContext("2d");
-const COL = Array.from({length: 256}, (_, p) => `rgb(${(p >> 5) * 255 / 7},${(p >> 2 & 7) * 255 / 7},${(p & 3) * 85})`);
-const FONT = {5:"600 13px Geist,system-ui,sans-serif", 1:"600 17px Geist,system-ui,sans-serif", 18:"600 27px Geist,system-ui,sans-serif"};
+const COL = Array.from({length: 256}, (_, p) => {
+  const c = [Math.round((p >> 5) * 255 / 7), Math.round((p >> 2 & 7) * 255 / 7), (p & 3) * 85];
+  return css(GREEK ? greekRGB(...c) : c);
+});
+const FONT = GREEK ? {5: "15px 'Patrick Hand',sans-serif", 1: "17px Herolith,Cinzel,serif", 18: "28px Herolith,Cinzel,serif"}
+  : {5:"600 13px Geist,system-ui,sans-serif", 1:"600 17px Geist,system-ui,sans-serif", 18:"600 27px Geist,system-ui,sans-serif"};
 const touchAt = [0, 0];
 window.TU = {
   rect(x, y, w, h, c, f) { if (w <= 0 || h <= 0) return; if (f) { g2.fillStyle = COL[c]; g2.fillRect(x, y, w, h); } else { g2.strokeStyle = COL[c]; g2.lineWidth = 1; g2.strokeRect(x + .5, y + .5, w - 1, h - 1); } },
@@ -604,6 +669,7 @@ async function boot() {
   }, 8);
   $("go").disabled = $("empty").disabled = false; $("go").textContent = "Play the demo";
   PG.say("Ready. The grid works. The Tulip's screen is loading…");
+  if (GREEK) await Promise.race([Promise.all(["17px Herolith", "15px 'Patrick Hand'"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   const { loadMicroPython } = await import("./lib/micropython.mjs");
   const mp = await loadMicroPython({ url: new URL("lib/micropython.wasm", location.href).href, heapsize: 4 * 1048576, stdout: s => console.log(s) });
   mp.FS.mkdir("/petri");
@@ -703,6 +769,10 @@ async function openRoutes() {
   $("routes").showModal(); showRoutes();
 }
 document.querySelectorAll(".routebtn").forEach(b => b.onclick = openRoutes);
+document.querySelectorAll(".themebtn").forEach(b => {
+  b.textContent = GREEK ? "Theme: Greek" : "Theme: Night";
+  b.onclick = () => { try { localStorage.setItem("petri-theme", GREEK ? "night" : "greek"); } catch (e) {} location.reload(); };
+});
 window.petriRoutes = { routes, wire, show: showRoutes, save: saveRoutes };   // for testing
 $("routedone").onclick = () => $("routes").close();
 $("routeone").onclick = () => {
