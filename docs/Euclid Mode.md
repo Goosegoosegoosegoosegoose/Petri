@@ -55,7 +55,7 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 - **Phrase:** keys 1–4 are chord moves. Keys 9–12 are saw, triangle, wave and pulse. Range says how far it goes.
 - **Random:** 0 in a row means that setting isn't random. The pattern of changes repeats until you press RE-ROLL, or turn up the rate.
 
-**PITCH, the pool:** each row is an octave, low at the bottom. Each key is a note of the scale. The first key is the root. Press to add or remove notes. Up / down shows other octaves. On the drum-kit track, the third row from the top of the pool is the kit's sounds.
+**PITCH, the pool:** every key is a note of the scale. Each row starts on the root (the first key), an octave above the row under it, and runs on up the scale across all 16 keys, so the same note can show on two rows; both light together. Roots are dimly lit. Press to add or remove notes. Up / down shows other octaves. On the drum-kit track, the third row from the top of the pool is the kit's sounds.
 
 **CYCLES:** the pattern can be different each time around.
 

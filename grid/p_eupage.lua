@@ -76,20 +76,27 @@ local function topkey(x, y, z)
 end
 
 ---------------------------------------------------------------- PITCH: the pool
--- Rows 3-6 are four octaves, a key per note of the scale. Up / down = octaves.
+-- Rows 3-6: each row starts on the root, an octave above the row under it,
+-- and runs on up the scale for all 16 keys, so a note can show twice (both
+-- light together). Up / down = octaves.
 local function ns() return KIT_TRACKS[cur] and 7 or #SCALES[SCALE].s end
+local function at(x, y)              -- the pad's octave and scale note
+  local n = ns()
+  local a = (oct + 6 - y) * n + x - 1
+  return a // n, a % n
+end
 local pool = {
   draw = function()
-    local e, n, kit = eu(), ns(), KIT_TRACKS[cur]
+    local e, kit = eu(), KIT_TRACKS[cur]
     for y = 3, 6 do
-      local o = oct + 6 - y
       for x = 1, 16 do
+        local o, i = at(x, y)
         local c = C.off
-        local m = x <= n and note_for(cur, gen_deg(cur, o, x - 1))
+        local m = note_for(cur, gen_deg(cur, o, i))
         if m then
-          if e.pool[o << 4 | (x - 1)] then c = POOL
+          if e.pool[o << 4 | i] then c = POOL
           elseif kit then c = dim(POOL, (m >= kit.base and m < kit.base + kit.size) and 0.2 or 0.05)
-          elseif x == 1 then c = dim(C.root_on, 0.25)
+          elseif i == 0 then c = dim(C.root_on, 0.25)
           else c = dim(POOL, 0.12) end
         end
         led(x, y, c)
@@ -97,9 +104,10 @@ local pool = {
     end
   end,
   key = function(x, y, z)
-    local o = oct + 6 - y
-    if z == 0 or x > ns() or not note_for(cur, gen_deg(cur, o, x - 1)) then return end
-    local e, k = eu(), o << 4 | (x - 1)
+    if z == 0 then return end
+    local o, i = at(x, y)
+    if not note_for(cur, gen_deg(cur, o, i)) then return end
+    local e, k = eu(), o << 4 | i
     e.pool[k] = not e.pool[k] and 1 or nil
     touch()
   end,
