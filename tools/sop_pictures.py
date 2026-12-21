@@ -1,4 +1,6 @@
-"""Takes the pictures for the SOP: the Tulip's screen and the grid, from the browser version."""
+"""Takes the pictures for the SOP from the browser version: the Companion App's screen and the
+grid, drawn in the SOP's hand-drawn Greek style (greek.py)."""
+import sys; sys.path.insert(0, "/home/claude/petri/tools")
 import http.server, threading, functools, io
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
@@ -15,20 +17,15 @@ with sync_playwright() as p:
         for _ in range(n): pg.click(f'.pad[data-x="{x}"][data-y="{y}"]'); pg.wait_for_timeout(120)
     def im(sel): 
         pg.mouse.move(5,5); return Image.open(io.BytesIO(pg.locator(sel).screenshot())).convert('RGB')
+    import greek
     def shot(name,rows,tulip=True,wait=900):
         pg.wait_for_timeout(wait)
-        # avoid the white blink of the selected track: take the darker of two looks
-        a=im('#grid'); t=im('#screen') if tulip else None
-        G=230; W=G+a.width+20; top=(int(t.height*(W-40)/t.width)+40) if tulip else 16
-        c=Image.new('RGB',(W,top+a.height+20),(24,23,22)); d=ImageDraw.Draw(c)
-        if tulip: c.paste(t.resize((W-40,top-40),Image.LANCZOS),(20,20))
-        c.paste(a,(G,top)); h=a.height/8
-        for r0,r1,txt in rows:
-            y0=top+(r0-1)*h+6; y1=top+r1*h-8
-            d.rectangle((G-14,y0,G-9,y1),fill=(235,232,225))
-            lines=txt.split('\n'); y=(y0+y1)/2-len(lines)*13
-            for l in lines: d.text((G-24,y+13),l,fill=(245,243,238),font=F(21),anchor='rm'); y+=26
-        c.save(OUT+name+'.png'); print(name,c.size)
+        pads=pg.evaluate("""()=>{const out=[];for(let y=1;y<=8;y++){const r=[];for(let x=1;x<=16;x++){
+          const el=document.querySelector(`.pad[data-x="${x}"][data-y="${y}"]`);const m=(el.style.background||'').match(/rgb\\((\\d+), (\\d+), (\\d+)\\)/);
+          const b=el.querySelector('b'); const lab=b?b.textContent.trim():'';
+          r.push(m?[+m[1],+m[2],+m[3],lab]:(lab?[23,22,21,lab]:null));}out.push(r);}return out;}""")
+        t=im('#screen') if tulip else None
+        print(name, greek.render(pads,t,rows,OUT+name+'.png'))
     ev=lambda lua:pg.evaluate('s=>{const {lua,lauxlib,to_luastring}=fengari;if(lauxlib.luaL_dostring(fengari.L,to_luastring(s)))throw Error(fengari.to_jsstring(lua.lua_tostring(fengari.L,-1)))}',lua)
     BOT=(8,8,'Row 8: tracks,\npages, arrows'); TAB=(7,7,'Row 7\ntabs, tools')
     # a small tune on the piano roll

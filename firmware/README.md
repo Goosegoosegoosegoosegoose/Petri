@@ -39,6 +39,14 @@ grid_led_all(0) for x=1,16 do for y=1,8 do grid_led_rgb(x,y,(x*16)%256,(y*32)%25
 - The official file is about 11 KB bigger, from their different toolchain and SDK, but it fills the same flash block.
 - **Tested on hardware (Dec 15, 2026):** `device_version()` prints `v260503-iii-rgb`, and the gradient test lights every key in its own color.
 
+## Petri firmware test 3 (Dec 21, 2026)
+
+`Petri-Grid-test3.uf2`: test 2 plus hold a page key to make its engine active,
+the full-width EUC pitch pool and EUC AUTO lanes (grid code of commit 84e59f3).
+On the emulated grid: starts, the hold works, AUTO plays and is kept over a
+restart, 128 KB in use while playing. Same install and way back as test 2.
+The UF2 is written with `tools/bin2uf2.py`.
+
 ## Petri firmware (test 2; runs on the real grid since Dec 19, 2026, first look only)
 
 `Petri-Grid-test2.uf2` has Petri built in. Its code runs from flash, so every
