@@ -40,9 +40,8 @@ here = sys.modules.get(__name__)   # this file, for the other screens to draw wi
 # Petri track -> MIDI channel on the Tulip's MIDI out jack
 FORWARD = {2: 2, 3: 3, 4: 4, 5: 5}
 
-# What each track plays, shown on the screen. Change these freely.
-TRACK_NAMES = ["Tulip synth", "MIDI out 2", "MIDI out 3", "MIDI out 4",
-               "MIDI out 5", "Gentle Wham", "Alecto 1", "Alecto 2"]
+# Each track's name on the screen. The browser and iPad versions add its MIDI channel.
+TRACK_NAMES = ["Track %d" % (i + 1) for i in range(8)]
 
 # The picture when Petri starts: seconds (0 = none). Tap the screen to skip it.
 SPLASH = 3
