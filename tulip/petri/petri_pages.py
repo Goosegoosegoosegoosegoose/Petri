@@ -140,7 +140,7 @@ def draw(p, parts):
     m = mod(page)
     if m is None:
         if "all" in parts:
-            p.text("This page needs %s.py on the Tulip." % FILES.get(page, "?"),
+            p.text("This page needs %s.py in the Companion App." % FILES.get(page, "?"),
                    60, 240, p.WHITE, p.MID)
         return
     every = "all" in parts or 0 in changed

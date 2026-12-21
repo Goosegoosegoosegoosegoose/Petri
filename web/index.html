@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Petri in the browser</title>
-<meta name="claude:search" content="A playable version of Petri, a sequencer for a 16 by 8 pad grid with a Tulip touchscreen. Press the pads, start the demo and hear it. It has a piano roll called Biblion, a Response page that answers what you play, a Euclidean sequencer page after the Torso T-1 and a page called Taxis, in the style of the OXI One, with chords, drum lanes, random notes, a matrix, arpeggiator, LFO and song. Looks like a dark music instrument with colored pads.">
+<meta name="claude:search" content="A playable version of Petri, a sequencer for a 16 by 8 pad grid with a companion app. Press the pads, start the demo and hear it. It has a piano roll called Biblion, a Response page that answers what you play, a Euclidean sequencer page after the Torso T-1 and a page called Taxis, in the style of the OXI One, with chords, drum lanes, random notes, a matrix, arpeggiator, LFO and song. Looks like a dark music instrument with colored pads.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
@@ -128,14 +128,14 @@ html.greek .app body,html.app.greek body{background:#f1e4c8}
   </div>
 </dialog>
 <div class="rig">
-<div class="case"><canvas id="screen" width="1024" height="600" tabindex="0" aria-label="The Tulip's screen. Tap a box to change a setting."></canvas></div>
+<div class="case"><canvas id="screen" width="1024" height="600" tabindex="0" aria-label="The Companion App. Tap a box to change a setting."></canvas></div>
 <div class="play">
 <div class="bar">
   <button id="hold" aria-pressed="false">Hold a pad</button>
   <button id="all" aria-pressed="true">All 16 columns</button>
   <button id="left" aria-pressed="false">1 to 8</button>
   <button id="right" aria-pressed="false">9 to 16</button>
-  <span id="said" aria-live="polite">Loading the grid's and the Tulip's code…</span>
+  <span id="said" aria-live="polite">Loading the grid's and the Companion App's code…</span>
 </div>
 <div class="case"><div id="grid" role="group" aria-label="The grid's 128 pads"></div></div>
 </div>
@@ -179,7 +179,7 @@ html.greek .app body,html.app.greek body{background:#f1e4c8}
 ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 36px}
 </style>
-<p>This runs the same code as the real grid and Tulip. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same, the arrow keys press the grid's arrows and P plays. An arrow that's dim has nothing to do right now.</p>
+<p>This runs the same code as the real grid and the Companion App. Only the sounds are stand-ins. "Hold a pad" keeps the next pad down until you press it again. On a computer, Shift-click does the same, the arrow keys press the grid's arrows and P plays. An arrow that's dim has nothing to do right now.</p>
 <p><strong>Four engines</strong> can play a track, one at a time: Biblion (you write the notes), EUC (it spreads them evenly), Taxis (chords, drums, random notes) and Response (it answers you). In row 8, BIB, EUC and TAX open their pages. Press the bright one again for the SET page, then pick an engine with the last four pads in row 7.</p>
 <div class="cols">
 <div>
@@ -188,7 +188,7 @@ ol{padding-left:22px;margin:6px 0;max-width:68ch}li{margin:5px 0}
 <li>Press <strong>Play with Petri</strong>. A quiet beat starts, and row 1 turns cyan: it's your turn.</li>
 <li>Play a few notes in rows 2 to 6, then stop. On a computer, the keys A to K play too.</li>
 <li>Petri answers on the next bar, in magenta.</li>
-<li>On the Tulip's screen, tap the right half of STYLE for echo, canon and counter.</li>
+<li>On the Companion App, tap the right half of STYLE for echo, canon and counter.</li>
 <li>In canon and counter, Petri plays while you play.</li>
 <li>PRT in row 7 keeps your call and the answer in Biblion.</li>
 </ol>
@@ -616,7 +616,8 @@ petri.WAITING[False] = ("Can't see the grid", ("1. Plug the grid into the iPad's
     "2. Pick it in the Grid list above this screen."))
 petri.WAITING[True] = ("The grid is connected, but Petri doesn't answer", ("1. Is the grid's bottom row lit? If not, start Petri on it.",
     "2. If it's lit, upload the newest p_link.lua to the grid."))
-if TU.app():                  # the iPad: there's no Tulip
+petri.status = lambda: "XL 3: on" if petri.xl and petri.xl.heard else ""
+if TU.app():                  # the iPad
     petri.status = lambda: ""
     petri.WAITING[False] = ("Can't see the grid", ("1. Plug the grid into the iPad.", "2. Pick it in the Grid list at the bottom."))
     petri.WAITING[True] = ("Waiting for the grid", ("1. Is the grid's bottom row lit? If not, unplug it and plug it back in.",
@@ -668,7 +669,7 @@ async function boot() {
     else toTulip.length = 0;
   }, 8);
   $("go").disabled = $("empty").disabled = false; $("go").textContent = "Play the demo";
-  PG.say("Ready. The grid works. The Tulip's screen is loading…");
+  PG.say("Ready. The grid works. The Companion App is loading…");
   if (GREEK) await Promise.race([Promise.all(["17px Herolith", "15px 'Patrick Hand'"].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   const { loadMicroPython } = await import("./lib/micropython.mjs");
   const mp = await loadMicroPython({ url: new URL("lib/micropython.wasm", location.href).href, heapsize: 4 * 1048576, stdout: s => console.log(s) });
@@ -883,7 +884,7 @@ const at = e => { const r = cv.getBoundingClientRect(); touchAt[0] = (e.clientX 
 cv.addEventListener("pointerdown", e => { if (!py) return; e.preventDefault(); audio(); at(e); py.touched(false); });
 addEventListener("pointerup", () => py && py.touched(true));
 cv.addEventListener("wheel", e => { if (!py) return; at(e); if (touchAt[1] < 432) return; e.preventDefault(); py.wheel(touchAt[0] >> 7, e.deltaY < 0 ? 1 : -1); }, { passive: false });
-boot().catch(e => { console.error(e); PG.say("Couldn't load the Tulip's screen: " + e.message + ". The grid may still work."); });
+boot().catch(e => { console.error(e); PG.say("Couldn't load the Companion App: " + e.message + ". The grid may still work."); });
 </script>
 </body>
 </html>
