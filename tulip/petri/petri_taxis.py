@@ -163,7 +163,7 @@ def trigs(p, gx):
 def chord_name(p, root):
     if root == 0:
         return "rest"
-    sc = p.SCALES[max(1, min(6, p.S(100, 2))) - 1][1]
+    sc = p.SCALES[max(1, min(len(p.SCALES), p.S(100, 2))) - 1][1]
     r = root - 1
     return p.NOTE_NAMES[(p.S(101) + sc[r % len(sc)]) % 12]
 
@@ -223,7 +223,7 @@ def lanes(p, gx):
 
 def loop(p, gx):
     c = p.col(TABS[3][1])
-    sc = p.SCALES[max(1, min(6, p.S(100, 2))) - 1][1]
+    sc = p.SCALES[max(1, min(len(p.SCALES), p.S(100, 2))) - 1][1]
     w = 384 // len(sc)
     for i in range(12):
         v = gx.get(24 + i, 0)
@@ -402,7 +402,7 @@ def touch(p, gx, x, y):
             p.pushed.append((55, 62 if l < 7 else 66))
             p.press_key(s + 1, (7 if l < 7 else 9) - l)
     elif t == 4 and 12 <= y < 196:
-        n = len(p.SCALES[max(1, min(6, p.S(100, 2))) - 1][1])
+        n = len(p.SCALES[max(1, min(len(p.SCALES), p.S(100, 2))) - 1][1])
         i = (x - 8) // (384 // n)
         if 0 <= i < n:
             p.open_part(1, part, 3)

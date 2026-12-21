@@ -55,7 +55,7 @@ Every edit can be undone from the settings page (up to 8 edits back).
 
 ```
         x: 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
-y=1       S1 S2 S3 S4 S5 S6                                  scales
+y=1       S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 S12 S13 S14         scales
 y=2       C# D#    F# G# A#                                  root (black keys)
 y=3       C  D  E  F  G  A  B                                root (white keys)
 y=4       Z1 Z2 Z3       16 32 48 64 80 96 112 128           zoom, clip length
@@ -67,7 +67,7 @@ y=8       (toolbar stays)
 
 | Zone | Keys | Color | Tap |
 |---|---|---|---|
-| Scale | row 1, x1–6 | purple, current one bright | major, minor, dorian, mixolydian, pentatonic, chromatic |
+| Scale | row 1, x1–14 | purple, current one bright | major, minor, dorian, mixolydian, minor pentatonic, chromatic, phrygian, lydian, locrian, major pentatonic, harmonic minor, melodic minor, blues, whole tone |
 | Root | rows 2–3 | grey white keys, blue black keys, current root gold | pick the root on a piano layout |
 | View | row 4 | cyan, current one bright | x1–3 zoom (1, 2, 4 steps per key); x6–13 clip length 16–128 steps (undoable) |
 | Octave | row 5, x1–2 | steel blue | scroll Biblion down / up an octave |

@@ -27,8 +27,16 @@ SCALES = {
   { name = "minor",      s = { 0, 2, 3, 5, 7, 8, 10 } },
   { name = "dorian",     s = { 0, 2, 3, 5, 7, 9, 10 } },
   { name = "mixolydian", s = { 0, 2, 4, 5, 7, 9, 10 } },
-  { name = "pentatonic", s = { 0, 3, 5, 7, 10 } },
+  { name = "minor pentatonic", s = { 0, 3, 5, 7, 10 } },
   { name = "chromatic",  s = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 } },
+  { name = "phrygian",   s = { 0, 1, 3, 5, 7, 8, 10 } },
+  { name = "lydian",     s = { 0, 2, 4, 6, 7, 9, 11 } },
+  { name = "locrian",    s = { 0, 1, 3, 5, 6, 8, 10 } },
+  { name = "major pentatonic", s = { 0, 2, 4, 7, 9 } },
+  { name = "harmonic minor", s = { 0, 2, 3, 5, 7, 8, 11 } },
+  { name = "melodic minor", s = { 0, 2, 3, 5, 7, 9, 11 } },
+  { name = "blues",      s = { 0, 3, 5, 6, 7, 10 } },
+  { name = "whole tone", s = { 0, 2, 4, 6, 8, 10 } },
 }
 ROOT  = 0   -- 0 = C ... 11 = B
 SCALE = 2   -- index into SCALES (2 = minor)

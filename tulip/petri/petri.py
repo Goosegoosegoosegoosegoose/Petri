@@ -54,8 +54,13 @@ DRAW_MS = 10
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 SCALES = [("major", (0, 2, 4, 5, 7, 9, 11)), ("minor", (0, 2, 3, 5, 7, 8, 10)),
           ("dorian", (0, 2, 3, 5, 7, 9, 10)), ("mixolydian", (0, 2, 4, 5, 7, 9, 10)),
-          ("pentatonic", (0, 3, 5, 7, 10)), ("chromatic", tuple(range(12)))]
-SHORT = ("major", "minor", "dorian", "mixo", "penta", "chrom")
+          ("minor pentatonic", (0, 3, 5, 7, 10)), ("chromatic", tuple(range(12))),
+          ("phrygian", (0, 1, 3, 5, 7, 8, 10)), ("lydian", (0, 2, 4, 6, 7, 9, 11)),
+          ("locrian", (0, 1, 3, 5, 6, 8, 10)), ("major pentatonic", (0, 2, 4, 7, 9)),
+          ("harmonic minor", (0, 2, 3, 5, 7, 8, 11)), ("melodic minor", (0, 2, 3, 5, 7, 9, 11)),
+          ("blues", (0, 3, 5, 6, 7, 10)), ("whole tone", (0, 2, 4, 6, 8, 10))]
+SHORT = ("major", "minor", "dorian", "mixo", "m.pent", "chrom", "phryg", "lyd", "locr",
+         "M.pent", "harm", "melod", "blues", "whole")
 KIT_TRACKS = {6: (36, 6)}      # track: (note on the bottom row, rows)
 ZOOMS = (1, 2, 4)
 BASE_NOTE = 24
@@ -152,7 +157,7 @@ def note_for(deg):
     if kit:
         n = kit[0] + deg - 14
     else:
-        sc = SCALES[max(1, min(6, S(100, 2))) - 1][1]
+        sc = SCALES[max(1, min(len(SCALES), S(100, 2))) - 1][1]
         n = BASE_NOTE + S(101) + (deg // len(sc)) * 12 + sc[deg % len(sc)]
     return n if deg >= 0 and 0 <= n < 128 else None
 
@@ -371,7 +376,7 @@ def draw_key():
         field("KEY", "drum kit", 244, 220)
     else:
         field("KEY", "%s %s" % (NOTE_NAMES[S(101) % 12],
-              SCALES[max(1, min(6, S(100, 2))) - 1][0]), 244, 220, col(PURPLE))
+              SCALES[max(1, min(len(SCALES), S(100, 2))) - 1][0]), 244, 220, col(PURPLE))
     e = S(119) >> 4 & 3                # what plays this track
     if e and not S(103):               # a button: tap it to use Biblion
         gfx.bg_rect(244, 68, 260, 22, col(ENGINE_RGB[e]))
@@ -549,7 +554,7 @@ def knob_value(i):
     if i == 0:
         return str(S(105) * 128 + S(106, 120))
     if i == 1:
-        return SHORT[max(1, min(6, S(100, 2))) - 1]
+        return SHORT[max(1, min(len(SCALES), S(100, 2))) - 1]
     if i == 2:
         return NOTE_NAMES[S(101) % 12]
     if i == 3:

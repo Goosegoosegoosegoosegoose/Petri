@@ -71,7 +71,7 @@ Press the bright page key (row 8, key 9) once more. It blinks while SET is open.
 
 ![The SET page](img/manual/s02_set.png)
 
-1. **Scale**, for all of Petri: major, minor, dorian, mixolydian, pentatonic, chromatic
+1. **Scale**, for all of Petri (keys 1–14): major, minor, dorian, mixolydian, minor pentatonic, chromatic, phrygian, lydian, locrian, major pentatonic, harmonic minor, melodic minor, blues, whole tone
 2. **Root note**, for all of Petri. Row 3 is the white keys, row 2 the black keys
 3. **Zoom** (keys 1–3) and **clip length** (keys 6–13: 16 to 128 steps)
 4. **Octave** down and up (keys 1–2), **tempo** −5 −1 +1 +5 (keys 5–8), tap tempo (key 10)

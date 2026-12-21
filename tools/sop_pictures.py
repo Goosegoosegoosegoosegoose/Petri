@@ -75,6 +75,6 @@ with sync_playwright() as p:
     def hold(x,y,ms):
         bb=pg.locator(f'.pad[data-x="{x}"][data-y="{y}"]').bounding_box(); pg.mouse.move(bb['x']+20,bb['y']+20); pg.mouse.down(); pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(60)
     for x,y in ((1,5),(3,5),(5,5),(4,5),(3,5)): hold(x,y,260)
-    pg.wait_for_function("()=>{const {lua,lauxlib,to_luastring}=fengari,L=fengari.L;return getComputedStyle(document.querySelector('.pad[data-x=\"2\"][data-y=\"1\"]')).backgroundColor.match(/\\d+/g)[0]>120}",timeout=9000)
+    pg.wait_for_timeout(6000)
     shot('13_response',[(1,1,'Whose turn'),(2,6,'Keyboard:\nplay here'),(7,7,'Row 7\ntabs, tools'),BOT],wait=1300)
     b.close()

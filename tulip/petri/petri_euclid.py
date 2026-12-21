@@ -39,14 +39,15 @@ PM = (-7, 7)
 BARS = (((1, 64), (0, 64), (0, 63), (1, 12), (0, 64), (0, 16)),
         ((0, 15), (1, 12), PM, PM),
         ((1, 127), PM, (1, 8), (1, 16), PM, (0, 15), (1, 16)),
-        (PM, PM, (1, 6), (0, 11)),
+        (PM, PM, (1, 14), (0, 11)),
         (PM, (1, 6), PM, (1, 8), (1, 5)),
         ((0, 15), PM, PM, PM, PM, PM, PM, PM),
         ((1, 16),), ((0, 16), (1, 7), (1, 10), PM, (0, 16), (1, 7), (1, 10), PM))
 # lists of words for settings that aren't amounts: tab * 8 + setting
 WORDS = {3: DIVS, 9: DIVS,
          18: ("drum 1", "drum 2", "drum 3", "drum 4", "fall", "V", "wave", "beat"),
-         26: ("major", "minor", "dorian", "mixo", "penta", "chrom"),
+         26: ("major", "minor", "dorian", "mixo", "m.pent", "chrom", "phryg", "lyd", "locr",
+              "M.pent", "harm", "melod", "blues", "whole"),
          33: ("chord", "chord ramp", "chord climb", "notes", "arp", "arp climb"),
          35: ("cadence 1", "cadence 2", "cadence 3", "cadence 4", "saw", "triangle", "wave", "pulse"),
          36: ("16 bars", "8 bars", "4 bars", "2 bars", "1 bar"),
@@ -222,7 +223,7 @@ def cell(p, col, y, h, label, c, full, frame=0, strong=True):
 def draw_pool(p, gx):
     c = TABS[3][1]
     kit = p.KIT_TRACKS.get(p.track())
-    n = 7 if kit else len(p.SCALES[max(1, min(6, p.S(100, 2))) - 1][1])
+    n = 7 if kit else len(p.SCALES[max(1, min(len(p.SCALES), p.S(100, 2))) - 1][1])
     for row in range(4):
         o = gx.get(14, 1) + 3 - row
         for i in range(n):
@@ -342,7 +343,7 @@ def touch(p, gx, x, y):
     elif not 0 <= i < 16 or r < 0:
         return
     elif t == 4 and r < 4:             # the note pool
-        k = 7 if p.KIT_TRACKS.get(p.track()) else len(p.SCALES[max(1, min(6, p.S(100, 2))) - 1][1])
+        k = 7 if p.KIT_TRACKS.get(p.track()) else len(p.SCALES[max(1, min(len(p.SCALES), p.S(100, 2))) - 1][1])
         if i < k and p.note_for((gx.get(14, 1) + 3 - r) * k + i) is not None:
             p.open_part(1, gx.get(3, 1), 2)
             p.press_key(i + 1, 3 + r)

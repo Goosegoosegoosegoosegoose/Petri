@@ -43,8 +43,10 @@
 --
 -- SETTINGS PAGE, also called SET (press the bright page key; the toolbar
 -- stays the same)
---   row 1      SCALE, purple: major, minor, dorian, mixolydian, pentatonic,
---              chromatic. The current one is bright.
+--   row 1      SCALE, purple: major, minor, dorian, mixolydian, minor
+--              pentatonic, chromatic, phrygian, lydian, locrian, major
+--              pentatonic, harmonic minor, melodic minor, blues, whole tone.
+--              The current one is bright.
 --   rows 2-3   ROOT, laid out like a piano: row 3 = C D E F G A B (white keys),
 --              row 2 = C# D# _ F# G# A# (black keys). Current root is gold.
 --   row 4      VIEW, cyan: keys 1-3 zoom (1, 2, 4 steps per key);

@@ -67,7 +67,7 @@ def now():
     return steps * 6 + min(8, max(0, part))
 
 def scale():
-    engine.scale = petri.SCALES[max(1, min(6, petri.S(100, 2))) - 1][1]
+    engine.scale = petri.SCALES[max(1, min(len(petri.SCALES), petri.S(100, 2))) - 1][1]
     engine.kit = track in petri.KIT_TRACKS
 
 def take(cc, v):
@@ -159,7 +159,7 @@ def tick():
 # ------------------------------------------------------------ the MIDI IN jack
 def row_of(n):
     """The row nearest to a MIDI note: answers stay in the scale."""
-    sc = petri.SCALES[max(1, min(6, petri.S(100, 2))) - 1][1]
+    sc = petri.SCALES[max(1, min(len(petri.SCALES), petri.S(100, 2))) - 1][1]
     n -= petri.BASE_NOTE + petri.S(101)
     best = min(range(len(sc)), key=lambda i: abs(sc[i] - n % 12))
     if 12 + sc[0] - n % 12 < abs(sc[best] - n % 12):
