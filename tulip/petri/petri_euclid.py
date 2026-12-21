@@ -21,8 +21,20 @@ TABS = (
     ("VOICE", (255, 0, 200), ("VOICING", "STYLE", "RANGE", "PHRASE", "PHRASE TIME", None, None, None), 1, 1),
     ("RANDOM", (255, 50, 80), ("RATE", "VELOCITY", "SUSTAIN", "REPEATS", "TIME", "VOICING", "RANGE", "PITCH"), 1, 1),
     ("CYCLES", CYC, ("HOW MANY", None, None, None, None, None, None, None), None, None),
-    ("PATTERN", (30, 90, 255), (None,) * 8, None, None),
+    ("PAT / AUTO", (30, 90, 255), ("A: WHAT", "A: SHAPE", "A: RATE", "A: DEPTH",
+                                  "B: WHAT", "B: SHAPE", "B: RATE", "B: DEPTH"), 1, 1),
 )
+# PAT / AUTO: tap it again for lane A, again for lane B. What a lane moves:
+AUTO_T = ("rotate", "pulses", "steps", "length", "repeats", "time", "pace", "velocity",
+          "accent", "sustain", "timing", "chance", "transpose", "harmony", "voicing", "range")
+AUTO_SHAPES = ("sine", "triangle", "ramp up", "ramp down", "square", "random", "glide")
+AUTO_RATES = ("32 bars", "16 bars", "8 bars", "4 bars", "2 bars", "1 bar", "1/2", "1/4", "1/8", "1/16")
+
+def here(tab, i, part):
+    """Is box i on the grid's faders now? On PAT / AUTO: part 2 = A, 3 = B."""
+    if tab == 7:
+        return part == (2 if i < 4 else 3)
+    return part == (1 if i < 4 else 2)
 PM = (-7, 7)
 BARS = (((1, 64), (0, 64), (0, 63), (1, 12), (0, 64), (0, 16)),
         ((0, 15), (1, 12), PM, PM),
@@ -30,14 +42,15 @@ BARS = (((1, 64), (0, 64), (0, 63), (1, 12), (0, 64), (0, 16)),
         (PM, PM, (1, 6), (0, 11)),
         (PM, (1, 6), PM, (1, 8), (1, 5)),
         ((0, 15), PM, PM, PM, PM, PM, PM, PM),
-        ((1, 16),), ())
+        ((1, 16),), ((0, 16), (1, 7), (1, 10), PM, (0, 16), (1, 7), (1, 10), PM))
 # lists of words for settings that aren't amounts: tab * 8 + setting
 WORDS = {3: DIVS, 9: DIVS,
          18: ("drum 1", "drum 2", "drum 3", "drum 4", "fall", "V", "wave", "beat"),
          26: ("major", "minor", "dorian", "mixo", "penta", "chrom"),
          33: ("chord", "chord ramp", "chord climb", "notes", "arp", "arp climb"),
          35: ("cadence 1", "cadence 2", "cadence 3", "cadence 4", "saw", "triangle", "wave", "pulse"),
-         36: ("16 bars", "8 bars", "4 bars", "2 bars", "1 bar")}
+         36: ("16 bars", "8 bars", "4 bars", "2 bars", "1 bar"),
+         57: AUTO_SHAPES, 61: AUTO_SHAPES, 58: AUTO_RATES, 62: AUTO_RATES}
 # one line about each setting, shown when it's touched
 HELP = {
     0: "How many steps the pattern has.",
@@ -67,6 +80,14 @@ HELP = {
     35: "The shape it wanders in.",
     36: "How long one round of that shape takes.",
     40: "How fast the random pattern changes. 0 = it stays the same.",
+    56: "What lane A moves while it plays. Tap the lit key again: off.",
+    57: "Lane A's shape. Ramps go one way, random jumps, glide slides.",
+    58: "How long one round of lane A's shape takes.",
+    59: "How far lane A moves it. - = upside down. 0 = still.",
+    60: "What lane B moves while it plays. Tap the lit key again: off.",
+    61: "Lane B's shape. Ramps go one way, random jumps, glide slides.",
+    62: "How long one round of lane B's shape takes.",
+    63: "How far lane B moves it. - = upside down. 0 = still.",
     41: "Random loudness.", 42: "Random note length.", 43: "Random repeats.",
     44: "Random time between repeats.", 45: "Random voicing.",
     46: "Random phrase range.", 47: "Random notes of the scale.",
@@ -78,6 +99,8 @@ def bar(tab, i):
 
 def value(tab, i, v):
     k = tab * 8 + i
+    if k in (56, 60):
+        return AUTO_T[v - 1] if 0 < v <= len(AUTO_T) else "off"
     if k in WORDS:
         return WORDS[k][max(1, min(len(WORDS[k]), v)) - 1]
     if k == 27:
@@ -278,12 +301,15 @@ def below(p, gx):
     if t == 4:
         draw_pool(p, gx)
     else:
-        {7: draw_cycles, 8: draw_patterns}.get(t, draw_help)(p, gx)
+        f = {7: draw_cycles, 8: draw_patterns}.get(t, draw_help)
+        if t == 8 and gx.get(3, 1) > 1:     # AUTO lanes: the help line
+            f = draw_help
+        f(p, gx)
 
 # which numbers the lower part shows, by tab (help: the setting touched)
 BELOW = {4: lambda i: i in (1, 3, 14) or 54 <= i < 61,
          7: lambda i: i in (11, 12, 15) or 64 <= i < 67,
-         8: lambda i: i in (4, 5) or 61 <= i < 64 or i > 66}
+         8: lambda i: i in (1, 3, 4, 5) or 61 <= i < 64 or i > 66}
 
 def draw(p, gx, parts):
     global now

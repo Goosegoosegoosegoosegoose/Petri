@@ -47,7 +47,7 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 | 5 magenta | VOICE | voicing, style, range, phrase | phrase time |
 | 6 red-pink | RANDOM | rate, velocity, sustain, repeats | time, voicing, range, pitch |
 | 7 gold | CYCLES | see below | |
-| 8 blue | PATTERN | see below | |
+| 8 blue | PATTERN | see below | AUTO lane A, then lane B (press again) |
 
 - **Division, time:** keys 1–7 are 1/1 to 1/64. Keys 11–15 are triplets.
 - **Groove:** keys 1–4 are drum feels. Keys 9–12 are falling, V, wave and beat.
@@ -70,6 +70,17 @@ Instead of placing notes, you choose how many steps there are, how many of them 
 2. Row 4: save. If the pattern is in use, press twice.
 3. Row 5: add a pattern to the chain. The chain plays one pattern per bar.
 4. Row 6: the chain. The red key 16 clears it.
+
+**AUTO:** two lanes that move a setting by themselves while it plays, like an LFO. Press PATTERN again for lane A (the key blinks), again for lane B, again for the patterns. On the Tulip they're the 8 knobs of PAT / AUTO.
+
+| Row | Setting | Keys |
+|---|---|---|
+| 3 | **What** it moves | 1 rotate, 2 pulses, 3 steps, 4 length, 5 repeats, 6 time, 7 pace, 8 velocity, 9 accent, 10 sustain, 11 timing, 12 chance, 13 transpose, 14 harmony, 15 voicing, 16 range. Tap the lit key again: off |
+| 4 | **Shape** | 1 sine, 2 triangle, 3 ramp up, 4 ramp down, 5 square, 6 random (jumps), 7 glide (random, sliding) |
+| 5 | **Rate**: one round of the shape | 1 = 32 bars, 2 = 16, 3 = 8, 4 = 4 bars, 5 = 2, 6 = 1 bar, 7 = 1/2, 8 = 1/4, 9 = 1/8, 10 = 1/16 |
+| 6 | **Depth**: how far | key 8 = 0 (still), right = more, left = upside down |
+
+The setting's own value is the middle; the lane swings it up and down from there (ramps go one way). Rotate goes round and round: rotate, ramp up, depth 7 turns the pattern once per round. Rows 1–2 show the steps as they move; the faders keep showing the value you set. The lanes belong to the whole track: not to one cycle or step. They're saved, and are part of patterns.
 
 ## The tools (row 7)
 

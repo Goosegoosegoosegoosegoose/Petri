@@ -314,6 +314,25 @@ A pattern saves the Euclid, Taxis and Response settings of **all 8 tracks**. Bib
 
 For parts longer than a bar, use Taxis' SONG tab.
 
+### AUTO (tab 8, pressed again): settings that move by themselves
+
+Press PATTERN again and the key blinks: rows 3–6 are now **lane A**. Press again for **lane B**, again to get back to the patterns. Each lane moves one setting while the track plays, like an LFO.
+
+| Row | Setting | Keys |
+|---|---|---|
+| 3 | **What** it moves | 1 rotate, 2 pulses, 3 steps, 4 length, 5 repeats, 6 time, 7 pace, 8 velocity, 9 accent, 10 sustain, 11 timing, 12 chance, 13 transpose, 14 harmony, 15 voicing, 16 range. Tap the lit key again: off |
+| 4 | **Shape** | 1 sine, 2 triangle, 3 ramp up, 4 ramp down, 5 square, 6 random (jumps), 7 glide (random, sliding) |
+| 5 | **Rate**: one round of the shape | 1 = 32 bars, 2 = 16, 3 = 8, 4 = 4 bars, 5 = 2, 6 = 1 bar, 7 = 1/2, 8 = 1/4, 9 = 1/8, 10 = 1/16 |
+| 6 | **Depth**: how far | key 8 = 0 (still), right = more, left = upside down |
+
+**Try it: a pattern that turns.**
+
+1. Give the track 16 steps and 3 pulses (SHAPE tab).
+2. Press PATTERN twice. Row 3, key 1 (rotate). Row 4, key 3 (ramp up). Row 5, key 4 (4 bars). Row 6, key 15 (depth 7).
+3. Play. The pulses walk once around the circle every 4 bars, on the grid and the screen.
+
+Lane B on velocity (row 3, key 8) with a sine over 2 bars makes it breathe. Depth below 0 turns a shape upside down. The lanes don't change the setting itself: stop, and it's back where you put it.
+
 ## 4. Taxis: chords, lanes and chance
 
 ### How it works

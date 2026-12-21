@@ -212,22 +212,24 @@ PAGES.eu = {
     { c = rgb(255, 0, 200, 9), 33, 37 },      -- VOICE
     { c = rgb(255, 30, 60, 2), 41, 45 },      -- RANDOM
     { c = CYC, cycles },                      -- CYCLES
-    { c = PAT, patterns },                    -- PATTERN
+    { c = PAT, patterns, 57, 61 },            -- PATTERN, AUTO lane A, lane B
   },
   can_nav = function() return eu_get(eu(), 1, shown()) > 32 end,
   nav = function(d) pg = (d > 0 and eu_get(eu(), 1, shown()) > 32) and 1 or 0 end,
   get = function(id)
     if id == 49 then return eu().p[49] end
-    local v = eu_get(eu(), id, edit_cycle(), hold_t == cur and hold or nil)
-    return id == 2 and math.min(v, eu_get(eu(), 1, edit_cycle())) or v
+    if id > 49 then return eu().p[id] end            -- AUTO: one for the whole track
+    local v = eu_get(eu(), id, edit_cycle(), hold_t == cur and hold or nil, true)
+    return id == 2 and math.min(v, eu_get(eu(), 1, edit_cycle(), nil, true)) or v
   end,
   set = function(id, v)
     if id == 27 then SCALE = v; clamp_view(); return
     elseif id == 28 then ROOT = v; clamp_view(); return end
     local e, c = eu(), edit_cycle()
-    local n = eu_get(e, 1, c)
+    if id > 49 then e.p[id] = v; touch(); return end
+    local n = eu_get(e, 1, c, nil, true)
     if v > n and (id == 2 or id == 3 or id == 5) then   -- no more than the steps;
-      v = (v - eu_get(e, id, c) == 16) and 0 or n       -- the same key again = 0
+      v = (v - eu_get(e, id, c, nil, true) == 16) and 0 or n       -- the same key again = 0
     end
     used = true
     if hold and hold_t == cur and lockable(id) then put_in(e.lock, hold, id, v)

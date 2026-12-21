@@ -247,6 +247,45 @@ for _, e in ipairs(log) do if e[2] < 0 or e[2] > 127 or e[3] < 1 or e[3] > 127 o
 check(#log > 0 and bad == 0, "random settings on all tracks: " .. #log .. " notes, " .. bad .. " bad")
 save(); gen_load()
 
+---------------------------------------------------------------- AUTO lanes
+select_track(2); gen_open("eu"); press(1, 7); if glayer == 2 then press(1, 7) end
+press(1, 4); eu(2).p[1], eu(2).p[3] = 16, 0          -- 16 steps, 1 pulse
+press(8, 7); if glayer == 1 then press(8, 7) end
+check(gtab.eu == 8 and glayer == 2, "PATTERN tapped again: AUTO lane A")
+press(1, 3); press(3, 4); press(4, 5); press(15, 6)  -- rotate, ramp up, 4 bars, depth 7
+local e2 = eu(2)
+check(e2.p[57] == 1 and e2.p[58] == 3 and e2.p[59] == 4 and e2.p[60] == 7, "lane A: rotate, ramp up, 4 bars, +7")
+playing = true
+tick = 0; check(eu_get(e2, 3) == 0, "rotate at the start: 0")
+tick = 192; check(eu_get(e2, 3) == 8, "half way: 8 (" .. eu_get(e2, 3) .. ")")
+tick = 288; check(eu_get(e2, 3) == 12, "3/4 of the way: 12")
+check(eu_get(e2, 3, nil, nil, true) == 0 and PAGES.eu.get(3) == 0, "the page still shows the setting as set")
+tick = 380; check(eu_get(e2, 3) == 0, "then round to the start again")
+playing = false; check(eu_get(e2, 3) == 0, "stopped: nothing moves")
+press(8, 7); check(glayer == 3, "again: lane B")
+press(2, 3); press(5, 4); press(6, 5); press(15, 6)  -- pulses, square, 1 bar, +7
+playing = true
+tick = 10; check(eu_get(e2, 2) == 16, "square up: pulses up to all 16 steps")
+tick = 60; check(eu_get(e2, 2) == 0, "square down: no pulses")
+for sh = 1, 7 do
+  e2.p[62] = sh
+  local lo, hi = 99, -99
+  for t = 0, 3000, 7 do local w = eu_wave(sh, 6, t, 61); lo = math.min(lo, w); hi = math.max(hi, w) end
+  check(lo >= -1.001 and hi <= 1.001 and hi - lo > 0.5, "shape " .. sh .. " stays in -1..1 and moves")
+end
+playing = false
+press(1, 3); check(e2.p[61] == 1 and e2.p[57] == 1, "lane B: tap another 'what'")
+press(1, 3); check(e2.p[61] == 0, "tap the lit one again: lane off")
+-- it plays: velocity, square over 2 bars: loud bar, soft bar
+e2.p[57], e2.p[58], e2.p[59], e2.p[60] = 8, 5, 5, -3
+local l = {}
+for _, n in ipairs(play(192)) do if n[4] == 2 then l[#l + 1] = n end end
+check(#l == 2 and l[1][3] < 95 and l[2][3] > 95, "velocity lane, depth -3: soft bar, then loud bar (" .. (l[1] and l[1][3] or "-") .. ", " .. (l[2] and l[2][3] or "-") .. ")")
+save(); gen_load()
+check(eu(2).p[57] == 8 and eu(2).p[60] == -3, "lanes survive a restart")
+e2 = eu(2); e2.p[57] = 0
+select_track(1)
+
 ---------------------------------------------------------------- hold a page key
 select_track(4); set_engine(nil); gen_open(nil); settings = false
 down(K_EUC, 8); check(gpage == "eu" and tracks[4].eng == nil, "a short press only opens the page")

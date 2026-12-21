@@ -11,6 +11,8 @@ EP = {
   [41] = sp(0, 15, 0), [42] = sp(-7, 7, 0), [43] = sp(-7, 7, 0), [44] = sp(-7, 7, 0),
   [45] = sp(-7, 7, 0), [46] = sp(-7, 7, 0), [47] = sp(-7, 7, 0), [48] = sp(-7, 7, 0),
   [49] = sp(1, 16, 1),
+  [57] = sp(0, 16, 0), [58] = sp(1, 7, 1), [59] = sp(1, 10, 4), [60] = sp(-7, 7, 0),
+  [61] = sp(0, 16, 0), [62] = sp(1, 7, 1), [63] = sp(1, 10, 4), [64] = sp(-7, 7, 0),
 }
 local REPS = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 32, 48, 64 }
 local GROOVES = { "9364836492648463", "9029302990293029", "9242624292426282", "9137513791375139" }
@@ -34,12 +36,43 @@ function eu(t)
   end
   return tr.eu
 end
-function eu_get(e, id, cycle, step)
+local AUTO_T = { 3, 2, 1, 5, 9, 10, 11, 17, 18, 20, 21, 23, 25, 26, 33, 35 }
+local AUTO_LEN = { 3072, 1536, 768, 384, 192, 96, 48, 24, 12, 6 }
+local function noise(k) return ((k * 1103515245 + 12345) >> 9 & 1023) / 511.5 - 1 end
+function eu_wave(shape, rate, at, seed)
+  local len = AUTO_LEN[rate] or 384
+  local k, x = at // len, (at % len) / len
+  if shape == 1 then return math.sin(x * 6.2831853)
+  elseif shape == 2 then return x < 0.5 and x * 4 - 1 or 3 - x * 4
+  elseif shape == 3 then return x
+  elseif shape == 4 then return 1 - x
+  elseif shape == 5 then return x < 0.5 and 1 or -1
+  elseif shape == 6 then return noise(k * 7 + seed) end
+  local a, b = noise(k * 7 + seed), noise(k * 7 + 7 + seed)
+  return a + (b - a) * (1 - math.cos(x * 3.1415927)) / 2
+end
+local function automate(e, id, v)
+  local steps = e.p[1]
+  for l = 57, 61, 4 do
+    local d = e.p[l + 3]
+    if d ~= 0 and AUTO_T[e.p[l]] == id then
+      local lo, hi = sp_of(EP[id])
+      local span = (id == 2 or id == 3 or id == 5) and steps or hi - lo
+      v = v + round(eu_wave(e.p[l + 1], e.p[l + 2], tick, l) * d * span / 7)
+      if id == 3 then v = v % steps
+      elseif id == 2 or id == 5 then v = clamp(v, lo, steps)
+      else v = clamp(v, lo, hi) end
+    end
+  end
+  return v
+end
+function eu_get(e, id, cycle, step, raw)
   if id == 27 then return SCALE elseif id == 28 then return ROOT end
   local c = step and e.lock[step]
   local v = c and c[id]
   if v == nil and cycle then c = e.cyc[cycle]; v = c and c[id] end
   if v == nil then v = e.p[id] end
+  if playing and not raw and id < 49 and (e.p[57] > 0 or e.p[61] > 0) then v = automate(e, id, v) end
   return v
 end
 function eu_step_on(e, i, cycle)
