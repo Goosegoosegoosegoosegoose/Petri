@@ -46,8 +46,8 @@ BARS = (((1, 64), (0, 64), (0, 63), (1, 12), (0, 64), (0, 16)),
 # lists of words for settings that aren't amounts: tab * 8 + setting
 WORDS = {3: DIVS, 9: DIVS,
          18: ("drum 1", "drum 2", "drum 3", "drum 4", "fall", "V", "wave", "beat"),
-         26: ("major", "minor", "dorian", "mixo", "m.pent", "chrom", "phryg", "lyd", "locr",
-              "M.pent", "harm", "melod", "blues", "whole"),
+         26: ("major", "minor", "dorian", "mixo", "min.pent", "chrom", "phryg", "lyd", "locr",
+              "maj.pent", "harm.min", "mel.min", "blues", "whole"),
          33: ("chord", "chord ramp", "chord climb", "notes", "arp", "arp climb"),
          35: ("cadence 1", "cadence 2", "cadence 3", "cadence 4", "saw", "triangle", "wave", "pulse"),
          36: ("16 bars", "8 bars", "4 bars", "2 bars", "1 bar"),
@@ -224,26 +224,25 @@ def draw_pool(p, gx):
     c = TABS[3][1]
     kit = p.KIT_TRACKS.get(p.track())
     n = 7 if kit else len(p.SCALES[max(1, min(len(p.SCALES), p.S(100, 2))) - 1][1])
+    # like rows 3-6 of the grid: each row starts on the root, an octave above
+    # the row below it, and runs on up the scale for all 16 keys
     for row in range(4):
-        o = gx.get(14, 1) + 3 - row
-        for i in range(n):
-            note = p.note_for(o * n + i)
+        for x in range(16):
+            a = (gx.get(14, 1) + 3 - row) * n + x
+            note = p.note_for(a)
             if note is None:
                 continue
             s = p.note_name(note)
             if kit and kit[0] <= note < kit[0] + kit[1]:
                 s = chr(65 + note - kit[0])
-            on = bit(gx, 54, (3 - row) * 12 + i)
-            cell(p, i, DY + row * 35, 35, s, c if on or i else p.GOLD, on)
-    x = PX + (n * CW) + 16
+            on = bit(gx, 84, row * 16 + x)
+            cell(p, x, DY + row * 35, 35, s, c if on or a % n else p.GOLD, on)
     i = gx.get(1, 0)
-    if n < 12 and i and 23 + i in HELP:
-        p.text(TABS[3][2][i - 1], x, DY + 26, p.col(c), p.SMALL)
-        p.text(HELP[23 + i], x, DY + 50, p.WHITE, p.SMALL)
-    elif n < 12:
-        for i, s in enumerate(("The notes to play.", "Keys = notes of the scale,", "rows = octaves.",
-                               "Up / down: other octaves.")):
-            p.text(s, x, DY + 26 + i * 24, p.WHITE if i == 0 else p.GREY, p.SMALL)
+    if i and 23 + i in HELP:
+        p.text(TABS[3][2][i - 1] + ": " + HELP[23 + i], PX, DY + 4 * 35 + 22, p.col(c), p.SMALL)
+    else:
+        p.text("The notes to play. Each row starts on the root, an octave up. Up / down: other octaves.",
+               PX, DY + 4 * 35 + 22, p.GREY, p.SMALL)
 
 def draw_cycles(p, gx):
     n, pick = gx.get(15, 1), gx.get(11, 0)
@@ -308,7 +307,7 @@ def below(p, gx):
         f(p, gx)
 
 # which numbers the lower part shows, by tab (help: the setting touched)
-BELOW = {4: lambda i: i in (1, 3, 14) or 54 <= i < 61,
+BELOW = {4: lambda i: i in (1, 3, 14) or 84 <= i < 94,
          7: lambda i: i in (11, 12, 15) or 64 <= i < 67,
          8: lambda i: i in (1, 3, 4, 5) or 61 <= i < 64 or i > 66}
 
@@ -344,7 +343,7 @@ def touch(p, gx, x, y):
         return
     elif t == 4 and r < 4:             # the note pool
         k = 7 if p.KIT_TRACKS.get(p.track()) else len(p.SCALES[max(1, min(len(p.SCALES), p.S(100, 2))) - 1][1])
-        if i < k and p.note_for((gx.get(14, 1) + 3 - r) * k + i) is not None:
+        if p.note_for((gx.get(14, 1) + 3 - r) * k + i) is not None:
             p.open_part(1, gx.get(3, 1), 2)
             p.press_key(i + 1, 3 + r)
     elif t == 7 and y < DY + 44 and i < gx.get(15, 1):

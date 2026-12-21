@@ -59,8 +59,8 @@ SCALES = [("major", (0, 2, 4, 5, 7, 9, 11)), ("minor", (0, 2, 3, 5, 7, 8, 10)),
           ("locrian", (0, 1, 3, 5, 6, 8, 10)), ("major pentatonic", (0, 2, 4, 7, 9)),
           ("harmonic minor", (0, 2, 3, 5, 7, 8, 11)), ("melodic minor", (0, 2, 3, 5, 7, 9, 11)),
           ("blues", (0, 3, 5, 6, 7, 10)), ("whole tone", (0, 2, 4, 6, 8, 10))]
-SHORT = ("major", "minor", "dorian", "mixo", "m.pent", "chrom", "phryg", "lyd", "locr",
-         "M.pent", "harm", "melod", "blues", "whole")
+SHORT = ("major", "minor", "dorian", "mixo", "min.pent", "chrom", "phryg", "lyd", "locr",
+         "maj.pent", "harm.min", "mel.min", "blues", "whole")
 KIT_TRACKS = {6: (36, 6)}      # track: (note on the bottom row, rows)
 ZOOMS = (1, 2, 4)
 BASE_NOTE = 24
@@ -526,7 +526,7 @@ def draw_set_map():
         if e == 3 and not S(119) & 64:     # this grid doesn't have Response
             continue
         key(x, 7, s, ENGINE_RGB[e], S(119) >> 4 & 3 == e)
-    for s, x, y, c in (("SCALE", 7, 1, PURPLE), ("ROOT", 8, 2, GOLD), ("ZOOM", 4, 4, CYAN),
+    for s, x, y, c in (("SCALE", 15, 1, PURPLE), ("ROOT", 8, 2, GOLD), ("ZOOM", 4, 4, CYAN),
                        ("CLIP LENGTH", 14, 4, CYAN), ("TEMPO", 11, 5, LIME),
                        ("BAR", 12, 6, PEACH), ("MUTES", 9, 7, WHITE_RGB), ("ENGINE", 12, 7, WHITE_RGB)):
         text(s, 10 + (x - 1) * 64, RY + (y - 1) * 42 + 27, col(c), SMALL)

@@ -190,13 +190,17 @@ local function state(put)
       bit(24, s, s < n and eu_step_on(e, s, cyc))
       bit(34, s, e.ov[s]); bit(44, s, e.lock[s])
     end
-    for i = 0, 47 do bit(54, i, e.pool[(oct + i // 12) << 4 | i % 12]) end
+    for k = 0, 63 do                      -- the pool keys as on rows 3-6, for the screen
+      local o, i = at(k % 16 + 1, k // 16 + 3)
+      bit(84, k, e.pool[o << 4 | i])
+    end
     for i = 0, 15 do bit(61, i, pats[i + 1]); bit(64, i, e.cyc[i + 1]) end
   end
   put(9, eu_get(e, 1, cyc)); put(10, eu_loop(e, cyc)); put(11, edit_cycle() or 0)
   put(12, running() and tracks[cur].rt.cycle + 1 or 0); put(13, hold and hold + 1 or 0)
   put(14, oct); put(15, e.p[49])
   for i = 24, 66 do put(i, bits[i]) end
+  for i = 84, 93 do put(i, bits[i]) end
   put(67, #chain)
   for i, p in ipairs(chain) do put(67 + i, p) end
 end

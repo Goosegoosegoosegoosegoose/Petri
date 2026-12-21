@@ -39,9 +39,13 @@ grid_led_all(0) for x=1,16 do for y=1,8 do grid_led_rgb(x,y,(x*16)%256,(y*32)%25
 - The official file is about 11 KB bigger, from their different toolchain and SDK, but it fills the same flash block.
 - **Tested on hardware (Dec 15, 2026):** `device_version()` prints `v260503-iii-rgb`, and the gradient test lights every key in its own color.
 
-## Petri firmware test 4 (Dec 21, 2026)
+## Petri firmware test 5 (Dec 21, 2026)
 
-`Petri-Grid-test4.uf2`: test 3 plus 8 more scales (14 in all): phrygian, lydian,
+`Petri-Grid-test5.uf2`: test 4 plus the EUC note pool sent to the screen key for key, so the Companion App shows the same full-width rows as the grid. (Test 4 is replaced by it.)
+
+### Test 4
+
+Test 4 was test 3 plus 8 more scales (14 in all): phrygian, lydian,
 locrian, major pentatonic, harmonic minor, melodic minor, blues, whole tone. The
 old "pentatonic" is now called minor pentatonic; saved songs keep their scale.
 On the emulated grid: a new scale is picked on SET row 1, plays, and is kept over
